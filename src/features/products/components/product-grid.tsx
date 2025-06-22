@@ -26,6 +26,10 @@ export default function ProductGrid() {
     }
   }
 
+  // Ensure we have 10 products to display by repeating the list if necessary
+  const displayNewProducts =
+    newProducts.length > 0 ? Array.from({ length: 10 }).map((_, i) => newProducts[i % newProducts.length]) : []
+
   return (
     <section className="py-16 overflow-hidden">
       <div className="container mx-auto px-4">
@@ -60,8 +64,8 @@ export default function ProductGrid() {
 
             <div className="overflow-x-hidden pb-4" ref={scrollContainerRef}>
               <div className="flex gap-6 w-max">
-                {newProducts.map((product) => (
-                  <div key={`new-${product.id}`} className="w-52 flex-shrink-0 first:ml-4 last:mr-4">
+                {displayNewProducts.map((product, index) => (
+                  <div key={`new-${product.id}-${index}`} className="w-52 flex-shrink-0 first:ml-4 last:mr-4">
                     <ProductCard product={product} />
                   </div>
                 ))}
@@ -69,11 +73,13 @@ export default function ProductGrid() {
             </div>
           </div>
 
-          {/* Mobile version - grid layout */}
+          {/* Mobile version - horizontal scroll layout */}
           <div className="md:hidden">
-            <div className="grid grid-cols-2 gap-4">
-              {newProducts.slice(0, 4).map((product) => (
-                <ProductCard key={`new-mobile-${product.id}`} product={product} />
+            <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+              {displayNewProducts.map((product, index) => (
+                <div key={`new-mobile-${product.id}-${index}`} className="w-44 flex-shrink-0">
+                  <ProductCard product={product} />
+                </div>
               ))}
             </div>
           </div>

@@ -1,0 +1,50 @@
+import Image from "next/image"
+import Link from "next/link"
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import type { BlogPost } from "@/src/data/blog-posts"
+
+interface BlogPostCardProps {
+  post: BlogPost
+}
+
+export default function BlogPostCard({ post }: BlogPostCardProps) {
+  return (
+    <Card className="overflow-hidden flex flex-col h-full group">
+      <CardHeader className="p-0">
+        <Link href={`/blog/${post.slug}`} aria-label={`Читать статью: ${post.title}`}>
+          <div className="aspect-[16/10] relative overflow-hidden">
+            <Image
+              src={post.imageUrl || "/placeholder.svg"}
+              alt={`Изображение для статьи: ${post.title}`}
+              fill
+              className="object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+          </div>
+        </Link>
+      </CardHeader>
+      <CardContent className="p-4 sm:p-6 flex-grow">
+        <Link href={`/blog/${post.slug}`} aria-label={`Читать статью: ${post.title}`}>
+          <CardTitle className="text-lg md:text-xl font-playfair mb-2 group-hover:text-primary transition-colors">
+            {post.title}
+          </CardTitle>
+        </Link>
+        <div className="text-xs text-muted-foreground mb-3 flex flex-wrap gap-x-3 gap-y-1">
+          <span className="flex items-center">
+            <span>{post.date}</span>
+          </span>
+          {/* <span className="flex items-center">
+            <UserCircle className="w-3.5 h-3.5 mr-1.5" />
+            {post.author}
+          </span> */}
+        </div>
+        <p className="text-sm text-muted-foreground line-clamp-3">{post.excerpt}</p>
+      </CardContent>
+      <CardFooter className="p-4 sm:p-6 pt-0">
+        <Button variant="outline" asChild className="w-full sm:w-auto">
+          <Link href={`/blog/${post.slug}`}>Читать далее</Link>
+        </Button>
+      </CardFooter>
+    </Card>
+  )
+}

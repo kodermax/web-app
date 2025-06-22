@@ -1,26 +1,30 @@
-"use client"
-
-import { useState } from "react"
 import Header from "@/src/components/header"
 import Footer from "@/src/components/footer"
-import MobileSearchOverlay from "@/src/components/mobile-search-overlay"
+import DetailedCatalogPage from "@/src/features/products/components/detailed-catalog-page"
+import Breadcrumbs from "@/src/components/breadcrumbs"
 
-export default function SearchPage() {
-  const [isSearchOpen, setIsSearchOpen] = useState(true)
+interface SearchPageProps {
+  searchParams: {
+    q?: string
+  }
+}
+
+export default function SearchPage({ searchParams }: SearchPageProps) {
+  const query = searchParams.q || ""
+
+  const breadcrumbItems = [
+    { label: "Главная", href: "/" },
+    { label: "Поиск", href: "/search" },
+  ]
 
   return (
     <div className="min-h-screen">
       <Header />
       <main className="container mx-auto px-4 py-8">
-        <div className="hidden md:block">
-          <h1 className="text-2xl font-bold mb-6">Поиск товаров</h1>
-          {/* Desktop search content */}
-        </div>
+        <Breadcrumbs items={breadcrumbItems} />
+        <DetailedCatalogPage searchQuery={query} title={query ? `Поиск: "${query}"` : "Поиск товаров"} />
       </main>
       <Footer />
-
-      {/* Mobile Search Overlay */}
-      <MobileSearchOverlay isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
     </div>
   )
 }

@@ -15,7 +15,22 @@ const menuCategories = {
     title: "Женщинам",
     subcategories: [
       { name: "Новинки", href: "/women/new" },
-      { name: "Одежда", href: "/women/clothing", items: ["Платья", "Блузы", "Юбки", "Брюки", "Жакеты", "Пальто"] },
+      {
+        name: "Одежда",
+        href: "/women/clothing",
+        items: [
+          "Платья",
+          "Блузы и рубашки",
+          "Юбки",
+          "Брюки",
+          "Джинсы",
+          "Жакеты и пиджаки",
+          "Пальто и верхняя одежда",
+          "Свитеры и кардиганы",
+          "Топы и футболки",
+          "Нижнее белье",
+        ],
+      },
       { name: "Обувь", href: "/women/shoes", items: ["Туфли", "Сапоги", "Ботинки", "Кроссовки", "Сандалии"] },
       { name: "Сумки", href: "/women/bags", items: ["Сумки через плечо", "Клатчи", "Рюкзаки", "Кошельки"] },
       { name: "Аксессуары", href: "/women/accessories", items: ["Украшения", "Часы", "Шарфы", "Очки", "Ремни"] },
@@ -84,7 +99,7 @@ function MobileCategoryItem({ category, isActive, onClick }: MobileCategoryItemP
                   {subcategory.items.map((item: string) => (
                     <Link
                       key={item}
-                      href={`${subcategory.href}/${item.toLowerCase().replace(/\s+/g, "-")}`}
+                      href={`${subcategory.href}/${item.toLowerCase().replace(/\s+/g, "-").replace(/и\s/g, "")}`}
                       className="block p-1 text-xs text-muted-foreground hover:text-foreground"
                     >
                       {item}
@@ -173,15 +188,23 @@ export default function Header() {
                           </Link>
                           {subcategory.items && (
                             <div className="pl-3 space-y-1 mt-1">
-                              {subcategory.items.slice(0, 4).map((item: string) => (
+                              {subcategory.items.slice(0, 6).map((item: string) => (
                                 <Link
                                   key={item}
-                                  href={`${subcategory.href}/${item.toLowerCase().replace(/\s+/g, "-")}`}
+                                  href={`${subcategory.href}/${item.toLowerCase().replace(/\s+/g, "-").replace(/и\s/g, "")}`}
                                   className="block text-xs text-muted-foreground hover:text-foreground transition-colors"
                                 >
                                   {item}
                                 </Link>
                               ))}
+                              {subcategory.items.length > 6 && (
+                                <Link
+                                  href={subcategory.href}
+                                  className="block text-xs text-primary hover:text-primary/80 transition-colors font-medium"
+                                >
+                                  Показать все →
+                                </Link>
+                              )}
                             </div>
                           )}
                         </div>
@@ -269,12 +292,12 @@ export default function Header() {
 
                 {/* Dropdown for subcategories with items */}
                 {subcategory.items && hoveredSubcategory === subcategory.name && (
-                  <div className="absolute top-full left-0 mt-2 w-48 bg-white border rounded-lg shadow-lg p-4 z-[110]">
+                  <div className="absolute top-full left-0 mt-2 w-56 bg-white border rounded-lg shadow-lg p-4 z-[110]">
                     <div className="space-y-2">
                       {subcategory.items.map((item) => (
                         <Link
                           key={item}
-                          href={`${subcategory.href}/${item.toLowerCase().replace(/\s+/g, "-")}`}
+                          href={`${subcategory.href}/${item.toLowerCase().replace(/\s+/g, "-").replace(/и\s/g, "")}`}
                           className="block text-sm text-muted-foreground hover:text-foreground transition-colors"
                         >
                           {item}
@@ -289,24 +312,24 @@ export default function Header() {
         </div>
 
         {/* Level 3 - Main Category Tabs - Mobile Only */}
-        <div className="border-b bg-gray-50 md:hidden">
-          <div className="flex items-center justify-center py-3 px-4">
-            <div className="flex items-center space-x-4 text-sm">
+        <div className="border-b bg-white md:hidden">
+          <div className="flex items-center py-3 px-6">
+            <div className="flex items-center justify-center gap-1 text-xs bg-gray-50 rounded-lg p-1 border border-gray-200 w-full">
               <Link
                 href="/women"
-                className="px-4 py-2 font-medium text-black bg-white border-b-2 border-black rounded-full transition-all duration-200 whitespace-nowrap"
+                className="flex-1 text-center px-4 py-2.5 font-medium text-white bg-black rounded-md shadow-sm hover:bg-gray-800 transition-all duration-200 whitespace-nowrap"
               >
                 ЖЕНЩИНАМ
               </Link>
               <Link
                 href="/men"
-                className="px-4 py-2 font-medium text-gray-700 hover:text-black hover:bg-white rounded-full transition-all duration-200 whitespace-nowrap"
+                className="flex-1 text-center px-4 py-2.5 font-medium text-gray-700 hover:text-black hover:bg-white rounded-md transition-all duration-200 whitespace-nowrap hover:shadow-sm"
               >
                 МУЖЧИНАМ
               </Link>
               <Link
                 href="/kids"
-                className="px-4 py-2 font-medium text-gray-700 hover:text-black hover:bg-white rounded-full transition-all duration-200 whitespace-nowrap"
+                className="flex-1 text-center px-4 py-2.5 font-medium text-gray-700 hover:text-black hover:bg-white rounded-md transition-all duration-200 whitespace-nowrap hover:shadow-sm"
               >
                 ДЕТЯМ
               </Link>

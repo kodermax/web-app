@@ -1,354 +1,138 @@
-"use client"
-
-import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import * as z from "zod"
-import { CreditCard, Truck, MapPin, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { RadioGroup, RadioGroupItem } from "@/src/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
-import { Separator } from "@/components/ui/separator"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Checkbox } from "@/components/ui/checkbox"
 
-const checkoutSchema = z.object({
-  email: z.string().email("Введите корректный email"),
-  firstName: z.string().min(2, "Имя должно содержать минимум 2 символа"),
-  lastName: z.string().min(2, "Фамилия должна содержать минимум 2 символа"),
-  phone: z.string().min(10, "Введите корректный номер телефона"),
-  address: z.string().min(5, "Введите адрес доставки"),
-  city: z.string().min(2, "Введите город"),
-  postalCode: z.string().min(6, "Введите почтовый индекс"),
-  paymentMethod: z.string(),
-  deliveryMethod: z.string(),
-})
-
-type CheckoutFormData = z.infer<typeof checkoutSchema>
-
-const orderItems = [
-  {
-    id: "1",
-    name: "Элегантное черное платье",
-    brand: "CHANEL",
-    price: 89000,
-    quantity: 1,
-  },
-  {
-    id: "2",
-    name: "Кожаная сумка",
-    brand: "HERMÈS",
-    price: 156000,
-    quantity: 1,
-  },
-]
-
-export default function CheckoutPage() {
-  const [isSubmitting, setIsSubmitting] = useState(false)
-
-  const form = useForm<CheckoutFormData>({
-    resolver: zodResolver(checkoutSchema),
-    defaultValues: {
-      email: "",
-      firstName: "",
-      lastName: "",
-      phone: "",
-      address: "",
-      city: "",
-      postalCode: "",
-      paymentMethod: "card",
-      deliveryMethod: "standard",
-    },
-  })
-
-  const onSubmit = async (data: CheckoutFormData) => {
-    setIsSubmitting(true)
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 3000))
-    console.log("Order submitted:", data)
-    setIsSubmitting(false)
-    // Redirect to success page
-  }
-
-  const subtotal = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
-  const shipping = 0 // Free shipping
-  const total = subtotal + shipping
-
+const CheckoutPage = () => {
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Оформление заказа</h1>
-        <p className="text-muted-foreground">Заполните данные для доставки и оплаты</p>
+    <div className="container mx-auto py-10">
+      <h1 className="text-3xl font-semibold mb-5">Checkout</h1>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Shipping Information */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Shipping Information</CardTitle>
+            <CardDescription>Enter your shipping details.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="name">Name</Label>
+              <Input id="name" placeholder="John Doe" type="text" />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="address">Address</Label>
+              <Input id="address" placeholder="123 Main St" type="text" />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="city">City</Label>
+              <Input id="city" placeholder="Anytown" type="text" />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="grid gap-2">
+                <Label htmlFor="state">State</Label>
+                <Input id="state" placeholder="CA" type="text" />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="zip">Zip Code</Label>
+                <Input id="zip" placeholder="12345" type="text" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Payment Information */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Payment Information</CardTitle>
+            <CardDescription>Enter your payment details.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="card-number">Card Number</Label>
+              <Input id="card-number" placeholder="**** **** **** ****" type="text" />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="grid gap-2">
+                <Label htmlFor="expiry">Expiry Date</Label>
+                <Input id="expiry" placeholder="MM/YY" type="text" />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="cvc">CVC</Label>
+                <Input id="cvc" placeholder="123" type="text" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-8">
-        {/* Checkout Form */}
-        <div className="space-y-6">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              {/* Contact Information */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <User className="h-5 w-5" />
-                    Контактная информация
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email *</FormLabel>
-                        <FormControl>
-                          <Input type="email" placeholder="your@email.com" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+      {/* Shipping Options */}
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>Shipping Options</CardTitle>
+          <CardDescription>Choose your preferred shipping method.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <RadioGroup defaultValue="standard" className="flex flex-col space-y-2">
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="standard" id="r1" />
+              <Label htmlFor="r1">Standard Shipping (5-7 days)</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="express" id="r2" />
+              <Label htmlFor="r2">Express Shipping (2-3 days)</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="priority" id="r3" />
+              <Label htmlFor="r3">Priority Shipping (1-2 days)</Label>
+            </div>
+          </RadioGroup>
+        </CardContent>
+      </Card>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="firstName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Имя *</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Ваше имя" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+      {/* Order Summary */}
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>Order Summary</CardTitle>
+          <CardDescription>Review your order before placing it.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex justify-between">
+            <span>Subtotal:</span>
+            <span>$99.99</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Shipping:</span>
+            <span>$9.99</span>
+          </div>
+          <div className="flex justify-between font-semibold">
+            <span>Total:</span>
+            <span>$109.98</span>
+          </div>
+        </CardContent>
+        <CardFooter>
+          <Button>Place Order</Button>
+        </CardFooter>
+      </Card>
 
-                    <FormField
-                      control={form.control}
-                      name="lastName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Фамилия *</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Ваша фамилия" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+      {/* Terms and Conditions */}
+      <div className="mt-6 flex items-center space-x-2">
+        <Checkbox id="terms" />
+        <Label htmlFor="terms">
+          I agree to the{" "}
+          <a href="#" className="text-blue-500">
+            Terms and Conditions
+          </a>
+        </Label>
+      </div>
 
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Телефон *</FormLabel>
-                        <FormControl>
-                          <Input placeholder="+7 (999) 123-45-67" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
-
-              {/* Delivery Information */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <MapPin className="h-5 w-5" />
-                    Адрес доставки
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <FormField
-                    control={form.control}
-                    name="address"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Адрес *</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Улица, дом, квартира" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="city"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Город *</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Москва" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="postalCode"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Индекс *</FormLabel>
-                          <FormControl>
-                            <Input placeholder="123456" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Delivery Method */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Truck className="h-5 w-5" />
-                    Способ доставки
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <FormField
-                    control={form.control}
-                    name="deliveryMethod"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <RadioGroup onValueChange={field.onChange} defaultValue={field.value}>
-                            <div className="flex items-center space-x-2 p-3 border rounded-lg">
-                              <RadioGroupItem value="standard" id="standard" />
-                              <Label htmlFor="standard" className="flex-1 cursor-pointer">
-                                <div>
-                                  <p className="font-medium">Стандартная доставка</p>
-                                  <p className="text-sm text-muted-foreground">3-5 рабочих дней • Бесплатно</p>
-                                </div>
-                              </Label>
-                            </div>
-                            <div className="flex items-center space-x-2 p-3 border rounded-lg">
-                              <RadioGroupItem value="express" id="express" />
-                              <Label htmlFor="express" className="flex-1 cursor-pointer">
-                                <div>
-                                  <p className="font-medium">Экспресс доставка</p>
-                                  <p className="text-sm text-muted-foreground">1-2 рабочих дня • 2,000 ₽</p>
-                                </div>
-                              </Label>
-                            </div>
-                          </RadioGroup>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
-
-              {/* Payment Method */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CreditCard className="h-5 w-5" />
-                    Способ оплаты
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <FormField
-                    control={form.control}
-                    name="paymentMethod"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <RadioGroup onValueChange={field.onChange} defaultValue={field.value}>
-                            <div className="flex items-center space-x-2 p-3 border rounded-lg">
-                              <RadioGroupItem value="card" id="card" />
-                              <Label htmlFor="card" className="flex-1 cursor-pointer">
-                                <div>
-                                  <p className="font-medium">Банковская карта</p>
-                                  <p className="text-sm text-muted-foreground">Visa, MasterCard, МИР</p>
-                                </div>
-                              </Label>
-                            </div>
-                            <div className="flex items-center space-x-2 p-3 border rounded-lg">
-                              <RadioGroupItem value="cash" id="cash" />
-                              <Label htmlFor="cash" className="flex-1 cursor-pointer">
-                                <div>
-                                  <p className="font-medium">Наличными при получении</p>
-                                  <p className="text-sm text-muted-foreground">Оплата курьеру</p>
-                                </div>
-                              </Label>
-                            </div>
-                          </RadioGroup>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
-            </form>
-          </Form>
-        </div>
-
-        {/* Order Summary */}
-        <div>
-          <Card className="sticky top-8">
-            <CardHeader>
-              <CardTitle>Ваш заказ</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Order Items */}
-              <div className="space-y-3">
-                {orderItems.map((item) => (
-                  <div key={item.id} className="flex justify-between">
-                    <div>
-                      <p className="font-medium text-sm">{item.name}</p>
-                      <p className="text-xs text-muted-foreground">{item.brand}</p>
-                      <p className="text-xs text-muted-foreground">Количество: {item.quantity}</p>
-                    </div>
-                    <p className="font-medium text-sm">{item.price.toLocaleString("ru-RU")} ₽</p>
-                  </div>
-                ))}
-              </div>
-
-              <Separator />
-
-              {/* Totals */}
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <span>Товары</span>
-                  <span>{subtotal.toLocaleString("ru-RU")} ₽</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Доставка</span>
-                  <span>{shipping === 0 ? "Бесплатно" : `${shipping.toLocaleString("ru-RU")} ₽`}</span>
-                </div>
-              </div>
-
-              <Separator />
-
-              <div className="flex justify-between font-semibold text-lg">
-                <span>Итого</span>
-                <span>{total.toLocaleString("ru-RU")} ₽</span>
-              </div>
-
-              <Button onClick={form.handleSubmit(onSubmit)} size="lg" className="w-full" disabled={isSubmitting}>
-                {isSubmitting ? "Оформляем заказ..." : "Оформить заказ"}
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
+      <div className="mt-6">
+        <Button>Confirm and Pay</Button>
       </div>
     </div>
   )
 }
+
+export default CheckoutPage

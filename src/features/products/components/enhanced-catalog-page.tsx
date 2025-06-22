@@ -15,9 +15,14 @@ import { products } from "@/src/data/products"
 interface EnhancedCatalogPageProps {
   categorySlug?: string
   subcategorySlug?: string
+  subsubcategorySlug?: string
 }
 
-export default function EnhancedCatalogPage({ categorySlug, subcategorySlug }: EnhancedCatalogPageProps) {
+export default function EnhancedCatalogPage({
+  categorySlug,
+  subcategorySlug,
+  subsubcategorySlug,
+}: EnhancedCatalogPageProps) {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [sortBy, setSortBy] = useState("newest")
   const [activeFilters, setActiveFilters] = useState<{
@@ -34,11 +39,12 @@ export default function EnhancedCatalogPage({ categorySlug, subcategorySlug }: E
   const [filteredProducts, setFilteredProducts] = useState(products)
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false)
 
-  // Get category and subcategory names for display
+  // Get category, subcategory and subsubcategory names for display
   const categoryName = getCategoryName(categorySlug)
   const subcategoryName = getSubcategoryName(subcategorySlug)
+  const subsubcategoryName = getSubSubcategoryName(subsubcategorySlug)
 
-  // Filter products based on category and subcategory
+  // Filter products based on category, subcategory and subsubcategory
   useEffect(() => {
     let filtered = [...products]
 
@@ -55,6 +61,33 @@ export default function EnhancedCatalogPage({ categorySlug, subcategorySlug }: E
       filtered = filtered.filter((product) => {
         const subcategory = product.subcategory.toLowerCase()
         return subcategory.includes(subcategorySlug.toLowerCase())
+      })
+    }
+
+    // Filter by subsubcategory if provided
+    if (subsubcategorySlug) {
+      filtered = filtered.filter((product) => {
+        // Map subsubcategory slug to product type or tags
+        const subsubcategoryMap: Record<string, string[]> = {
+          платья: ["dress", "платье"],
+          "блузы-рубашки": ["blouse", "shirt", "блуза", "рубашка"],
+          юбки: ["skirt", "юбка"],
+          брюки: ["pants", "trousers", "брюки"],
+          джинсы: ["jeans", "джинсы"],
+          "жакеты-пиджаки": ["jacket", "blazer", "жакет", "пиджак"],
+          "пальто-верхняя-одежда": ["coat", "outerwear", "пальто"],
+          "свитеры-кардиганы": ["sweater", "cardigan", "свитер", "кардigan"],
+          "топы-футболки": ["top", "t-shirt", "топ", "футболка"],
+          "нижнее-белье": ["underwear", "lingerie", "белье"],
+        }
+
+        const searchTerms = subsubcategoryMap[subsubcategorySlug] || [subsubcategorySlug]
+        return searchTerms.some(
+          (term) =>
+            product.name.toLowerCase().includes(term) ||
+            product.category.toLowerCase().includes(term) ||
+            product.subcategory.toLowerCase().includes(term),
+        )
       })
     }
 
@@ -92,7 +125,7 @@ export default function EnhancedCatalogPage({ categorySlug, subcategorySlug }: E
     }
 
     setFilteredProducts(filtered)
-  }, [categorySlug, subcategorySlug, activeFilters, sortBy])
+  }, [categorySlug, subcategorySlug, subsubcategorySlug, activeFilters, sortBy])
 
   const handleFilterChange = (filterType: string, value: any) => {
     setActiveFilters((prev) => ({
@@ -126,13 +159,19 @@ export default function EnhancedCatalogPage({ categorySlug, subcategorySlug }: E
     })
   }
 
+  // Get display title
+  const getDisplayTitle = () => {
+    if (subsubcategoryName) return subsubcategoryName
+    if (subcategoryName) return subcategoryName
+    if (categoryName) return categoryName
+    return "Каталог"
+  }
+
   return (
     <div className="space-y-6">
       {/* Breadcrumb and Title */}
       <div>
-        <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
-          {subcategoryName || categoryName || "Каталог"}
-        </h1>
+        <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">{getDisplayTitle()}</h1>
         <p className="text-muted-foreground">Найдено {filteredProducts.length} товаров</p>
       </div>
 
@@ -249,7 +288,11 @@ export default function EnhancedCatalogPage({ categorySlug, subcategorySlug }: E
       <div className="grid lg:grid-cols-4 gap-8">
         {/* Desktop Sidebar */}
         <div className="hidden lg:block space-y-8">
-          <CategorySidebar activeCategory={categorySlug} activeSubcategory={subcategorySlug} />
+          <CategorySidebar
+            activeCategory={categorySlug}
+            activeSubcategory={subcategorySlug}
+            activeSubSubcategory={subsubcategorySlug}
+          />
           <Separator />
           <ProductFilters activeFilters={activeFilters} onFilterChange={handleFilterChange} />
         </div>
@@ -280,7 +323,11 @@ export default function EnhancedCatalogPage({ categorySlug, subcategorySlug }: E
             <SheetTitle>Фильтры</SheetTitle>
           </SheetHeader>
           <div className="mt-6 space-y-6">
-            <CategorySidebar activeCategory={categorySlug} activeSubcategory={subcategorySlug} />
+            <CategorySidebar
+              activeCategory={categorySlug}
+              activeSubcategory={subcategorySlug}
+              activeSubSubcategory={subsubcategorySlug}
+            />
             <Separator />
             <ProductFilters activeFilters={activeFilters} onFilterChange={handleFilterChange} />
             <div className="pt-4">
@@ -295,7 +342,7 @@ export default function EnhancedCatalogPage({ categorySlug, subcategorySlug }: E
   )
 }
 
-// Helper functions to get category and subcategory names
+// Helper functions to get category, subcategory and subsubcategory names
 function getCategoryName(slug?: string): string {
   if (!slug) return ""
 
@@ -324,4 +371,23 @@ function getSubcategoryName(slug?: string): string {
   }
 
   return subcategoryMap[slug] || slug
+}
+
+function getSubSubcategoryName(slug?: string): string {
+  if (!slug) return ""
+
+  const subsubcategoryMap: Record<string, string> = {
+    платья: "Платья",
+    "блузы-рубашки": "Блузы и рубашки",
+    юбки: "Юбки",
+    брюки: "Брюки",
+    джинсы: "Джинсы",
+    "жакеты-пиджаки": "Жакеты и пиджаки",
+    "пальто-верхняя-одежда": "Пальто и верхняя одежда",
+    "свитеры-кардиганы": "Свитеры и кардиганы",
+    "топы-футболки": "Топы и футболки",
+    "нижнее-белье": "Нижнее белье",
+  }
+
+  return subsubcategoryMap[slug] || slug.replace(/-/g, " ")
 }

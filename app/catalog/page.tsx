@@ -1,9 +1,9 @@
 import Header from "@/src/components/header"
 import Footer from "@/src/components/footer"
-import EnhancedCatalogPage from "@/src/features/products/components/enhanced-catalog-page"
+import DetailedCatalogPage from "@/src/features/products/components/detailed-catalog-page"
 import Breadcrumbs from "@/src/components/breadcrumbs"
 
-export default function Catalog() {
+export default function CatalogPage() {
   const breadcrumbItems = [
     { label: "Главная", href: "/" },
     { label: "Каталог", href: "/catalog" },
@@ -14,7 +14,7 @@ export default function Catalog() {
       <Header />
       <main className="container mx-auto px-4 py-8">
         <Breadcrumbs items={breadcrumbItems} />
-        <EnhancedCatalogPage />
+        <DetailedCatalogPage title="Весь каталог" />
       </main>
       <Footer />
     </div>
