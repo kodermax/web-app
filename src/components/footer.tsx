@@ -50,26 +50,26 @@ export default function Footer() {
           {/* Brand */}
           <div className="space-y-4">
             <Image
-              src="/logo.svg"
+              src="/eleganter-logo.svg"
               alt="Eleganter"
-              width={120}
-              height={40}
-              className="h-10 w-auto brightness-0 invert"
+              width={240}
+              height={80}
+              className="h-20 w-auto brightness-0 invert"
             />
             <p className="text-gray-400 text-sm leading-relaxed">
               Роскошный универмаг с более чем 160-летней историей. Эксклюзивные коллекции от ведущих мировых брендов.
             </p>
             <div className="flex space-x-4">
-              <Button size="icon" variant="ghost" className="text-gray-400 hover:text-white">
+              <Button size="icon" variant="ghost" className="text-gray-400 hover:text-white hover:bg-transparent">
                 <Instagram className="h-5 w-5" />
               </Button>
-              <Button size="icon" variant="ghost" className="text-gray-400 hover:text-white">
+              <Button size="icon" variant="ghost" className="text-gray-400 hover:text-white hover:bg-transparent">
                 <Facebook className="h-5 w-5" />
               </Button>
-              <Button size="icon" variant="ghost" className="text-gray-400 hover:text-white">
+              <Button size="icon" variant="ghost" className="text-gray-400 hover:text-white hover:bg-transparent">
                 <Twitter className="h-5 w-5" />
               </Button>
-              <Button size="icon" variant="ghost" className="text-gray-400 hover:text-white">
+              <Button size="icon" variant="ghost" className="text-gray-400 hover:text-white hover:bg-transparent">
                 <Youtube className="h-5 w-5" />
               </Button>
             </div>

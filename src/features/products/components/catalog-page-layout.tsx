@@ -1,0 +1,292 @@
+"use client"
+
+import { useState } from "react"
+import { Grid, List, SlidersHorizontal } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { Badge } from "@/components/ui/badge"
+import { Separator } from "@/components/ui/separator"
+import { useCatalog } from "../hooks/use-catalog"
+import { categoryTree } from "@/src/data/catalog-data"
+import type { ViewMode, SortOption } from "../types/catalog"
+import CategoryNavigation from "./category-navigation"
+import ProductFiltersPanel from "./product-filters-panel"
+import ProductCard from "./product-card"
+
+interface CatalogPageLayoutProps {
+  category?: string
+  subcategory?: string
+  subsubcategory?: string
+  title?: string
+}
+
+const sortOptions: SortOption[] = [
+  { value: "newest", label: "Сначала новые" },
+  { value: "price-low", label: "Сначала дешевые" },
+  { value: "price-high", label: "Сначала дорогие" },
+  { value: "popular", label: "Популярные" },
+  { value: "rating", label: "По рейтингу" },
+  { value: "name", label: "По алфавиту" },
+]
+
+export default function CatalogPageLayout({ category, subcategory, subsubcategory, title }: CatalogPageLayoutProps) {
+  const [viewMode, setViewMode] = useState<ViewMode>("grid")
+  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false)
+
+  const { filters, sortBy, setSortBy, filteredProducts, updateFilter, clearFilters, removeFilter } = useCatalog(
+    category,
+    subcategory,
+    subsubcategory,
+  )
+
+  const getPageTitle = () => {
+    if (title) return title
+    if (subsubcategory) return getSubsubcategoryName(subsubcategory)
+    if (subcategory) return getSubcategoryName(subcategory)
+    if (category) return getCategoryName(category)
+    return "Каталог"
+  }
+
+  const getActiveFiltersCount = () => {
+    let count = 0
+    if (filters.brands.length > 0) count += filters.brands.length
+    if (filters.sizes.length > 0) count += filters.sizes.length
+    if (filters.colors.length > 0) count += filters.colors.length
+    if (filters.inStock) count += 1
+    if (filters.onSale) count += 1
+    if (filters.priceRange[0] > 0 || filters.priceRange[1] < 1000000) count += 1
+    return count
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Заголовок страницы */}
+      <div>
+        <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">{getPageTitle()}</h1>
+        <p className="text-muted-foreground">
+          {filteredProducts.length === 0 ? "Товары не найдены" : `Найдено ${filteredProducts.length} товаров`}
+        </p>
+      </div>
+
+      {/* Панель управления */}
+      <div className="flex items-center justify-between flex-wrap gap-4">
+        <div className="flex items-center gap-4">
+          <Button variant="outline" size="sm" className="lg:hidden" onClick={() => setIsFilterDrawerOpen(true)}>
+            <SlidersHorizontal className="h-4 w-4 mr-2" />
+            Фильтры
+            {getActiveFiltersCount() > 0 && (
+              <Badge variant="secondary" className="ml-2 text-xs">
+                {getActiveFiltersCount()}
+              </Badge>
+            )}
+          </Button>
+        </div>
+
+        <div className="flex items-center gap-4">
+          {/* Сортировка */}
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground hidden sm:inline">Сортировать:</span>
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {sortOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Режим просмотра */}
+          <div className="hidden md:flex border">
+            <Button variant={viewMode === "grid" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("grid")}>
+              <Grid className="h-4 w-4" />
+            </Button>
+            <Button variant={viewMode === "list" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("list")}>
+              <List className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Активные фильтры */}
+      {getActiveFiltersCount() > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-muted-foreground">Активные фильтры:</span>
+
+          {filters.brands.map((brand) => (
+            <Badge
+              key={brand}
+              variant="secondary"
+              className="cursor-pointer"
+              onClick={() => removeFilter("brands", brand)}
+            >
+              {brand} ×
+            </Badge>
+          ))}
+
+          {filters.sizes.map((size) => (
+            <Badge
+              key={size}
+              variant="secondary"
+              className="cursor-pointer"
+              onClick={() => removeFilter("sizes", size)}
+            >
+              {size} ×
+            </Badge>
+          ))}
+
+          {filters.colors.map((color) => (
+            <Badge
+              key={color}
+              variant="secondary"
+              className="cursor-pointer"
+              onClick={() => removeFilter("colors", color)}
+            >
+              {color} ×
+            </Badge>
+          ))}
+
+          {filters.inStock && (
+            <Badge variant="secondary" className="cursor-pointer" onClick={() => removeFilter("inStock")}>
+              В наличии ×
+            </Badge>
+          )}
+
+          {filters.onSale && (
+            <Badge variant="secondary" className="cursor-pointer" onClick={() => removeFilter("onSale")}>
+              Со скидкой ×
+            </Badge>
+          )}
+
+          {(filters.priceRange[0] > 0 || filters.priceRange[1] < 1000000) && (
+            <Badge variant="secondary" className="cursor-pointer" onClick={() => removeFilter("priceRange")}>
+              {filters.priceRange[0].toLocaleString("ru-RU")} - {filters.priceRange[1].toLocaleString("ru-RU")} ₽ ×
+            </Badge>
+          )}
+
+          <Button variant="ghost" size="sm" onClick={clearFilters} className="text-xs">
+            Очистить все
+          </Button>
+        </div>
+      )}
+
+      <div className="grid lg:grid-cols-4 gap-8">
+        {/* Боковая панель - только на десктопе */}
+        <div className="hidden lg:block space-y-8">
+          <CategoryNavigation
+            categories={categoryTree}
+            activeCategory={category}
+            activeSubcategory={subcategory}
+            activeSubsubcategory={subsubcategory}
+          />
+          <Separator />
+          <ProductFiltersPanel filters={filters} onFilterChange={updateFilter} onClearFilters={clearFilters} />
+        </div>
+
+        {/* Товары */}
+        <div className="lg:col-span-3">
+          {filteredProducts.length === 0 ? (
+            <div className="text-center py-16">
+              <p className="text-muted-foreground mb-4">По вашему запросу ничего не найдено</p>
+              <Button variant="outline" onClick={clearFilters}>
+                Сбросить фильтры
+              </Button>
+            </div>
+          ) : (
+            <div className={viewMode === "grid" ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6" : "space-y-6"}>
+              {filteredProducts.map((product) => (
+                <ProductCard key={product.id} product={product} viewMode={viewMode} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Мобильная панель фильтров */}
+      <Sheet open={isFilterDrawerOpen} onOpenChange={setIsFilterDrawerOpen}>
+        <SheetContent side="left" className="w-full sm:max-w-md overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>Фильтры и категории</SheetTitle>
+          </SheetHeader>
+          <div className="mt-6 space-y-6">
+            <CategoryNavigation
+              categories={categoryTree}
+              activeCategory={category}
+              activeSubcategory={subcategory}
+              activeSubsubcategory={subsubcategory}
+            />
+            <Separator />
+            <ProductFiltersPanel filters={filters} onFilterChange={updateFilter} onClearFilters={clearFilters} />
+            <div className="pt-4">
+              <Button className="w-full" onClick={() => setIsFilterDrawerOpen(false)}>
+                Применить фильтры ({filteredProducts.length})
+              </Button>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </div>
+  )
+}
+
+// Вспомогательные функции
+function getCategoryName(slug: string): string {
+  const categoryMap: Record<string, string> = {
+    women: "Женщинам",
+    men: "Мужчинам",
+    kids: "Детям",
+    accessories: "Аксессуары",
+    beauty: "Красота",
+  }
+  return categoryMap[slug] || slug
+}
+
+function getSubcategoryName(slug: string): string {
+  const subcategoryMap: Record<string, string> = {
+    clothing: "Одежда",
+    shoes: "Обувь",
+    bags: "Сумки",
+    accessories: "Аксессуары",
+    jewelry: "Украшения",
+    watches: "Часы",
+    girls: "Девочкам",
+    boys: "Мальчикам",
+    fragrance: "Парфюмерия",
+    skincare: "Уход за кожей",
+    makeup: "Макияж",
+  }
+  return subcategoryMap[slug] || slug
+}
+
+function getSubsubcategoryName(slug: string): string {
+  const subsubcategoryMap: Record<string, string> = {
+    dresses: "Платья",
+    blouses: "Блузы",
+    skirts: "Юбки",
+    pants: "Брюки",
+    jackets: "Жакеты",
+    heels: "Туфли",
+    boots: "Сапоги",
+    sneakers: "Кроссовки",
+    sandals: "Сандалии",
+    handbags: "Сумки",
+    clutches: "Клатчи",
+    backpacks: "Рюкзаки",
+    suits: "Костюмы",
+    shirts: "Рубашки",
+    earrings: "Серьги",
+    necklaces: "Ожерелья",
+    rings: "Кольца",
+    luxury: "Люкс",
+    sport: "Спортивные",
+    classic: "Классические",
+    perfume: "Духи",
+    cologne: "Туалетная вода",
+  }
+  return subsubcategoryMap[slug] || slug
+}

@@ -3,11 +3,12 @@
 import { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Minus, Plus, X, ShoppingBag, ArrowRight } from "lucide-react"
+import { Minus, Plus, X, ShoppingBag, ArrowRight, Heart } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
+import { useFavorites } from "@/src/features/favorites/hooks/use-favorites"
 
 const initialCartItems = [
   {
@@ -34,6 +35,7 @@ const initialCartItems = [
 export default function CartPage() {
   const [cartItems, setCartItems] = useState(initialCartItems)
   const [promoCode, setPromoCode] = useState("")
+  const { isFavorite, toggleFavorite } = useFavorites()
 
   const updateQuantity = (id: string, newQuantity: number) => {
     if (newQuantity === 0) {
@@ -90,9 +92,19 @@ export default function CartPage() {
                         </Link>
                         <p className="text-sm text-muted-foreground">{item.brand}</p>
                       </div>
-                      <Button size="icon" variant="ghost" onClick={() => removeItem(item.id)}>
-                        <X className="h-4 w-4" />
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => toggleFavorite(item.id)}
+                          className="text-gray-400 hover:text-red-500"
+                        >
+                          <Heart className={`h-4 w-4 ${isFavorite(item.id) ? "fill-red-500 text-red-500" : ""}`} />
+                        </Button>
+                        <Button size="icon" variant="ghost" onClick={() => removeItem(item.id)}>
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
 
                     <div className="flex gap-4 text-sm text-muted-foreground">

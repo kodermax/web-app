@@ -1,7 +1,7 @@
 import Header from "@/src/components/header"
 import Footer from "@/src/components/footer"
-import CatalogCategories from "@/src/components/catalog-categories"
 import Breadcrumbs from "@/src/components/breadcrumbs"
+import CatalogPageLayout from "@/src/features/products/components/catalog-page-layout"
 
 interface CategoryPageProps {
   params: {
@@ -11,27 +11,19 @@ interface CategoryPageProps {
 
 export default function CategoryPage({ params }: CategoryPageProps) {
   const { category } = params
-  const categoryName = getCategoryName(category)
 
   const breadcrumbItems = [
     { label: "Главная", href: "/" },
     { label: "Каталог", href: "/catalog" },
-    { label: categoryName, href: `/catalog/${category}` },
+    { label: getCategoryName(category), href: `/catalog/${category}` },
   ]
-
-  const subcategories = getSubcategories(category)
 
   return (
     <div className="min-h-screen">
       <Header />
       <main className="container mx-auto px-4 py-8">
         <Breadcrumbs items={breadcrumbItems} />
-        <CatalogCategories
-          title={categoryName}
-          description={getCategoryDescription(category)}
-          categories={subcategories}
-          basePath={`/catalog/${category}`}
-        />
+        <CatalogPageLayout category={category} />
       </main>
       <Footer />
     </div>

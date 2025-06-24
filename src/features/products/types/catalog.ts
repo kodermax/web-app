@@ -1,3 +1,24 @@
+export interface Product {
+  id: string
+  name: string
+  brand: string
+  price: number
+  originalPrice?: number
+  images: string[]
+  category: string
+  subcategory: string
+  subsubcategory?: string
+  sizes: string[]
+  colors?: string[]
+  description: string
+  rating?: number
+  reviewsCount?: number
+  isNew?: boolean
+  isOnSale?: boolean
+  inStock?: boolean
+  tags?: string[]
+}
+
 export interface CatalogFilters {
   brands: string[]
   priceRange: [number, number]
@@ -5,6 +26,7 @@ export interface CatalogFilters {
   colors: string[]
   categories: string[]
   inStock: boolean
+  onSale: boolean
 }
 
 export interface SortOption {
@@ -12,16 +34,12 @@ export interface SortOption {
   label: string
 }
 
-export interface CatalogPageProps {
-  category?: string
-  subcategory?: string
-  searchQuery?: string
+export interface CategoryTree {
+  id: string
+  name: string
+  slug: string
+  children?: CategoryTree[]
+  productCount?: number
 }
 
 export type ViewMode = "grid" | "list"
-
-export interface FilterOption {
-  id: string
-  name: string
-  count: number
-}

@@ -74,7 +74,7 @@ export default function HeroSection() {
   return (
     <section className="py-8">
       <div className="container mx-auto px-4">
-        <div className="relative h-[50vh] md:h-[70vh] min-h-[400px] md:min-h-[500px] overflow-hidden rounded-lg">
+        <div className="relative h-[40vh] md:h-[50vh] min-h-[300px] md:min-h-[400px] overflow-hidden rounded-lg">
           {/* Слайды */}
           {slides.map((slide, index) => (
             <div

@@ -2,11 +2,9 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { brands } from "@/src/data/brands"
 
 interface BrandsPageProps {
@@ -48,72 +46,123 @@ export default function BrandsPage({ category }: BrandsPageProps) {
   const getCategoryTitle = () => {
     switch (category) {
       case "women":
-        return "Женские бренды"
+        return "БРЕНДЫ ЖЕНСКИХ ТОВАРОВ"
       case "men":
-        return "Мужские бренды"
+        return "БРЕНДЫ МУЖСКИХ ТОВАРОВ"
       case "kids":
-        return "Детские бренды"
+        return "БРЕНДЫ ДЕТСКИХ ТОВАРОВ"
       default:
-        return "Все бренды"
+        return "ВСЕ БРЕНДЫ"
     }
   }
 
+  // Group brands by first letter for alphabetical listing
+  const brandsByLetter = filteredBrands.reduce(
+    (acc, brand) => {
+      const letter = brand.name.charAt(0).toUpperCase()
+      if (!acc[letter]) {
+        acc[letter] = []
+      }
+      acc[letter].push(brand)
+      return acc
+    },
+    {} as Record<string, typeof brands>,
+  )
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-12">
       {/* Header */}
       <div className="text-center">
-        <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-4">{getCategoryTitle()}</h1>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          Откройте для себя коллекции ведущих мировых брендов класса люкс. От классических домов моды до современных
-          дизайнеров.
-        </p>
-      </div>
+        <h1 className="text-2xl font-bold tracking-wider mb-8">{getCategoryTitle()}</h1>
 
-      {/* Search */}
-      <div className="max-w-md mx-auto">
-        <div className="relative">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Поиск брендов..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 h-12"
-          />
+        {/* Search */}
+        <div className="max-w-md mx-auto mb-12">
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="НАЙТИ БРЕНД"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-12 h-12 text-center border-0 border-b border-gray-300 rounded-none bg-transparent focus:border-black focus:ring-0"
+            />
+          </div>
         </div>
       </div>
 
+      {/* Featured Brands Grid */}
+      {!searchQuery && !selectedLetter && (
+        <div className="mb-16">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 md:gap-12">
+            {brands.slice(0, 15).map((brand) => (
+              <Link key={brand.id} href={`/brands/${brand.id}`} className="group block">
+                <div className="aspect-[3/2] flex items-center justify-center p-4 hover:bg-gray-50 transition-colors">
+                  <div className="text-center">
+                    <div className="text-lg md:text-xl font-bold tracking-wider text-black group-hover:text-gray-600 transition-colors">
+                      {brand.name}
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Alphabet Filter */}
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2 md:gap-4 text-sm tracking-wider">
         <Button
-          variant={selectedLetter === null ? "default" : "outline"}
+          variant="ghost"
           size="sm"
           onClick={() => setSelectedLetter(null)}
+          className={`h-8 px-2 ${selectedLetter === null ? "text-black font-bold" : "text-gray-400 hover:text-black"}`}
         >
-          Все
+          ВСЕ
         </Button>
         {availableLetters.map((letter) => (
           <Button
             key={letter}
-            variant={selectedLetter === letter ? "default" : "outline"}
+            variant="ghost"
             size="sm"
             onClick={() => setSelectedLetter(letter)}
-            className="w-10 h-10 p-0"
+            className={`h-8 px-2 ${selectedLetter === letter ? "text-black font-bold" : "text-gray-400 hover:text-black"}`}
           >
             {letter}
           </Button>
         ))}
+        {/* Additional characters like numbers */}
+        {["1", "2", "3", "4", "7", "№"].map((char) => (
+          <Button key={char} variant="ghost" size="sm" className="h-8 px-2 text-gray-400 hover:text-black">
+            {char}
+          </Button>
+        ))}
       </div>
 
-      {/* Results Count */}
-      <div className="text-center">
-        <p className="text-muted-foreground">
-          Найдено {filteredBrands.length}{" "}
-          {filteredBrands.length === 1 ? "бренд" : filteredBrands.length < 5 ? "бренда" : "брендов"}
-        </p>
-      </div>
+      {/* Alphabetical Brand Listing */}
+      {(selectedLetter || searchQuery) && (
+        <div className="space-y-12">
+          {Object.entries(brandsByLetter)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([letter, letterBrands]) => (
+              <div key={letter}>
+                <h2 className="text-4xl font-bold mb-8 text-center">{letter}</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-4">
+                  {letterBrands.map((brand) => (
+                    <Link
+                      key={brand.id}
+                      href={`/brands/${brand.id}`}
+                      className="text-sm tracking-wide hover:text-gray-600 transition-colors py-1"
+                    >
+                      {brand.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
+        </div>
+      )}
 
-      {/* Brands Grid */}
-      {filteredBrands.length === 0 ? (
+      {/* No Results */}
+      {filteredBrands.length === 0 && (searchQuery || selectedLetter) && (
         <div className="text-center py-16">
           <p className="text-muted-foreground mb-4">По вашему запросу ничего не найдено</p>
           <Button
@@ -125,74 +174,6 @@ export default function BrandsPage({ category }: BrandsPageProps) {
           >
             Сбросить фильтры
           </Button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredBrands.map((brand) => (
-            <Link key={brand.id} href={`/brands/${brand.id}`} className="group block">
-              <div className="bg-white border rounded-lg p-6 hover:shadow-lg transition-all duration-300 group-hover:scale-105">
-                {/* Brand Logo */}
-                <div className="aspect-[3/2] mb-4 flex items-center justify-center bg-gray-50 rounded-lg">
-                  <Image
-                    src={brand.logo || "/placeholder.svg"}
-                    alt={brand.name}
-                    width={120}
-                    height={80}
-                    className="max-w-full max-h-full object-contain"
-                  />
-                </div>
-
-                {/* Brand Info */}
-                <div className="space-y-3">
-                  <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">{brand.name}</h3>
-
-                  <p className="text-sm text-muted-foreground line-clamp-2">{brand.description}</p>
-
-                  {/* Brand Details */}
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>{brand.country}</span>
-                    <span>с {brand.founded}</span>
-                  </div>
-
-                  {/* Categories */}
-                  <div className="flex flex-wrap gap-1">
-                    {brand.categories.slice(0, 3).map((cat) => (
-                      <Badge key={cat} variant="secondary" className="text-xs">
-                        {cat}
-                      </Badge>
-                    ))}
-                    {brand.categories.length > 3 && (
-                      <Badge variant="secondary" className="text-xs">
-                        +{brand.categories.length - 3}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
-
-      {/* Featured Brands Section */}
-      {!searchQuery && !selectedLetter && (
-        <div className="mt-16">
-          <h2 className="font-playfair text-2xl font-bold text-center mb-8">Рекомендуемые бренды</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {brands.slice(0, 6).map((brand) => (
-              <Link key={brand.id} href={`/brands/${brand.id}`} className="group block">
-                <div className="aspect-square bg-gray-50 rounded-lg p-4 flex items-center justify-center hover:bg-gray-100 transition-colors">
-                  <Image
-                    src={brand.logo || "/placeholder.svg"}
-                    alt={brand.name}
-                    width={80}
-                    height={60}
-                    className="max-w-full max-h-full object-contain opacity-70 group-hover:opacity-100 transition-opacity"
-                  />
-                </div>
-              </Link>
-            ))}
-          </div>
         </div>
       )}
     </div>
