@@ -8,7 +8,7 @@ RUN npm install -g bun
 # Set working directory
 WORKDIR /app
 # Install turbo globally
-RUN bun add -g turbo@^2.5.4
+RUN npm install -g turbo@^2.5.4
 COPY . .
 
 # Generate a partial monorepo with a pruned lockfile for a target workspace.
