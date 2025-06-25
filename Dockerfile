@@ -1,8 +1,10 @@
-FROM oven/bun:1-alpine AS base
+FROM node:22-alpine AS base
 
 FROM base AS builder
 RUN apk update
 RUN apk add --no-cache libc6-compat
+# Install bun
+RUN npm install -g bun
 # Set working directory
 WORKDIR /app
 # Install turbo globally
@@ -17,6 +19,8 @@ RUN turbo prune @qco/web --docker
 FROM base AS installer
 RUN apk update
 RUN apk add --no-cache libc6-compat
+# Install bun
+RUN npm install -g bun
 WORKDIR /app
 
 # First install the dependencies (as they change less often)
@@ -48,7 +52,7 @@ COPY --from=installer --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/we
 COPY --from=installer --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public
 
 # Expose port
-EXPOSE 3003
+EXPOSE 3000
 
-# Use bun to run the server
-CMD ["bun", "apps/web/server.js"]
+# Use node to run the server
+CMD ["node", "apps/web/server.js"]
