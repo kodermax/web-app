@@ -4,8 +4,11 @@ import { useState, useEffect } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { useTRPC } from "@/trpc/react"
+import { useQuery } from "@tanstack/react-query"
 
-const slides = [
+// Fallback слайды на случай, если баннеры не загружены
+const fallbackSlides = [
   {
     id: 1,
     image: "/placeholder.svg?height=800&width=1200&text=Новая+коллекция+CHANEL",
@@ -45,16 +48,44 @@ export default function HeroSection() {
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isAutoPlaying, setIsAutoPlaying] = useState(true)
 
+  // Интеграция с tRPC для получения баннеров из БД
+  const trpc = useTRPC();
+  
+  // Создаем опции запроса с помощью queryOptions
+  const bannersQueryOptions = trpc.banners.getByPosition.queryOptions({
+    position: "hero",
+    section: "home",
+    limit: 10,
+  });
+  
+  // Используем опции с хуком useQuery
+  const { data: banners, isPending, error } = useQuery(bannersQueryOptions);
+
+  // Используем баннеры из БД или fallback слайды
+  const slides = banners && Array.isArray(banners) && banners.length > 0 
+    ? banners.map((banner: any) => ({
+        id: banner.id,
+        image: banner.files && banner.files.length > 0 ? banner.files[0].file.url : "/placeholder.svg",
+        title: banner.title,
+        subtitle: banner.description,
+        description: banner.description,
+        primaryButton: banner.linkText || "Подробнее",
+        secondaryButton: null,
+        primaryLink: banner.link || "#",
+        secondaryLink: null,
+      }))
+    : fallbackSlides
+
   // Автоматическое переключение слайдов
   useEffect(() => {
-    if (!isAutoPlaying) return
+    if (!isAutoPlaying || slides.length === 0) return
 
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length)
     }, 5000)
 
     return () => clearInterval(interval)
-  }, [isAutoPlaying])
+  }, [isAutoPlaying, slides.length])
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % slides.length)
@@ -71,12 +102,34 @@ export default function HeroSection() {
     setIsAutoPlaying(false)
   }
 
+  // Показываем индикатор загрузки если данные загружаются
+  if (isPending) {
+    return (
+      <section className="py-8">
+        <div className="container mx-auto px-4">
+          <div className="relative h-[40vh] md:h-[50vh] min-h-[300px] md:min-h-[400px] overflow-hidden rounded-lg bg-gray-200 animate-pulse flex items-center justify-center">
+            <div className="text-gray-500">Загрузка баннеров...</div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  // Показываем ошибку если что-то пошло не так
+  if (error) {
+    console.error("Ошибка загрузки баннеров:", error)
+  }
+
+  // Отладочная информация
+  console.log("Banners data:", banners)
+  console.log("Slides:", slides)
+
   return (
     <section className="py-8">
       <div className="container mx-auto px-4">
         <div className="relative h-[40vh] md:h-[50vh] min-h-[300px] md:min-h-[400px] overflow-hidden rounded-lg">
           {/* Слайды */}
-          {slides.map((slide, index) => (
+          {slides.map((slide: any, index: number) => (
             <div
               key={slide.id}
               className={`absolute inset-0 transition-transform duration-700 ease-in-out ${
@@ -98,41 +151,82 @@ export default function HeroSection() {
                   />
                   <div className="absolute inset-0 bg-black/30" />
                 </div>
+                
+                {/* Контент слайда */}
+                <div className="relative z-10 text-center text-white px-4 md:px-8">
+                  <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-2 md:mb-4">
+                    {slide.title}
+                  </h2>
+                  {slide.subtitle && (
+                    <p className="text-lg md:text-xl mb-2 md:mb-4 font-medium">
+                      {slide.subtitle}
+                    </p>
+                  )}
+                  {slide.description && (
+                    <p className="text-sm md:text-base mb-4 md:mb-6 max-w-2xl mx-auto">
+                      {slide.description}
+                    </p>
+                  )}
+                  {slide.primaryButton && slide.primaryLink && (
+                    <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                      <a
+                        href={slide.primaryLink}
+                        className="inline-flex items-center justify-center px-6 py-3 bg-white text-black font-medium rounded-lg hover:bg-gray-100 transition-colors"
+                      >
+                        {slide.primaryButton}
+                      </a>
+                      {slide.secondaryButton && slide.secondaryLink && (
+                        <a
+                          href={slide.secondaryLink}
+                          className="inline-flex items-center justify-center px-6 py-3 border border-white text-white font-medium rounded-lg hover:bg-white hover:text-black transition-colors"
+                        >
+                          {slide.secondaryButton}
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           ))}
 
           {/* Стрелки навигации */}
-          <Button
-            variant="secondary"
-            size="icon"
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white/20 backdrop-blur-sm border-white/30 text-white hover:bg-white/30"
-            onClick={prevSlide}
-          >
-            <ChevronLeft className="h-6 w-6" />
-          </Button>
+          {slides.length > 1 && (
+            <>
+              <Button
+                variant="secondary"
+                size="icon"
+                className="absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white/20 backdrop-blur-sm border-white/30 text-white hover:bg-white/30"
+                onClick={prevSlide}
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </Button>
 
-          <Button
-            variant="secondary"
-            size="icon"
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white/20 backdrop-blur-sm border-white/30 text-white hover:bg-white/30"
-            onClick={nextSlide}
-          >
-            <ChevronRight className="h-6 w-6" />
-          </Button>
+              <Button
+                variant="secondary"
+                size="icon"
+                className="absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white/20 backdrop-blur-sm border-white/30 text-white hover:bg-white/30"
+                onClick={nextSlide}
+              >
+                <ChevronRight className="h-6 w-6" />
+              </Button>
+            </>
+          )}
 
           {/* Индикаторы слайдов */}
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex space-x-2">
-            {slides.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => goToSlide(index)}
-                className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                  index === currentSlide ? "bg-white scale-110" : "bg-white/50 hover:bg-white/70"
-                }`}
-              />
-            ))}
-          </div>
+          {slides.length > 1 && (
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex space-x-2">
+              {slides.map((_: any, index: number) => (
+                <button
+                  key={index}
+                  onClick={() => goToSlide(index)}
+                  className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                    index === currentSlide ? "bg-white scale-110" : "bg-white/50 hover:bg-white/70"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Contact Section */}

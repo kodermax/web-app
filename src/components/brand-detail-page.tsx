@@ -5,8 +5,8 @@ import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import ProductGrid from "@/src/features/products/components/product-grid"
-import { products } from "@/src/data/products"
+import ProductGrid from "@/features/products/components/product-grid"
+import { products } from "@/data/products"
 
 interface Brand {
   id: string

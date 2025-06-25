@@ -4,7 +4,7 @@ import { useState, useRef } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import ProductCard from "./product-card"
-import { getFeaturedProducts, getNewProducts } from "@/src/data/products"
+import { getFeaturedProducts, getNewProducts } from "@/data/products"
 
 const featuredProducts = getFeaturedProducts()
 const newProducts = getNewProducts()

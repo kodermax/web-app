@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import ProductCard from "./product-card"
 import ProductFilters from "./product-filters"
-import { products } from "@/src/data/products"
+import { products } from "@/data/products"
 
 export default function CatalogPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")

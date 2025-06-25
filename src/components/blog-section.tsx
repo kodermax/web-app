@@ -1,4 +1,4 @@
-import { blogPosts } from "@/src/data/blog-posts"
+import { blogPosts } from "@/data/blog-posts"
 import BlogPostCard from "./blog-post-card"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"

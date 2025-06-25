@@ -1,5 +1,5 @@
 import ProductCard from "./product-card"
-import { products } from "@/src/data/products"
+import { products } from "@/data/products"
 
 interface ProductRecommendationsProps {
   currentProductId: string

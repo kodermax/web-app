@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { brands } from "@/src/data/brands"
+import { brands } from "@/data/brands"
 
 interface BrandsPageProps {
   category?: "women" | "men" | "kids"

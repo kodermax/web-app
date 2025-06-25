@@ -24,16 +24,13 @@
     "baseUrl": ".",
     "paths": {
       "@/*": [
-        "./*"
+        "./src/*"
       ],
       "@/components/*": [
-        "./components/*"
+        "./src/components/*"
       ],
       "@/lib/*": [
-        "./lib/*"
-      ],
-      "@/src/*": [
-        "./src/*"
+        "./src/lib/*"
       ]
     },
     "target": "ES2017"

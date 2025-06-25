@@ -1,5 +1,5 @@
 import Image from "next/image"
-import { companyInfo } from "@/src/data/company-info"
+import { companyInfo } from "@/data/company-info"
 
 export default function StorySection() {
   return (

@@ -4,8 +4,8 @@ import { useState } from "react"
 import { Heart, ShoppingBag, X, Grid, List } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import ProductCard from "@/src/features/products/components/product-card"
-import { products } from "@/src/data/products"
+import ProductCard from "@/features/products/components/product-card"
+import { products } from "@/data/products"
 
 // Моковые избранные товары (в реальном приложении это будет из состояния/API)
 const initialFavorites = ["1", "3", "4", "6"]

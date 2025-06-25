@@ -1,4 +1,4 @@
-import type { Product, CategoryTree } from "@/src/features/products/types/catalog"
+import type { Product, CategoryTree } from "@/features/products/types/catalog"
 
 export const catalogProducts: Product[] = [
   {

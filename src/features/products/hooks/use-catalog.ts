@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react"
 import type { CatalogFilters } from "../types/catalog"
-import { catalogProducts } from "@/src/data/catalog-data"
+import { catalogProducts } from "@/data/catalog-data"
 
 const initialFilters: CatalogFilters = {
   brands: [],

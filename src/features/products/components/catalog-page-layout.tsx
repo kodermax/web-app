@@ -8,7 +8,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { useCatalog } from "../hooks/use-catalog"
-import { categoryTree } from "@/src/data/catalog-data"
+import { categoryTree } from "@/data/catalog-data"
 import type { ViewMode, SortOption } from "../types/catalog"
 import CategoryNavigation from "./category-navigation"
 import ProductFiltersPanel from "./product-filters-panel"

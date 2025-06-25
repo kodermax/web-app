@@ -1,4 +1,4 @@
-import type { BlogPost } from "@/src/data/blog-posts"
+import type { BlogPost } from "@/data/blog-posts"
 import Image from "next/image"
 import { CalendarDays, UserCircle } from "lucide-react"
 

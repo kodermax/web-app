@@ -2,7 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import type { BlogPost } from "@/src/data/blog-posts"
+import type { BlogPost } from "@/data/blog-posts"
 
 interface BlogPostCardProps {
   post: BlogPost

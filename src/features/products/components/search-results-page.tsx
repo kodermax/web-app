@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import ProductCard from "./product-card"
-import { products } from "@/src/data/products"
+import { products } from "@/data/products"
 import { useRouter, useSearchParams } from "next/navigation"
 
 interface SearchFilters {

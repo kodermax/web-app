@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator"
 import ProductCard from "./product-card"
 import CategorySidebar from "./category-sidebar"
 import ProductFilters from "./product-filters"
-import { products } from "@/src/data/products"
+import { products } from "@/data/products"
 
 interface EnhancedCatalogPageProps {
   categorySlug?: string

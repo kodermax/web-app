@@ -2,7 +2,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Home, Heart, ShoppingBag, Grid3X3, User } from "lucide-react"
-import { useFavorites } from "@/src/features/favorites/hooks/use-favorites"
+import { useFavorites } from "@/features/favorites/hooks/use-favorites"
 import { useState } from "react"
 import MobileCatalogOverlay from "./mobile-catalog-overlay"
 
