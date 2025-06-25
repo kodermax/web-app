@@ -32,6 +32,7 @@ const handler = async (req: NextRequest) => {
     onError({ error, path }) {
       console.error(`>>> tRPC Error on '${path}'`, error);
     },
+    allowBatching: true,
   });
 
   setCorsHeaders(response);
