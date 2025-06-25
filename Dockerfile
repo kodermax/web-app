@@ -30,9 +30,7 @@ RUN bun install
 
 # Build the project
 COPY --from=builder /app/out/full/ .
-ARG BETTER_AUTH_SECRET
 ARG POSTGRES_URL
-ENV BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET
 ENV POSTGRES_URL=$POSTGRES_URL
 ENV CI=true
 RUN bun turbo run build --filter=@qco/web
