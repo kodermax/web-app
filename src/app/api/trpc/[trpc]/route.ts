@@ -1,7 +1,6 @@
 import { appRouter, createTRPCContext } from "@qco/web-api";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import type { NextRequest } from "next/server";
-import { auth } from "@qco/web-auth";
 
 /**
  * Configure basic CORS headers
@@ -28,17 +27,7 @@ const handler = async (req: NextRequest) => {
     router: appRouter,
     req,
     createContext: async () => {
-      const session = await auth.api.getSession({
-        headers: req.headers,
-        query: {
-          disableRefresh: false,
-        },
-      });
-
-      return createTRPCContext({
-        headers: req.headers,
-        session,
-      });
+      return createTRPCContext({ headers: req.headers, session: null });
     },
     onError({ error, path }) {
       console.error(`>>> tRPC Error on '${path}'`, error);
