@@ -1,6 +1,7 @@
 import { appRouter, createTRPCContext } from "@qco/web-api";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import type { NextRequest } from "next/server";
+import { auth } from "@qco/web-auth";
 
 /**
  * Configure basic CORS headers
@@ -22,21 +23,55 @@ export const OPTIONS = () => {
 };
 
 const handler = async (req: NextRequest) => {
-  const response = await fetchRequestHandler({
-    endpoint: "/api/trpc",
-    router: appRouter,
-    req,
-    createContext: async () => {
-      return createTRPCContext({ headers: req.headers, session: null });
-    },
-    onError({ error, path }) {
-      console.error(`>>> tRPC Error on '${path}'`, error);
-    },
-    allowBatching: true,
-  });
+  try {
+    const response = await fetchRequestHandler({
+      endpoint: "/api/trpc",
+      router: appRouter,
+      req,
+      createContext: async () => {
+        const session = await auth.api.getSession({
+          headers: req.headers,
+          query: {
+            disableRefresh: false,
+          },
+        });
 
-  setCorsHeaders(response);
-  return response;
+        return createTRPCContext({
+          headers: req.headers,
+          session,
+        });
+      },
+      onError({ error, path, type, ctx }) {
+        console.error(`>>> tRPC Error on '${path}' (${type})`, {
+          error: error.message,
+          code: error.code,
+          cause: error.cause,
+          ctx: ctx ? 'context available' : 'no context'
+        });
+      },
+    });
+
+    setCorsHeaders(response);
+    return response;
+  } catch (error) {
+    console.error(">>> tRPC Handler Error:", error);
+    
+    const errorResponse = new Response(
+      JSON.stringify({ 
+        error: "Internal Server Error",
+        message: "Stream closed or request failed"
+      }),
+      {
+        status: 500,
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    
+    setCorsHeaders(errorResponse);
+    return errorResponse;
+  }
 };
 
 export { handler as GET, handler as POST };
