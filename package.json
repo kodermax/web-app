@@ -71,7 +71,7 @@
     "react-hook-form": "7.58.1",
     "react-resizable-panels": "^2.1.9",
     "react-use": "latest",
-    "recharts": "2.15.3",
+    "recharts": "2.15.4",
     "sonner": "latest",
     "superjson": "2.2.2",
     "tailwind-merge": "3.3.1",
