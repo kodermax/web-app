@@ -7,25 +7,10 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { useFavorites } from "@/features/favorites/hooks/use-favorites"
 import { Card, CardContent } from "@/components/ui/card"
-
-interface Product {
-  id: string
-  name: string
-  brand: string
-  price: number
-  originalPrice?: number
-  image?: string
-  images?: string[]
-  isNew?: boolean
-  isSale?: boolean
-  rating?: number
-  reviewsCount?: number
-  description?: string
-  sizes?: string[]
-}
+import type { ProductItem } from "@qco/web-validators"
 
 interface ProductCardProps {
-  product: Product
+  product: ProductItem
   viewMode?: "grid" | "list"
 }
 
@@ -33,11 +18,12 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
   const { toggleFavorite, isFavorite } = useFavorites()
   const isInFavorites = isFavorite(product.id)
 
-  const discountPercentage = product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+  const discountPercentage = product.salePrice && product.basePrice
+    ? Math.round(((product.basePrice - product.salePrice) / product.basePrice) * 100)
     : 0
 
   const productImage = product.images?.[0] || product.image || "/placeholder.svg"
+  const currentPrice = product.salePrice || product.basePrice
 
   if (viewMode === "list") {
     return (
@@ -45,14 +31,14 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
         <CardContent className="p-0">
           <div className="flex flex-col sm:flex-row">
             <div className="relative w-full sm:w-48 h-64 sm:h-auto">
-              <Link href={`/products/${product.id}`}>
+              <Link href={`/products/${product.slug}`}>
                 <Image src={productImage || "/placeholder.svg"} alt={product.name} fill className="object-cover" />
               </Link>
 
               {/* Badges */}
               <div className="absolute top-3 left-3 flex flex-col gap-2">
                 {product.isNew && <Badge className="bg-black text-white">Новинка</Badge>}
-                {product.isSale && discountPercentage > 0 && (
+                {product.onSale && discountPercentage > 0 && (
                   <Badge variant="destructive">-{discountPercentage}%</Badge>
                 )}
               </div>
@@ -61,7 +47,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
             <div className="p-6 flex-1 flex flex-col">
               <div className="mb-2">
                 <div className="text-sm text-muted-foreground">{product.brand}</div>
-                <Link href={`/products/${product.id}`}>
+                <Link href={`/products/${product.slug}`}>
                   <h3 className="font-medium text-lg hover:underline">{product.name}</h3>
                 </Link>
               </div>
@@ -71,10 +57,10 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
               )}
 
               <div className="flex items-center gap-2 mb-4">
-                <span className="font-semibold text-lg">{product.price.toLocaleString("ru-RU")} ₽</span>
-                {product.originalPrice && (
+                <span className="font-semibold text-lg">{currentPrice.toLocaleString("ru-RU")} ₽</span>
+                {product.salePrice && product.basePrice && (
                   <span className="text-sm text-muted-foreground line-through">
-                    {product.originalPrice.toLocaleString("ru-RU")} ₽
+                    {product.basePrice.toLocaleString("ru-RU")} ₽
                   </span>
                 )}
               </div>
@@ -82,8 +68,8 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
               {product.sizes && (
                 <div className="flex flex-wrap gap-1 mb-4">
                   {product.sizes.slice(0, 6).map((size) => (
-                    <Badge key={size} variant="outline" className="text-xs">
-                      {size}
+                    <Badge key={size.value} variant="outline" className="text-xs">
+                      {size.name}
                     </Badge>
                   ))}
                   {product.sizes.length > 6 && (
@@ -118,7 +104,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
   return (
     <div className="group relative">
       <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-gray-100">
-        <Link href={`/products/${product.id}`}>
+        <Link href={`/products/${product.slug}`}>
           <Image
             src={productImage || "/placeholder.svg"}
             alt={product.name}
@@ -130,7 +116,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-2">
           {product.isNew && <Badge className="bg-black text-white">Новинка</Badge>}
-          {product.isSale && discountPercentage > 0 && <Badge variant="destructive">-{discountPercentage}%</Badge>}
+          {product.onSale && discountPercentage > 0 && <Badge variant="destructive">-{discountPercentage}%</Badge>}
         </div>
 
         {/* Actions */}
@@ -151,15 +137,15 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
 
       <div className="mt-4 space-y-2">
         <div className="text-sm text-muted-foreground">{product.brand}</div>
-        <Link href={`/products/${product.id}`}>
+        <Link href={`/products/${product.slug}`}>
           <h3 className="font-medium leading-tight hover:underline">{product.name}</h3>
         </Link>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold">{product.price.toLocaleString("ru-RU")} ₽</span>
-          {product.originalPrice && (
+          <span className="font-semibold">{currentPrice.toLocaleString("ru-RU")} ₽</span>
+          {product.salePrice && product.basePrice && (
             <span className="text-sm text-muted-foreground line-through">
-              {product.originalPrice.toLocaleString("ru-RU")} ₽
+              {product.basePrice.toLocaleString("ru-RU")} ₽
             </span>
           )}
         </div>

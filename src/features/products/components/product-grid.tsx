@@ -2,16 +2,24 @@
 
 import { useState, useRef } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { useQuery } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
 import ProductCard from "./product-card"
-import { getFeaturedProducts, getNewProducts } from "@/data/products"
-
-const featuredProducts = getFeaturedProducts()
-const newProducts = getNewProducts()
+import { ProductGridSkeleton, ProductRowSkeleton, ProductSkeleton } from "./product-skeleton"
+import { useTRPC } from "@/trpc/react"
 
 export default function ProductGrid() {
   const [scrollPosition, setScrollPosition] = useState(0)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const trpc = useTRPC()
+
+  // Создаем опции запросов с помощью queryOptions
+  const newProductsQueryOptions = trpc.products.getNewArrivals.queryOptions({ limit: 10 })
+  const featuredProductsQueryOptions = trpc.products.getFeaturedProducts.queryOptions({ limit: 8 })
+
+  // Используем опции с хуком useQuery
+  const { data: newProducts, isPending: isNewProductsLoading, error: newProductsError } = useQuery(newProductsQueryOptions)
+  const { data: featuredProducts, isPending: isFeaturedProductsLoading, error: featuredProductsError } = useQuery(featuredProductsQueryOptions)
 
   const scroll = (direction: "left" | "right") => {
     if (scrollContainerRef.current) {
@@ -28,7 +36,9 @@ export default function ProductGrid() {
 
   // Ensure we have 10 products to display by repeating the list if necessary
   const displayNewProducts =
-    newProducts.length > 0 ? Array.from({ length: 10 }).map((_, i) => newProducts[i % newProducts.length]) : []
+    newProducts && newProducts.length > 0 
+      ? Array.from({ length: 10 }).map((_, i) => newProducts[i % newProducts.length]) 
+      : []
 
   return (
     <section className="py-16 overflow-hidden">
@@ -63,25 +73,47 @@ export default function ProductGrid() {
             </Button>
 
             <div className="overflow-x-hidden pb-4" ref={scrollContainerRef}>
-              <div className="flex gap-6 w-max">
-                {displayNewProducts.map((product, index) => (
-                  <div key={`new-${product.id}-${index}`} className="w-52 flex-shrink-0 first:ml-4 last:mr-4">
-                    <ProductCard product={product} />
-                  </div>
-                ))}
-              </div>
+              {isNewProductsLoading ? (
+                <ProductRowSkeleton count={10} />
+              ) : newProductsError ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  Ошибка загрузки новинок
+                </div>
+              ) : (
+                <div className="flex gap-6 w-max">
+                  {displayNewProducts.map((product, index) => (
+                    <div key={`new-${product.id}-${index}`} className="w-52 flex-shrink-0 first:ml-4 last:mr-4">
+                      <ProductCard product={product} />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
           {/* Mobile version - horizontal scroll layout */}
           <div className="md:hidden">
-            <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
-              {displayNewProducts.map((product, index) => (
-                <div key={`new-mobile-${product.id}-${index}`} className="w-44 flex-shrink-0">
-                  <ProductCard product={product} />
-                </div>
-              ))}
-            </div>
+            {isNewProductsLoading ? (
+              <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+                {Array.from({ length: 10 }).map((_, index) => (
+                  <div key={`new-mobile-skeleton-${index}`} className="w-44 flex-shrink-0">
+                    <ProductSkeleton />
+                  </div>
+                ))}
+              </div>
+            ) : newProductsError ? (
+              <div className="text-center py-8 text-muted-foreground">
+                Ошибка загрузки новинок
+              </div>
+            ) : (
+              <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+                {displayNewProducts.map((product, index) => (
+                  <div key={`new-mobile-${product.id}-${index}`} className="w-44 flex-shrink-0">
+                    <ProductCard product={product} />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="text-center mt-8">
@@ -99,11 +131,19 @@ export default function ProductGrid() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-8">
-          {featuredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {isFeaturedProductsLoading ? (
+          <ProductGridSkeleton count={8} />
+        ) : featuredProductsError ? (
+          <div className="text-center py-8 text-muted-foreground">
+            Ошибка загрузки избранных товаров
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-8">
+            {featuredProducts?.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
 
         <div className="text-center mt-12">
           <Button size="lg" variant="outline">
