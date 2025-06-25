@@ -66,12 +66,12 @@ export default function HeroSection() {
     ? banners.map((banner: any) => ({
         id: banner.id,
         image: banner.files && banner.files.length > 0 ? banner.files[0].file.url : "/placeholder.svg",
-        title: banner.title,
+        title: "",
         subtitle: banner.description,
         description: banner.description,
-        primaryButton: banner.linkText || "Подробнее",
+        primaryButton: banner.link && banner.linkText ? banner.linkText : null,
         secondaryButton: null,
-        primaryLink: banner.link || "#",
+        primaryLink: banner.link || null,
         secondaryLink: null,
       }))
     : fallbackSlides
@@ -154,9 +154,7 @@ export default function HeroSection() {
                 
                 {/* Контент слайда */}
                 <div className="relative z-10 text-center text-white px-4 md:px-8">
-                  <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-2 md:mb-4">
-                    {slide.title}
-                  </h2>
+                  {/* Убираем отображение заголовка */}
                   {slide.subtitle && (
                     <p className="text-lg md:text-xl mb-2 md:mb-4 font-medium">
                       {slide.subtitle}
@@ -167,6 +165,7 @@ export default function HeroSection() {
                       {slide.description}
                     </p>
                   )}
+                  {/* Показываем кнопку только если есть ссылка */}
                   {slide.primaryButton && slide.primaryLink && (
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">
                       <a
