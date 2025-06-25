@@ -4,20 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useTRPC } from "@/trpc/react";
 import { useQuery } from "@tanstack/react-query";
-
-// Тип для бренда из API
-type Brand = {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  shortDescription: string | null;
-  logo: string | null;
-  isFeatured: boolean;
-  country: string | null;
-  founded: string | null;
-  website: string | null;
-};
+import type { FeaturedBrand } from "@qco/web-validators";
 
 function BrandsSkeleton() {
   // 12 skeletons для desktop, 9 для mobile
@@ -62,7 +49,7 @@ export default function BrandsSection() {
   const featuredBrandsQueryOptions = trpc.brands.getFeatured.queryOptions({ limit: 12 });
   
   // Используем опции с хуком useQuery
-  const { data: brands, isPending, error } = useQuery<Brand[]>(featuredBrandsQueryOptions);
+  const { data: brands, isPending, error } = useQuery(featuredBrandsQueryOptions);
 
   return (
     <section className="py-16 bg-white">
@@ -87,7 +74,7 @@ export default function BrandsSection() {
           <>
             {/* Desktop Grid */}
             <div className="hidden md:grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-x-8 gap-y-12 items-center justify-items-center">
-              {brands.map((brand: Brand) => (
+              {brands.map((brand: FeaturedBrand) => (
                 <Link
                   key={brand.id}
                   href={`/brands/${brand.slug}`}
@@ -109,7 +96,7 @@ export default function BrandsSection() {
             {/* Mobile Grid - Horizontal Scroll */}
             <div className="md:hidden">
               <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide -mx-4 px-4">
-                {brands.slice(0, 9).map((brand: Brand) => (
+                {brands.slice(0, 9).map((brand: FeaturedBrand) => (
                   <Link
                     key={`mobile-${brand.id}`}
                     href={`/brands/${brand.slug}`}
