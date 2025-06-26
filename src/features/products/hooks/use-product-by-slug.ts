@@ -1,5 +1,6 @@
 import { useTRPC } from "@/trpc/react";
 import { useQuery } from "@tanstack/react-query";
+import type { Product } from "../types/product";
 
 export function useProductBySlug(slug: string) {
   const trpc = useTRPC();
@@ -11,7 +12,7 @@ export function useProductBySlug(slug: string) {
   const { data, isPending, error, refetch } = useQuery(productQueryOptions);
   
   return {
-    product: data,
+    product: data as Product | undefined,
     isLoading: isPending,
     error,
     refetch,

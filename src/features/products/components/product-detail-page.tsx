@@ -61,34 +61,9 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
         );
     }
 
-    // Преобразуем данные из API в формат, ожидаемый компонентом ProductDetail
-    const transformedProduct = {
-        id: product.id,
-        name: product.name,
-        brand: product.brand || "",
-        basePrice: product.basePrice || 0,
-        salePrice: product.salePrice || undefined,
-        description: product.description || "",
-        details: [
-            // Добавляем базовую информацию о продукте
-            `Категория: ${product.category || "Не указана"}`,
-            `Бренд: ${product.brand || "Не указан"}`,
-        ].filter(Boolean) as string[],
-        sizes: [], // TODO: Добавить размеры из вариантов
-        colors: [], // TODO: Добавить цвета из вариантов
-        images: product.images || [],
-        category: product.category || "",
-        subcategory: "",
-        inStock: product.inStock,
-        rating: 0, // TODO: Добавить рейтинг
-        reviewCount: 0, // TODO: Добавить количество отзывов
-        isNew: false, // TODO: Добавить логику определения новинки
-        onSale: product.salePrice ? product.salePrice < product.basePrice : false,
-    };
-
     return (
         <div className="container mx-auto px-4 py-8">
-            <ProductDetail product={transformedProduct} />
+            <ProductDetail product={product} />
         </div>
     );
 } 

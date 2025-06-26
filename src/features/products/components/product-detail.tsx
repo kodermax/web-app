@@ -10,26 +10,7 @@ import ProductImageGallery from "./product-image-gallery"
 import ProductReviews from "./product-reviews"
 import SizeGuide from "./size-guide"
 import { useAddToCart } from "../hooks/use-add-to-cart"
-
-interface Product {
-  id: string
-  name: string
-  brand: string
-  basePrice: number
-  salePrice?: number
-  onSale?: boolean
-  description: string
-  details: string[]
-  sizes: { name: string; value: string; inStock: boolean }[]
-  colors: { name: string; value: string; hex: string }[]
-  images: string[]
-  category: string
-  subcategory: string
-  inStock: boolean
-  rating: number
-  reviewCount: number
-  isNew?: boolean
-}
+import type { Product } from "../types/product"
 
 interface ProductDetailProps {
   product: Product
