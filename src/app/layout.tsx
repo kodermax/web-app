@@ -4,6 +4,7 @@ import { Manrope } from "next/font/google"
 import "./globals.css"
 import MobileBottomNav from "@/components/mobile-bottom-nav"
 import { TRPCReactProvider } from "@/trpc/react"
+import { Toaster } from "@/components/ui/sonner"
 
 const manrope = Manrope({
   subsets: ["latin", "cyrillic"],
@@ -27,6 +28,7 @@ export default function RootLayout({
           {children}
         </TRPCReactProvider>
         <MobileBottomNav />
+        <Toaster />
       </body>
     </html>
   )

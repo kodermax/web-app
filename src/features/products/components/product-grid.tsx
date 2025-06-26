@@ -15,7 +15,7 @@ export default function ProductGrid() {
 
   // Создаем опции запросов с помощью queryOptions
   const newProductsQueryOptions = trpc.products.getNewArrivals.queryOptions({ limit: 10 })
-  const featuredProductsQueryOptions = trpc.products.getFeaturedProducts.queryOptions({ limit: 8 })
+  const featuredProductsQueryOptions = trpc.products.getFeatured.queryOptions({ limit: 8 })
 
   // Используем опции с хуком useQuery
   const { data: newProducts, isPending: isNewProductsLoading, error: newProductsError } = useQuery(newProductsQueryOptions)
@@ -36,8 +36,8 @@ export default function ProductGrid() {
 
   // Ensure we have 10 products to display by repeating the list if necessary
   const displayNewProducts =
-    newProducts && newProducts.length > 0 
-      ? Array.from({ length: 10 }).map((_, i) => newProducts[i % newProducts.length]) 
+    newProducts && newProducts.length > 0
+      ? Array.from({ length: 10 }).map((_, i) => newProducts[i % newProducts.length])
       : []
 
   return (

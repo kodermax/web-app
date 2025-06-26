@@ -18,7 +18,7 @@ export function useFeaturedProducts({
 }: UseFeaturedProductsParams = {}): UseFeaturedProductsResult {
   const trpc = useTRPC();
   
-  const queryOptions = trpc.products.getFeaturedProducts.queryOptions({
+  const queryOptions = trpc.products.getFeatured.queryOptions({
     limit,
   });
   
