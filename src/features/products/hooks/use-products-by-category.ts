@@ -36,7 +36,7 @@ export function useProductsByCategory({
   
   return {
     products: (data?.products as ProductListItem[]) || [],
-    total: data?.total || 0,
+    total: data?.totalCount || 0,
     isLoading: isPending,
     error,
     refetch,
