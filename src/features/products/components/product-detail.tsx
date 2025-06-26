@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Heart, Share2, Truck, Shield, RotateCcw } from "lucide-react"
+import { Heart, Share2, Truck, Shield, RotateCcw, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import ProductImageGallery from "./product-image-gallery"
 import ProductReviews from "./product-reviews"
 import SizeGuide from "./size-guide"
+import { useAddToCart } from "../hooks/use-add-to-cart"
 
 interface Product {
   id: string
@@ -42,6 +43,8 @@ export default function ProductDetail({ product }: ProductDetailProps) {
   const discountPercentage = product.originalPrice
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0
+
+  const { addToCart, isPending } = useAddToCart()
 
   return (
     <div className="grid lg:grid-cols-2 gap-12">
@@ -87,9 +90,8 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                 <button
                   key={color.name}
                   onClick={() => setSelectedColor(color.name)}
-                  className={`w-8 h-8 rounded-full border-2 ${
-                    selectedColor === color.name ? "border-black" : "border-gray-300"
-                  }`}
+                  className={`w-8 h-8 rounded-full border-2 ${selectedColor === color.name ? "border-black" : "border-gray-300"
+                    }`}
                   style={{ backgroundColor: color.value }}
                   title={color.name}
                 />
@@ -109,9 +111,8 @@ export default function ProductDetail({ product }: ProductDetailProps) {
               <button
                 key={size}
                 onClick={() => setSelectedSize(size)}
-                className={`py-2 px-4 border rounded-md text-sm font-medium transition-colors ${
-                  selectedSize === size ? "border-black bg-black text-white" : "border-gray-300 hover:border-gray-400"
-                }`}
+                className={`py-2 px-4 border rounded-md text-sm font-medium transition-colors ${selectedSize === size ? "border-black bg-black text-white" : "border-gray-300 hover:border-gray-400"
+                  }`}
               >
                 {size}
               </button>
@@ -135,8 +136,20 @@ export default function ProductDetail({ product }: ProductDetailProps) {
           </div>
 
           <div className="flex gap-3">
-            <Button size="lg" className="flex-1" disabled={!product.inStock || !selectedSize}>
-              Добавить в корзину
+            <Button
+              size="lg"
+              className="flex-1"
+              disabled={!product.inStock || !selectedSize || isPending}
+              onClick={() => addToCart({
+                productId: product.id,
+                quantity,
+                attributes: {
+                  size: selectedSize,
+                  color: selectedColor,
+                }
+              })}
+            >
+              {isPending ? <Loader2 className="animate-spin h-5 w-5" /> : "Добавить в корзину"}
             </Button>
             <Button size="lg" variant="outline">
               <Heart className="h-5 w-5" />
