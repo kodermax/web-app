@@ -8,6 +8,8 @@ import { usePathname } from "next/navigation"
 import { User, ShoppingBag, Heart, MapPin, Settings, CreditCard, Bell, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+import { useProfile } from "../hooks/use-profile"
+import { Loader2 } from "lucide-react"
 
 const menuItems = [
   {
@@ -63,6 +65,29 @@ interface ProfileLayoutProps {
 export default function ProfileLayout({ children }: ProfileLayoutProps) {
   const pathname = usePathname()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const { profile, profileLoading } = useProfile()
+
+  // Получаем имя пользователя для отображения
+  const getUserDisplayName = () => {
+    if (profileLoading) return "Загрузка...";
+    if (!profile) return "Пользователь";
+
+    if (profile.firstName && profile.lastName) {
+      return `${profile.firstName} ${profile.lastName}`;
+    }
+    if (profile.firstName) {
+      return profile.firstName;
+    }
+    if (profile.name) {
+      return profile.name;
+    }
+    return profile.email?.split('@')[0] || "Пользователь";
+  };
+
+  const getUserEmail = () => {
+    if (profileLoading) return "Загрузка...";
+    return profile?.email || "email@example.com";
+  };
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -78,10 +103,18 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
             {/* User Info */}
             <div className="text-center mb-6">
               <div className="w-20 h-20 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <User className="h-8 w-8 text-gray-400" />
+                {profileLoading ? (
+                  <Loader2 className="h-8 w-8 text-gray-400 animate-spin" />
+                ) : (
+                  <User className="h-8 w-8 text-gray-400" />
+                )}
               </div>
-              <h3 className="font-semibold text-lg">Анна Иванова</h3>
-              <p className="text-sm text-muted-foreground">anna.ivanova@email.com</p>
+              <h3 className="font-semibold text-lg">
+                {getUserDisplayName()}
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                {getUserEmail()}
+              </p>
             </div>
 
             <Separator className="mb-6" />
@@ -96,9 +129,8 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
                   <Link
                     key={item.id}
                     href={item.href}
-                    className={`flex items-center justify-between w-full p-3 rounded-lg text-sm font-medium transition-colors ${
-                      isActive ? "bg-black text-white" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                    }`}
+                    className={`flex items-center justify-between w-full p-3 rounded-lg text-sm font-medium transition-colors ${isActive ? "bg-black text-white" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                      }`}
                   >
                     <div className="flex items-center gap-3">
                       <Icon className="h-4 w-4" />
@@ -106,9 +138,8 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
                     </div>
                     {item.badge && (
                       <span
-                        className={`text-xs px-2 py-1 rounded-full ${
-                          isActive ? "bg-white text-black" : "bg-gray-200 text-gray-600"
-                        }`}
+                        className={`text-xs px-2 py-1 rounded-full ${isActive ? "bg-white text-black" : "bg-gray-200 text-gray-600"
+                          }`}
                       >
                         {item.badge}
                       </span>

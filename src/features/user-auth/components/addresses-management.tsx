@@ -1,0 +1,340 @@
+"use client";
+
+import React, { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+    Form,
+    FormControl,
+    FormDescription,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import {
+    Loader2,
+    Plus,
+    MapPin,
+    Trash2,
+    Edit,
+    Star
+} from "lucide-react";
+import { addressFormSchema, type AddressFormValues } from "../schemas/address";
+import { useAddresses } from "../hooks/use-addresses";
+import type { AccountAddress } from "@qco/web-validators";
+
+export function AddressesManagement() {
+    const {
+        addresses,
+        addressesLoading,
+        addressesError,
+        createAddress,
+        isCreating,
+        deleteAddress,
+        isDeleting
+    } = useAddresses();
+
+    const [isAddingNew, setIsAddingNew] = useState(false);
+
+    const form = useForm<AddressFormValues>({
+        resolver: zodResolver(addressFormSchema),
+        defaultValues: {
+            addressLine1: "",
+            addressLine2: "",
+            city: "",
+            postalCode: "",
+            country: "Россия",
+            isPrimary: false,
+            notes: "",
+        },
+    });
+
+    function onSubmit(values: AddressFormValues) {
+        createAddress(values, {
+            onSuccess: () => {
+                form.reset();
+                setIsAddingNew(false);
+            },
+        });
+    }
+
+    const handleDeleteAddress = (addressId: string) => {
+        if (confirm("Вы уверены, что хотите удалить этот адрес?")) {
+            deleteAddress({ addressId });
+        }
+    };
+
+    if (addressesLoading) {
+        return (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Мои адреса</CardTitle>
+                    <CardDescription>Управление адресами доставки</CardDescription>
+                </CardHeader>
+                <CardContent className="flex items-center justify-center py-8">
+                    <div className="flex items-center gap-2">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Загрузка адресов...</span>
+                    </div>
+                </CardContent>
+            </Card>
+        );
+    }
+
+    if (addressesError) {
+        return (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Ошибка</CardTitle>
+                    <CardDescription>Не удалось загрузить адреса</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-destructive">
+                        {addressesError.message || "Произошла ошибка при загрузке адресов"}
+                    </p>
+                </CardContent>
+            </Card>
+        );
+    }
+
+    return (
+        <div className="space-y-6">
+            <Card>
+                <CardHeader>
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <CardTitle>Мои адреса</CardTitle>
+                            <CardDescription>Управление адресами доставки</CardDescription>
+                        </div>
+                        <Button
+                            onClick={() => setIsAddingNew(true)}
+                            disabled={isAddingNew}
+                        >
+                            <Plus className="mr-2 h-4 w-4" />
+                            Добавить адрес
+                        </Button>
+                    </div>
+                </CardHeader>
+
+                <CardContent className="space-y-4">
+                    {/* Форма добавления нового адреса */}
+                    {isAddingNew && (
+                        <Card className="border-dashed">
+                            <CardHeader>
+                                <CardTitle className="text-lg">Новый адрес</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <Form {...form}>
+                                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <FormField
+                                                control={form.control}
+                                                name="addressLine1"
+                                                render={({ field }) => (
+                                                    <FormItem>
+                                                        <FormLabel>Адрес</FormLabel>
+                                                        <FormControl>
+                                                            <Input placeholder="Улица, дом, квартира" {...field} />
+                                                        </FormControl>
+                                                        <FormMessage />
+                                                    </FormItem>
+                                                )}
+                                            />
+
+                                            <FormField
+                                                control={form.control}
+                                                name="addressLine2"
+                                                render={({ field }) => (
+                                                    <FormItem>
+                                                        <FormLabel>Дополнительная информация</FormLabel>
+                                                        <FormControl>
+                                                            <Input placeholder="Подъезд, этаж, код" {...field} />
+                                                        </FormControl>
+                                                        <FormMessage />
+                                                    </FormItem>
+                                                )}
+                                            />
+                                        </div>
+
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            <FormField
+                                                control={form.control}
+                                                name="city"
+                                                render={({ field }) => (
+                                                    <FormItem>
+                                                        <FormLabel>Город</FormLabel>
+                                                        <FormControl>
+                                                            <Input placeholder="Москва" {...field} />
+                                                        </FormControl>
+                                                        <FormMessage />
+                                                    </FormItem>
+                                                )}
+                                            />
+
+                                            <FormField
+                                                control={form.control}
+                                                name="postalCode"
+                                                render={({ field }) => (
+                                                    <FormItem>
+                                                        <FormLabel>Почтовый индекс</FormLabel>
+                                                        <FormControl>
+                                                            <Input placeholder="123456" {...field} />
+                                                        </FormControl>
+                                                        <FormMessage />
+                                                    </FormItem>
+                                                )}
+                                            />
+
+                                            <FormField
+                                                control={form.control}
+                                                name="country"
+                                                render={({ field }) => (
+                                                    <FormItem>
+                                                        <FormLabel>Страна</FormLabel>
+                                                        <FormControl>
+                                                            <Input placeholder="Россия" {...field} />
+                                                        </FormControl>
+                                                        <FormMessage />
+                                                    </FormItem>
+                                                )}
+                                            />
+                                        </div>
+
+                                        <FormField
+                                            control={form.control}
+                                            name="notes"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Примечания</FormLabel>
+                                                    <FormControl>
+                                                        <Textarea
+                                                            placeholder="Дополнительная информация для курьера"
+                                                            {...field}
+                                                        />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                        <FormField
+                                            control={form.control}
+                                            name="isPrimary"
+                                            render={({ field }) => (
+                                                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                    <FormControl>
+                                                        <Checkbox
+                                                            checked={field.value}
+                                                            onCheckedChange={field.onChange}
+                                                        />
+                                                    </FormControl>
+                                                    <div className="space-y-1 leading-none">
+                                                        <FormLabel>Основной адрес</FormLabel>
+                                                        <FormDescription>
+                                                            Использовать как адрес по умолчанию для доставки
+                                                        </FormDescription>
+                                                    </div>
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                        <div className="flex gap-2">
+                                            <Button type="submit" disabled={isCreating}>
+                                                {isCreating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                                Сохранить адрес
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={() => {
+                                                    setIsAddingNew(false);
+                                                    form.reset();
+                                                }}
+                                            >
+                                                Отмена
+                                            </Button>
+                                        </div>
+                                    </form>
+                                </Form>
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {/* Список существующих адресов */}
+                    <div className="space-y-4">
+                        {addresses && addresses.length > 0 ? (
+                            addresses.map((address: AccountAddress) => (
+                                <Card key={address.id} className="relative">
+                                    <CardContent className="pt-6">
+                                        <div className="flex items-start justify-between">
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2 mb-2">
+                                                    <MapPin className="h-4 w-4 text-muted-foreground" />
+                                                    {address.isPrimary && (
+                                                        <Badge variant="secondary" className="flex items-center gap-1">
+                                                            <Star className="h-3 w-3" />
+                                                            Основной
+                                                        </Badge>
+                                                    )}
+                                                </div>
+
+                                                <div className="space-y-1">
+                                                    <p className="font-medium">{address.addressLine1}</p>
+                                                    {address.addressLine2 && (
+                                                        <p className="text-muted-foreground">{address.addressLine2}</p>
+                                                    )}
+                                                    <p className="text-muted-foreground">
+                                                        {address.city}, {address.postalCode}
+                                                    </p>
+                                                    <p className="text-muted-foreground">{address.country}</p>
+                                                    {address.notes && (
+                                                        <p className="text-sm text-muted-foreground mt-2">
+                                                            Примечания: {address.notes}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="flex gap-2">
+                                                <Button size="sm" variant="outline">
+                                                    <Edit className="h-4 w-4" />
+                                                </Button>
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() => handleDeleteAddress(address.id)}
+                                                    disabled={isDeleting}
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            ))
+                        ) : (
+                            <div className="text-center py-8">
+                                <MapPin className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                                <h3 className="text-lg font-medium mb-2">Нет сохраненных адресов</h3>
+                                <p className="text-muted-foreground mb-4">
+                                    Добавьте адрес для быстрого оформления заказов
+                                </p>
+                                <Button onClick={() => setIsAddingNew(true)}>
+                                    <Plus className="mr-2 h-4 w-4" />
+                                    Добавить первый адрес
+                                </Button>
+                            </div>
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    );
+} 

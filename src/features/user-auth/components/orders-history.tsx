@@ -1,232 +1,247 @@
 "use client"
 
-import { useState } from "react"
+import React, { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Package, Truck, CheckCircle, Clock, Eye } from "lucide-react"
+import { Package, Truck, CheckCircle, Clock, Eye, Loader2, Calendar, MapPin, CreditCard } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useOrders } from "../hooks/use-orders"
 
-const orders = [
-  {
-    id: "ORD-2024-001",
-    date: "15 декабря 2024",
-    total: 89000,
-    status: "delivered",
-    statusText: "Доставлен",
-    items: [
-      {
-        id: "1",
-        name: "Элегантное черное платье",
-        brand: "CHANEL",
-        price: 89000,
-        image: "/placeholder.svg?height=80&width=80",
-        quantity: 1,
-      },
-    ],
-    trackingNumber: "RU123456789",
-  },
-  {
-    id: "ORD-2024-002",
-    date: "10 декабря 2024",
-    total: 156000,
-    status: "shipping",
-    statusText: "В пути",
-    items: [
-      {
-        id: "2",
-        name: "Кожаная сумка",
-        brand: "HERMÈS",
-        price: 156000,
-        image: "/placeholder.svg?height=80&width=80",
-        quantity: 1,
-      },
-    ],
-    trackingNumber: "RU987654321",
-    estimatedDelivery: "18 декабря 2024",
-  },
-  {
-    id: "ORD-2024-003",
-    date: "5 декабря 2024",
-    total: 70000,
-    status: "delivered",
-    statusText: "Доставлен",
-    items: [
-      {
-        id: "3",
-        name: "Шелковый шарф",
-        brand: "GUCCI",
-        price: 25000,
-        image: "/placeholder.svg?height=80&width=80",
-        quantity: 1,
-      },
-      {
-        id: "4",
-        name: "Золотые серьги",
-        brand: "TIFFANY & CO.",
-        price: 45000,
-        image: "/placeholder.svg?height=80&width=80",
-        quantity: 1,
-      },
-    ],
-    trackingNumber: "RU456789123",
-  },
-  {
-    id: "ORD-2024-004",
-    date: "1 декабря 2024",
-    total: 67000,
-    status: "processing",
-    statusText: "Обрабатывается",
-    items: [
-      {
-        id: "5",
-        name: "Классические туфли",
-        brand: "LOUBOUTIN",
-        price: 67000,
-        image: "/placeholder.svg?height=80&width=80",
-        quantity: 1,
-      },
-    ],
-  },
-]
-
-const getStatusIcon = (status: string) => {
-  switch (status) {
-    case "processing":
-      return <Clock className="h-4 w-4" />
-    case "shipping":
-      return <Truck className="h-4 w-4" />
-    case "delivered":
-      return <CheckCircle className="h-4 w-4" />
-    default:
-      return <Package className="h-4 w-4" />
-  }
+const orderStatusMap = {
+  pending: { label: "Ожидает оплаты", variant: "secondary" as const },
+  processing: { label: "В обработке", variant: "default" as const },
+  shipped: { label: "Отправлен", variant: "default" as const },
+  delivered: { label: "Доставлен", variant: "default" as const },
+  cancelled: { label: "Отменен", variant: "destructive" as const },
+  refunded: { label: "Возвращен", variant: "destructive" as const },
 }
 
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case "processing":
-      return "bg-yellow-100 text-yellow-800"
-    case "shipping":
-      return "bg-blue-100 text-blue-800"
-    case "delivered":
-      return "bg-green-100 text-green-800"
-    default:
-      return "bg-gray-100 text-gray-800"
-  }
+const paymentMethodMap = {
+  credit_card: "Банковская карта",
+  cash_on_delivery: "Наличными при получении",
+  apple_pay: "Apple Pay",
+  google_pay: "Google Pay",
+  paypal: "PayPal",
 }
 
-export default function OrdersHistory() {
-  const [selectedTab, setSelectedTab] = useState("all")
-
-  const filteredOrders = orders.filter((order) => {
-    if (selectedTab === "all") return true
-    return order.status === selectedTab
+export function OrdersHistory() {
+  const [currentPage, setCurrentPage] = useState(1)
+  const { orders, pagination, ordersLoading, ordersError } = useOrders({
+    page: currentPage,
+    limit: 10,
+    sortBy: "date-desc",
   })
+
+  const getStatusInfo = (status: string) => {
+    return orderStatusMap[status as keyof typeof orderStatusMap] || {
+      label: status,
+      variant: "secondary" as const,
+    }
+  }
+
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString("ru-RU", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    })
+  }
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat("ru-RU", {
+      style: "currency",
+      currency: "RUB",
+    }).format(price)
+  }
+
+  if (ordersLoading) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Мои заказы</CardTitle>
+          <CardDescription>История ваших покупок</CardDescription>
+        </CardHeader>
+        <CardContent className="flex items-center justify-center py-8">
+          <div className="flex items-center gap-2">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span>Загрузка заказов...</span>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  if (ordersError) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Ошибка</CardTitle>
+          <CardDescription>Не удалось загрузить заказы</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-destructive">
+            {ordersError.message || "Произошла ошибка при загрузке заказов"}
+          </p>
+        </CardContent>
+      </Card>
+    )
+  }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold mb-2">История заказов</h2>
-        <p className="text-muted-foreground">Отслеживайте статус ваших заказов</p>
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Мои заказы</CardTitle>
+          <CardDescription>История ваших покупок</CardDescription>
+        </CardHeader>
 
-      <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="all">Все заказы</TabsTrigger>
-          <TabsTrigger value="processing">Обрабатываются</TabsTrigger>
-          <TabsTrigger value="shipping">В пути</TabsTrigger>
-          <TabsTrigger value="delivered">Доставлены</TabsTrigger>
-        </TabsList>
+        <CardContent className="space-y-4">
+          {orders.length > 0 ? (
+            <>
+              <div className="space-y-4">
+                {orders.map((order) => {
+                  const statusInfo = getStatusInfo(order.status)
 
-        <TabsContent value={selectedTab} className="space-y-4 mt-6">
-          {filteredOrders.length === 0 ? (
-            <Card>
-              <CardContent className="text-center py-12">
-                <Package className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-                <p className="text-gray-500">Заказы не найдены</p>
-              </CardContent>
-            </Card>
-          ) : (
-            filteredOrders.map((order) => (
-              <Card key={order.id}>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="text-lg">{order.id}</CardTitle>
-                      <p className="text-sm text-muted-foreground">{order.date}</p>
-                    </div>
-                    <div className="text-right">
-                      <Badge className={getStatusColor(order.status)}>
-                        {getStatusIcon(order.status)}
-                        <span className="ml-1">{order.statusText}</span>
-                      </Badge>
-                      <p className="text-lg font-semibold mt-1">{order.total.toLocaleString("ru-RU")} ₽</p>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {/* Order Items */}
-                    <div className="space-y-3">
-                      {order.items.map((item) => (
-                        <div key={item.id} className="flex items-center gap-4">
-                          <div className="relative w-16 h-16 bg-gray-100 rounded-md overflow-hidden">
-                            <Image
-                              src={item.image || "/placeholder.svg"}
-                              alt={item.name}
-                              fill
-                              className="object-cover"
-                            />
-                          </div>
+                  return (
+                    <Card key={order.id} className="relative">
+                      <CardContent className="pt-6">
+                        <div className="flex items-start justify-between">
                           <div className="flex-1">
-                            <Link href={`/products/${item.id}`} className="font-medium hover:underline">
-                              {item.name}
-                            </Link>
-                            <p className="text-sm text-muted-foreground">{item.brand}</p>
-                            <p className="text-sm">
-                              {item.price.toLocaleString("ru-RU")} ₽ × {item.quantity}
-                            </p>
+                            <div className="flex items-center gap-2 mb-3">
+                              <Package className="h-4 w-4 text-muted-foreground" />
+                              <span className="font-medium">Заказ #{order.orderNumber}</span>
+                              <Badge variant={statusInfo.variant}>
+                                {statusInfo.label}
+                              </Badge>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                              <div className="space-y-2">
+                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                  <Calendar className="h-4 w-4" />
+                                  <span>{formatDate(order.date)}</span>
+                                </div>
+
+                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                  <MapPin className="h-4 w-4" />
+                                  <span>
+                                    {order.shippingAddress.addressLine1}, {order.shippingAddress.city}
+                                  </span>
+                                </div>
+
+                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                  <CreditCard className="h-4 w-4" />
+                                  <span>
+                                    {paymentMethodMap[order.paymentMethod as keyof typeof paymentMethodMap] || order.paymentMethod}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="space-y-2">
+                                <div className="text-right">
+                                  <p className="text-lg font-semibold">
+                                    {formatPrice(order.total)}
+                                  </p>
+                                  <p className="text-sm text-muted-foreground">
+                                    {order.items.length} товар(ов)
+                                  </p>
+                                </div>
+
+                                {order.trackingNumber && (
+                                  <div className="flex items-center gap-2 text-sm text-muted-foreground justify-end">
+                                    <Truck className="h-4 w-4" />
+                                    <span>Трек: {order.trackingNumber}</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Превью товаров */}
+                            <div className="flex gap-2 mb-4">
+                              {order.items.slice(0, 3).map((item, index) => (
+                                <div key={index} className="flex items-center gap-2 text-sm">
+                                  {item.image && (
+                                    <img
+                                      src={item.image}
+                                      alt={item.name}
+                                      className="w-8 h-8 rounded object-cover"
+                                    />
+                                  )}
+                                  <span className="text-muted-foreground">
+                                    {item.name} × {item.quantity}
+                                  </span>
+                                </div>
+                              ))}
+                              {order.items.length > 3 && (
+                                <span className="text-sm text-muted-foreground">
+                                  +{order.items.length - 3} еще
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex gap-2">
+                            <Button asChild size="sm">
+                              <Link href={`/profile/orders/${order.id}`}>
+                                <Eye className="mr-2 h-4 w-4" />
+                                Подробнее
+                              </Link>
+                            </Button>
                           </div>
                         </div>
-                      ))}
-                    </div>
+                      </CardContent>
+                    </Card>
+                  )
+                })}
+              </div>
 
-                    {/* Order Details */}
-                    {order.trackingNumber && (
-                      <div className="flex items-center justify-between pt-4 border-t">
-                        <div>
-                          <p className="text-sm font-medium">Номер отслеживания</p>
-                          <p className="text-sm text-muted-foreground">{order.trackingNumber}</p>
-                          {order.estimatedDelivery && (
-                            <p className="text-sm text-muted-foreground">
-                              Ожидаемая доставка: {order.estimatedDelivery}
-                            </p>
-                          )}
-                        </div>
-                        <div className="flex gap-2">
-                          <Button variant="outline" size="sm">
-                            <Eye className="h-4 w-4 mr-2" />
-                            Детали
-                          </Button>
-                          {order.status === "shipping" && (
-                            <Button size="sm">
-                              <Truck className="h-4 w-4 mr-2" />
-                              Отследить
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    )}
+              {/* Пагинация */}
+              {pagination.totalPages > 1 && (
+                <div className="flex items-center justify-between">
+                  <p className="text-sm text-muted-foreground">
+                    Показано {((pagination.page - 1) * pagination.limit) + 1} - {Math.min(pagination.page * pagination.limit, pagination.total)} из {pagination.total} заказов
+                  </p>
+
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(currentPage - 1)}
+                      disabled={currentPage === 1}
+                    >
+                      Назад
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(currentPage + 1)}
+                      disabled={currentPage >= pagination.totalPages}
+                    >
+                      Вперед
+                    </Button>
                   </div>
-                </CardContent>
-              </Card>
-            ))
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="text-center py-8">
+              <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-medium mb-2">У вас пока нет заказов</h3>
+              <p className="text-muted-foreground mb-4">
+                Совершите первую покупку, чтобы увидеть историю заказов
+              </p>
+              <Button asChild>
+                <Link href="/catalog">
+                  Перейти в каталог
+                </Link>
+              </Button>
+            </div>
           )}
-        </TabsContent>
-      </Tabs>
+        </CardContent>
+      </Card>
     </div>
   )
 }
