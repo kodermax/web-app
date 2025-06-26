@@ -3,16 +3,17 @@ import Footer from "@/components/footer"
 import BlogPostLoader from "@/features/blog/components/blog-post-loader"
 
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
-export default function Page({ params }: PageProps) {
+export default async function Page({ params }: PageProps) {
+  const { slug } = await params
   return (
     <>
       <Header />
-      <BlogPostLoader slug={params.slug} />
+      <BlogPostLoader slug={slug} />
       <Footer />
     </>
   )

@@ -98,24 +98,26 @@ export default function EnhancedCatalogPage({
 
     // Apply price range filter
     filtered = filtered.filter(
-      (product) => product.price >= activeFilters.priceRange[0] && product.price <= activeFilters.priceRange[1],
+      (product) => product.basePrice >= activeFilters.priceRange[0] && product.basePrice <= activeFilters.priceRange[1],
     )
 
     // Apply size filter if any
     if (activeFilters.sizes.length > 0) {
-      filtered = filtered.filter((product) => product.sizes.some((size) => activeFilters.sizes.includes(size)))
+      filtered = filtered.filter((product) =>
+        product.sizes?.some((size) => activeFilters.sizes.includes(size.value))
+      )
     }
 
     // Sort products
     switch (sortBy) {
       case "price-low":
-        filtered.sort((a, b) => a.price - b.price)
+        filtered.sort((a, b) => a.basePrice - b.basePrice)
         break
       case "price-high":
-        filtered.sort((a, b) => b.price - a.price)
+        filtered.sort((a, b) => b.basePrice - a.basePrice)
         break
       case "popular":
-        filtered.sort((a, b) => b.reviewsCount - a.reviewsCount)
+        filtered.sort((a, b) => (b.reviewCount || 0) - (a.reviewCount || 0))
         break
       case "newest":
       default:
@@ -143,10 +145,15 @@ export default function EnhancedCatalogPage({
         }
       }
 
-      return {
-        ...prev,
-        [filterType]: prev[filterType as keyof typeof prev].filter((item: string) => item !== value),
+      const currentArray = prev[filterType as keyof typeof prev]
+      if (Array.isArray(currentArray)) {
+        return {
+          ...prev,
+          [filterType]: currentArray.filter((item) => item !== value),
+        }
       }
+
+      return prev
     })
   }
 
@@ -181,71 +188,71 @@ export default function EnhancedCatalogPage({
         activeFilters.colors.length > 0 ||
         activeFilters.priceRange[0] > 0 ||
         activeFilters.priceRange[1] < 500000) && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium">Фильтры:</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-medium">Фильтры:</span>
 
-          {activeFilters.priceRange[0] > 0 || activeFilters.priceRange[1] < 500000 ? (
-            <Badge variant="secondary" className="flex items-center gap-1">
-              {activeFilters.priceRange[0].toLocaleString("ru-RU")} ₽ -{" "}
-              {activeFilters.priceRange[1].toLocaleString("ru-RU")} ₽
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-4 w-4 p-0 ml-1"
-                onClick={() => removeFilter("priceRange", "")}
-              >
-                <X className="h-3 w-3" />
-              </Button>
-            </Badge>
-          ) : null}
+            {activeFilters.priceRange[0] > 0 || activeFilters.priceRange[1] < 500000 ? (
+              <Badge variant="secondary" className="flex items-center gap-1">
+                {activeFilters.priceRange[0].toLocaleString("ru-RU")} ₽ -{" "}
+                {activeFilters.priceRange[1].toLocaleString("ru-RU")} ₽
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-4 w-4 p-0 ml-1"
+                  onClick={() => removeFilter("priceRange", "")}
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </Badge>
+            ) : null}
 
-          {activeFilters.brands.map((brand) => (
-            <Badge key={brand} variant="secondary" className="flex items-center gap-1">
-              {brand}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-4 w-4 p-0 ml-1"
-                onClick={() => removeFilter("brands", brand)}
-              >
-                <X className="h-3 w-3" />
-              </Button>
-            </Badge>
-          ))}
+            {activeFilters.brands.map((brand) => (
+              <Badge key={brand} variant="secondary" className="flex items-center gap-1">
+                {brand}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-4 w-4 p-0 ml-1"
+                  onClick={() => removeFilter("brands", brand)}
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </Badge>
+            ))}
 
-          {activeFilters.sizes.map((size) => (
-            <Badge key={size} variant="secondary" className="flex items-center gap-1">
-              Размер: {size}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-4 w-4 p-0 ml-1"
-                onClick={() => removeFilter("sizes", size)}
-              >
-                <X className="h-3 w-3" />
-              </Button>
-            </Badge>
-          ))}
+            {activeFilters.sizes.map((size) => (
+              <Badge key={size} variant="secondary" className="flex items-center gap-1">
+                Размер: {size}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-4 w-4 p-0 ml-1"
+                  onClick={() => removeFilter("sizes", size)}
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </Badge>
+            ))}
 
-          {activeFilters.colors.map((color) => (
-            <Badge key={color} variant="secondary" className="flex items-center gap-1">
-              Цвет: {color}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-4 w-4 p-0 ml-1"
-                onClick={() => removeFilter("colors", color)}
-              >
-                <X className="h-3 w-3" />
-              </Button>
-            </Badge>
-          ))}
+            {activeFilters.colors.map((color) => (
+              <Badge key={color} variant="secondary" className="flex items-center gap-1">
+                Цвет: {color}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-4 w-4 p-0 ml-1"
+                  onClick={() => removeFilter("colors", color)}
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </Badge>
+            ))}
 
-          <Button variant="ghost" size="sm" onClick={clearAllFilters} className="text-sm">
-            Очистить все
-          </Button>
-        </div>
-      )}
+            <Button variant="ghost" size="sm" onClick={clearAllFilters} className="text-sm">
+              Очистить все
+            </Button>
+          </div>
+        )}
 
       {/* Sort and View Controls */}
       <div className="flex items-center justify-between">
@@ -291,7 +298,6 @@ export default function EnhancedCatalogPage({
           <CategorySidebar
             activeCategory={categorySlug}
             activeSubcategory={subcategorySlug}
-            activeSubSubcategory={subsubcategorySlug}
           />
           <Separator />
           <ProductFilters activeFilters={activeFilters} onFilterChange={handleFilterChange} />
@@ -326,7 +332,6 @@ export default function EnhancedCatalogPage({
             <CategorySidebar
               activeCategory={categorySlug}
               activeSubcategory={subcategorySlug}
-              activeSubSubcategory={subsubcategorySlug}
             />
             <Separator />
             <ProductFilters activeFilters={activeFilters} onFilterChange={handleFilterChange} />

@@ -105,7 +105,7 @@ export default function FavoritesPage() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-xl">{product.price.toLocaleString("ru-RU")} ₽</span>
+                      <span className="font-semibold text-xl">{product.basePrice.toLocaleString("ru-RU")} ₽</span>
                       {product.originalPrice && (
                         <span className="text-sm text-muted-foreground line-through">
                           {product.originalPrice.toLocaleString("ru-RU")} ₽

@@ -76,25 +76,25 @@ export default function SearchResultsPage({ searchQuery, filters }: SearchResult
       filtered = filtered.filter((product) => product.brand === filters.brand)
     }
     if (filters.minPrice) {
-      filtered = filtered.filter((product) => product.price >= filters.minPrice!)
+      filtered = filtered.filter((product) => product.basePrice >= filters.minPrice!)
     }
     if (filters.maxPrice) {
-      filtered = filtered.filter((product) => product.price <= filters.maxPrice!)
+      filtered = filtered.filter((product) => product.basePrice <= filters.maxPrice!)
     }
 
     // Сортировка
     switch (filters.sort) {
       case "price-asc":
-        filtered.sort((a, b) => a.price - b.price)
+        filtered.sort((a, b) => a.basePrice - b.basePrice)
         break
       case "price-desc":
-        filtered.sort((a, b) => b.price - a.price)
+        filtered.sort((a, b) => b.basePrice - a.basePrice)
         break
       case "name":
         filtered.sort((a, b) => a.name.localeCompare(b.name))
         break
       case "newest":
-        filtered.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+        filtered.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0))
         break
       default: // relevance
         // Для релевантности можно добавить более сложную логику

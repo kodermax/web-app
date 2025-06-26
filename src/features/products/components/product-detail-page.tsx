@@ -81,9 +81,9 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
         subcategory: "",
         inStock: product.inStock,
         rating: 0, // TODO: Добавить рейтинг
-        reviewsCount: 0, // TODO: Добавить количество отзывов
+        reviewCount: 0, // TODO: Добавить количество отзывов
         isNew: false, // TODO: Добавить логику определения новинки
-        isSale: product.salePrice ? product.salePrice < product.basePrice : false,
+        onSale: product.salePrice ? product.salePrice < product.basePrice : false,
     };
 
     return (

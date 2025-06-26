@@ -123,21 +123,19 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
         <div className="flex items-center gap-8 mb-8">
           <button
             onClick={() => setActiveTab("history")}
-            className={`text-sm font-medium pb-2 border-b-2 transition-colors ${
-              activeTab === "history"
-                ? "text-black border-black"
-                : "text-gray-500 border-transparent hover:text-gray-700"
-            }`}
+            className={`text-sm font-medium pb-2 border-b-2 transition-colors ${activeTab === "history"
+              ? "text-black border-black"
+              : "text-gray-500 border-transparent hover:text-gray-700"
+              }`}
           >
             ИСТОРИЯ
           </button>
           <button
             onClick={() => setActiveTab("popular")}
-            className={`text-sm font-medium pb-2 border-b-2 transition-colors ${
-              activeTab === "popular"
-                ? "text-black border-black"
-                : "text-gray-500 border-transparent hover:text-gray-700"
-            }`}
+            className={`text-sm font-medium pb-2 border-b-2 transition-colors ${activeTab === "popular"
+              ? "text-black border-black"
+              : "text-gray-500 border-transparent hover:text-gray-700"
+              }`}
           >
             ПОПУЛЯРНЫЕ ТОВАРЫ
           </button>

@@ -57,7 +57,9 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
               )}
 
               <div className="flex items-center gap-2 mb-4">
-                <span className="font-semibold text-lg">{currentPrice.toLocaleString("ru-RU")} ₽</span>
+                <span className="font-semibold text-lg">
+                  {currentPrice ? currentPrice.toLocaleString("ru-RU") : "0"} ₽
+                </span>
                 {product.salePrice && product.basePrice && (
                   <span className="text-sm text-muted-foreground line-through">
                     {product.basePrice.toLocaleString("ru-RU")} ₽
@@ -142,7 +144,9 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
         </Link>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold">{currentPrice.toLocaleString("ru-RU")} ₽</span>
+          <span className="font-semibold">
+            {currentPrice ? currentPrice.toLocaleString("ru-RU") : "0"} ₽
+          </span>
           {product.salePrice && product.basePrice && (
             <span className="text-sm text-muted-foreground line-through">
               {product.basePrice.toLocaleString("ru-RU")} ₽

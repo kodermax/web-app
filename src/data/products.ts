@@ -3,8 +3,9 @@ export const products = [
     id: "1",
     name: "Твидовый жакет с золотыми пуговицами",
     brand: "CHANEL",
-    price: 450000,
-    originalPrice: 520000,
+    basePrice: 520000,
+    salePrice: 450000,
+    onSale: true,
     description:
       "Классический твидовый жакет от Chanel из коллекции Осень-Зима 2024. Выполнен из эксклюзивного твида букле с добавлением шелка и кашемира. Фирменные золотые пуговицы с логотипом CC, контрастная отделка и классический крой делают этот жакет воплощением французской элегантности.",
     details: [
@@ -17,11 +18,17 @@ export const products = [
       "Артикул: P76849 V47791 94305",
       "Коллекция: Осень-Зима 2024",
     ],
-    sizes: ["34", "36", "38", "40", "42"],
+    sizes: [
+      { name: "34", value: "34", inStock: true },
+      { name: "36", value: "36", inStock: true },
+      { name: "38", value: "38", inStock: true },
+      { name: "40", value: "40", inStock: true },
+      { name: "42", value: "42", inStock: true },
+    ],
     colors: [
-      { name: "Черный с белым", value: "#000000" },
-      { name: "Розовый букле", value: "#FFB6C1" },
-      { name: "Синий твид", value: "#191970" },
+      { name: "Черный с белым", value: "black-white", hex: "#000000" },
+      { name: "Розовый букле", value: "pink-boucle", hex: "#FFB6C1" },
+      { name: "Синий твид", value: "blue-tweed", hex: "#191970" },
     ],
     images: [
       "/placeholder.svg?height=600&width=500&text=Chanel+Жакет+1",
@@ -33,15 +40,15 @@ export const products = [
     subcategory: "Жакеты",
     inStock: true,
     rating: 4.9,
-    reviewsCount: 47,
+    reviewCount: 47,
     isNew: true,
-    isSale: true,
+    slug: "tvidovyj-zhaket-s-zolotymi-pugovicami",
   },
   {
     id: "2",
     name: "Сумка Birkin 35 из кожи Togo",
     brand: "HERMÈS",
-    price: 2850000,
+    basePrice: 2850000,
     description:
       "Легендарная сумка Birkin 35 от Hermès из премиальной кожи Togo. Каждая сумка изготавливается вручную мастерами в ателье Hermès во Франции. Эта модель отличается мягкой фактурой кожи, устойчивой к царапинам, и классическими пропорциями, делающими её идеальной для повседневного использования.",
     details: [
@@ -55,12 +62,14 @@ export const products = [
       "Серийный номер: включен",
       "Сертификат подлинности: прилагается",
     ],
-    sizes: ["35 см"],
+    sizes: [
+      { name: "35 см", value: "35", inStock: true },
+    ],
     colors: [
-      { name: "Черный (Noir)", value: "#000000" },
-      { name: "Золотистый (Gold)", value: "#D4AF37" },
-      { name: "Этуп (Etoupe)", value: "#8B7355" },
-      { name: "Красный (Rouge H)", value: "#8B0000" },
+      { name: "Черный (Noir)", value: "noir", hex: "#000000" },
+      { name: "Золотистый (Gold)", value: "gold", hex: "#D4AF37" },
+      { name: "Этуп (Etoupe)", value: "etoupe", hex: "#8B7355" },
+      { name: "Красный (Rouge H)", value: "rouge-h", hex: "#8B0000" },
     ],
     images: [
       "/placeholder.svg?height=600&width=500&text=Hermès+Birkin+1",
@@ -72,16 +81,17 @@ export const products = [
     subcategory: "Сумки",
     inStock: true,
     rating: 5.0,
-    reviewsCount: 23,
+    reviewCount: 23,
     isNew: false,
-    isSale: false,
+    slug: "sumka-birkin-35-iz-kozhi-togo",
   },
   {
     id: "3",
     name: "Шелковый платок Flora с принтом",
     brand: "GUCCI",
-    price: 45000,
-    originalPrice: 52000,
+    basePrice: 52000,
+    salePrice: 45000,
+    onSale: true,
     description:
       "Роскошный шелковый платок из коллекции Flora от Gucci. Культовый принт Flora, впервые созданный в 1966 году для принцессы Монако Грейс Келли, представлен в новой интерпретации. Изготовлен из чистого шелка твилл высочайшего качества в Италии.",
     details: [
@@ -95,11 +105,13 @@ export const products = [
       "Коллекция: Flora",
       "Дизайнер: Vittorio Accornero",
     ],
-    sizes: ["90x90 см"],
+    sizes: [
+      { name: "90x90 см", value: "90x90", inStock: true },
+    ],
     colors: [
-      { name: "Мультиколор на белом", value: "#FFFFFF" },
-      { name: "Мультиколор на черном", value: "#000000" },
-      { name: "Розовый Flora", value: "#FFB6C1" },
+      { name: "Мультиколор на белом", value: "multicolor-white", hex: "#FFFFFF" },
+      { name: "Мультиколор на черном", value: "multicolor-black", hex: "#000000" },
+      { name: "Розовый Flora", value: "pink-flora", hex: "#FFB6C1" },
     ],
     images: [
       "/placeholder.svg?height=600&width=500&text=Gucci+Платок+1",
@@ -111,15 +123,15 @@ export const products = [
     subcategory: "Платки и шарфы",
     inStock: true,
     rating: 4.8,
-    reviewsCount: 156,
+    reviewCount: 156,
     isNew: false,
-    isSale: true,
+    slug: "shelkovyj-platok-flora-s-printom",
   },
   {
     id: "4",
     name: "Туфли So Kate 120 из лакированной кожи",
     brand: "CHRISTIAN LOUBOUTIN",
-    price: 89000,
+    basePrice: 89000,
     description:
       "Культовые туфли So Kate от Christian Louboutin на шпильке 120 мм. Модель отличается острым мыском и элегантным силуэтом, который визуально удлиняет ногу. Изготовлены из итальянской лакированной кожи высочайшего качества с фирменной красной подошвой.",
     details: [
@@ -133,12 +145,26 @@ export const products = [
       "Фирменная упаковка: включена",
       "Пыльник: прилагается",
     ],
-    sizes: ["35", "35.5", "36", "36.5", "37", "37.5", "38", "38.5", "39", "39.5", "40", "40.5", "41"],
+    sizes: [
+      { name: "35", value: "35", inStock: true },
+      { name: "35.5", value: "35.5", inStock: true },
+      { name: "36", value: "36", inStock: true },
+      { name: "36.5", value: "36.5", inStock: true },
+      { name: "37", value: "37", inStock: true },
+      { name: "37.5", value: "37.5", inStock: true },
+      { name: "38", value: "38", inStock: true },
+      { name: "38.5", value: "38.5", inStock: true },
+      { name: "39", value: "39", inStock: true },
+      { name: "39.5", value: "39.5", inStock: true },
+      { name: "40", value: "40", inStock: true },
+      { name: "40.5", value: "40.5", inStock: true },
+      { name: "41", value: "41", inStock: true },
+    ],
     colors: [
-      { name: "Черный лак", value: "#000000" },
-      { name: "Красный лак", value: "#8B0000" },
-      { name: "Бежевый лак", value: "#F5F5DC" },
-      { name: "Белый лак", value: "#FFFFFF" },
+      { name: "Черный лак", value: "black-patent", hex: "#000000" },
+      { name: "Красный лак", value: "red-patent", hex: "#8B0000" },
+      { name: "Бежевый лак", value: "beige-patent", hex: "#F5F5DC" },
+      { name: "Белый лак", value: "white-patent", hex: "#FFFFFF" },
     ],
     images: [
       "/placeholder.svg?height=600&width=500&text=Louboutin+So+Kate+1",
@@ -150,16 +176,17 @@ export const products = [
     subcategory: "Туфли",
     inStock: true,
     rating: 4.7,
-    reviewsCount: 89,
+    reviewCount: 89,
     isNew: true,
-    isSale: false,
+    slug: "tufli-so-kate-120-iz-lakirovannoj-kozhi",
   },
   {
     id: "5",
     name: "Пальто Icon из кашемира и шерсти",
     brand: "MAX MARA",
-    price: 285000,
-    originalPrice: 340000,
+    basePrice: 340000,
+    salePrice: 285000,
+    onSale: true,
     description:
       "Легендарное пальто Icon от Max Mara - воплощение итальянской элегантности и мастерства. Изготовлено из эксклюзивной смеси кашемира и шерсти, это пальто отличается безупречным кроем и роскошной мягкостью. Классический силуэт подходит для любого случая.",
     details: [
@@ -173,12 +200,18 @@ export const products = [
       "Страна производства: Италия",
       "Коллекция: Icon",
     ],
-    sizes: ["XS", "S", "M", "L", "XL"],
+    sizes: [
+      { name: "XS", value: "XS", inStock: true },
+      { name: "S", value: "S", inStock: true },
+      { name: "M", value: "M", inStock: true },
+      { name: "L", value: "L", inStock: true },
+      { name: "XL", value: "XL", inStock: true },
+    ],
     colors: [
-      { name: "Кэмел", value: "#C19A6B" },
-      { name: "Черный", value: "#000000" },
-      { name: "Серый меланж", value: "#808080" },
-      { name: "Темно-синий", value: "#000080" },
+      { name: "Кэмел", value: "camel", hex: "#C19A6B" },
+      { name: "Черный", value: "black", hex: "#000000" },
+      { name: "Серый меланж", value: "grey-melange", hex: "#808080" },
+      { name: "Темно-синий", value: "navy", hex: "#000080" },
     ],
     images: [
       "/placeholder.svg?height=600&width=500&text=Max+Mara+Пальто+1",
@@ -190,15 +223,15 @@ export const products = [
     subcategory: "Пальто",
     inStock: true,
     rating: 4.9,
-    reviewsCount: 67,
+    reviewCount: 67,
     isNew: false,
-    isSale: true,
+    slug: "palto-icon-iz-kashemira-i-shersti",
   },
   {
     id: "6",
     name: "Серьги T Wire с бриллиантами",
     brand: "TIFFANY & CO.",
-    price: 125000,
+    basePrice: 125000,
     description:
       "Элегантные серьги T Wire от Tiffany & Co из коллекции Tiffany T. Выполнены из розового золота 18 карат с бриллиантами высочайшего качества. Современный дизайн сочетает в себе минимализм и роскошь, создавая универсальное украшение для любого образа.",
     details: [
@@ -213,8 +246,12 @@ export const products = [
       "Сертификат: прилагается",
       "Фирменная упаковка: включена",
     ],
-    sizes: ["Один размер"],
-    colors: [{ name: "Розовое золото", value: "#E8B4B8" }],
+    sizes: [
+      { name: "Один размер", value: "one-size", inStock: true },
+    ],
+    colors: [
+      { name: "Розовое золото", value: "rose-gold", hex: "#E8B4B8" },
+    ],
     images: [
       "/placeholder.svg?height=600&width=500&text=Tiffany+Серьги+1",
       "/placeholder.svg?height=600&width=500&text=Tiffany+Серьги+2",
@@ -225,9 +262,9 @@ export const products = [
     subcategory: "Серьги",
     inStock: true,
     rating: 4.8,
-    reviewsCount: 34,
+    reviewCount: 34,
     isNew: false,
-    isSale: false,
+    slug: "sergi-t-wire-s-brilliantami",
   },
 ]
 
@@ -248,5 +285,5 @@ export const getNewProducts = () => {
 }
 
 export const getSaleProducts = () => {
-  return products.filter((product) => product.isSale)
+  return products.filter((product) => product.onSale)
 }

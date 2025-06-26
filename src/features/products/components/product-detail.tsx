@@ -15,20 +15,20 @@ interface Product {
   id: string
   name: string
   brand: string
-  price: number
-  originalPrice?: number
+  basePrice: number
+  salePrice?: number
+  onSale?: boolean
   description: string
   details: string[]
-  sizes: string[]
-  colors: { name: string; value: string }[]
+  sizes: { name: string; value: string; inStock: boolean }[]
+  colors: { name: string; value: string; hex: string }[]
   images: string[]
   category: string
   subcategory: string
   inStock: boolean
   rating: number
-  reviewsCount: number
+  reviewCount: number
   isNew?: boolean
-  isSale?: boolean
 }
 
 interface ProductDetailProps {
@@ -40,8 +40,9 @@ export default function ProductDetail({ product }: ProductDetailProps) {
   const [selectedColor, setSelectedColor] = useState<string>(product.colors[0]?.name || "")
   const [quantity, setQuantity] = useState(1)
 
-  const discountPercentage = product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+  const currentPrice = product.salePrice || product.basePrice
+  const discountPercentage = product.salePrice && product.basePrice
+    ? Math.round(((product.basePrice - product.salePrice) / product.basePrice) * 100)
     : 0
 
   const { addToCart, isPending } = useAddToCart()
@@ -59,7 +60,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             {product.isNew && <Badge className="bg-black text-white">Новинка</Badge>}
-            {product.isSale && discountPercentage > 0 && <Badge variant="destructive">-{discountPercentage}%</Badge>}
+            {product.onSale && discountPercentage > 0 && <Badge variant="destructive">-{discountPercentage}%</Badge>}
           </div>
 
           <div>
@@ -69,10 +70,10 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold">{product.price.toLocaleString("ru-RU")} ₽</span>
-              {product.originalPrice && (
+              <span className="text-2xl font-bold">{currentPrice.toLocaleString("ru-RU")} ₽</span>
+              {product.salePrice && product.basePrice && (
                 <span className="text-lg text-muted-foreground line-through">
-                  {product.originalPrice.toLocaleString("ru-RU")} ₽
+                  {product.basePrice.toLocaleString("ru-RU")} ₽
                 </span>
               )}
             </div>
@@ -92,7 +93,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                   onClick={() => setSelectedColor(color.name)}
                   className={`w-8 h-8 rounded-full border-2 ${selectedColor === color.name ? "border-black" : "border-gray-300"
                     }`}
-                  style={{ backgroundColor: color.value }}
+                  style={{ backgroundColor: color.hex }}
                   title={color.name}
                 />
               ))}
@@ -109,12 +110,17 @@ export default function ProductDetail({ product }: ProductDetailProps) {
           <div className="grid grid-cols-5 gap-2">
             {product.sizes.map((size) => (
               <button
-                key={size}
-                onClick={() => setSelectedSize(size)}
-                className={`py-2 px-4 border rounded-md text-sm font-medium transition-colors ${selectedSize === size ? "border-black bg-black text-white" : "border-gray-300 hover:border-gray-400"
+                key={size.value}
+                onClick={() => setSelectedSize(size.value)}
+                disabled={!size.inStock}
+                className={`py-2 px-4 border rounded-md text-sm font-medium transition-colors ${selectedSize === size.value
+                    ? "border-black bg-black text-white"
+                    : size.inStock
+                      ? "border-gray-300 hover:border-gray-400"
+                      : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
                   }`}
               >
-                {size}
+                {size.name}
               </button>
             ))}
           </div>
@@ -183,7 +189,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="description">Описание</TabsTrigger>
             <TabsTrigger value="details">Характеристики</TabsTrigger>
-            <TabsTrigger value="reviews">Отзывы ({product.reviewsCount})</TabsTrigger>
+            <TabsTrigger value="reviews">Отзывы ({product.reviewCount})</TabsTrigger>
           </TabsList>
 
           <TabsContent value="description" className="mt-6">
