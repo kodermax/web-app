@@ -18,7 +18,7 @@ interface ProductDetailProps {
 
 export default function ProductDetail({ product }: ProductDetailProps) {
   const [selectedSize, setSelectedSize] = useState<string>("")
-  const [selectedColor, setSelectedColor] = useState<string>(product.colors[0]?.name || "")
+  const [selectedColor, setSelectedColor] = useState<string>("")
   const [quantity, setQuantity] = useState(1)
 
   const currentPrice = (product.salePrice || product.basePrice) || 0
@@ -66,7 +66,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
         {/* Выбор цвета */}
         {product.colors.length > 0 && (
           <div className="space-y-3">
-            <h3 className="font-medium">Цвет: {selectedColor}</h3>
+            <h3 className="font-medium">Цвет: {selectedColor || product.colors[0]?.name}</h3>
             <div className="flex gap-2">
               {product.colors.map((color) => (
                 <button
@@ -83,29 +83,31 @@ export default function ProductDetail({ product }: ProductDetailProps) {
         )}
 
         {/* Выбор размера */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="font-medium">Размер</h3>
-            <SizeGuide />
+        {product.sizes.length > 0 && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-medium">Размер</h3>
+              <SizeGuide />
+            </div>
+            <div className="grid grid-cols-5 gap-2">
+              {product.sizes.map((size) => (
+                <button
+                  key={size.value}
+                  onClick={() => setSelectedSize(size.value)}
+                  disabled={!size.inStock}
+                  className={`py-2 px-4 border rounded-md text-sm font-medium transition-colors ${selectedSize === size.value
+                    ? "border-black bg-black text-white"
+                    : size.inStock
+                      ? "border-gray-300 hover:border-gray-400"
+                      : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
+                    }`}
+                >
+                  {size.name}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-5 gap-2">
-            {product.sizes.map((size) => (
-              <button
-                key={size.value}
-                onClick={() => setSelectedSize(size.value)}
-                disabled={!size.inStock}
-                className={`py-2 px-4 border rounded-md text-sm font-medium transition-colors ${selectedSize === size.value
-                  ? "border-black bg-black text-white"
-                  : size.inStock
-                    ? "border-gray-300 hover:border-gray-400"
-                    : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
-                  }`}
-              >
-                {size.name}
-              </button>
-            ))}
-          </div>
-        </div>
+        )}
 
         {/* Количество и добавление в корзину */}
         <div className="space-y-4">
@@ -119,14 +121,16 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                 +
               </button>
             </div>
-            <span className="text-sm text-muted-foreground">{product.inStock ? "В наличии" : "Нет в наличии"}</span>
+            <span className="text-sm text-muted-foreground">
+              {product.inStock ? "В наличии" : "Нет в наличии"}
+            </span>
           </div>
 
           <div className="flex gap-3">
             <Button
               size="lg"
               className="flex-1"
-              disabled={!product.inStock || !selectedSize || isPending}
+              disabled={!product.inStock || isPending}
               onClick={() => addToCart({
                 productId: product.id,
                 quantity,
@@ -170,7 +174,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="description">Описание</TabsTrigger>
             <TabsTrigger value="details">Характеристики</TabsTrigger>
-            <TabsTrigger value="reviews">Отзывы ({product.reviewCount})</TabsTrigger>
+            <TabsTrigger value="reviews">Отзывы ({product.reviewCount || 0})</TabsTrigger>
           </TabsList>
 
           <TabsContent value="description" className="mt-6">
@@ -181,12 +185,16 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
           <TabsContent value="details" className="mt-6">
             <div className="space-y-3">
-              {product.details.map((detail, index) => (
-                <div key={index} className="flex justify-between py-2 border-b border-gray-100 last:border-0">
-                  <span className="text-muted-foreground">{detail.split(":")[0]}:</span>
-                  <span className="font-medium">{detail.split(":")[1]}</span>
-                </div>
-              ))}
+              {product.details && product.details.length > 0 ? (
+                product.details.map((detail, index) => (
+                  <div key={index} className="flex justify-between py-2 border-b border-gray-100 last:border-0">
+                    <span className="text-muted-foreground">{detail.split(":")[0]}:</span>
+                    <span className="font-medium">{detail.split(":")[1]}</span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-muted-foreground">Характеристики не указаны</p>
+              )}
             </div>
           </TabsContent>
 
