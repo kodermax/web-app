@@ -1,0 +1,134 @@
+"use client";
+
+import { useTRPC } from "@/trpc/react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { useCallback } from "react";
+import type { TRPCClientErrorLike } from "@trpc/client";
+import type { AppRouter } from "@qco/web-api";
+
+export function useCart(cartId?: string, sessionId?: string) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+
+  // Получение корзины
+  const cartQueryOptions = trpc.cart.getCart.queryOptions({
+    cartId,
+    sessionId,
+  });
+
+  const { data: cart, isLoading, error } = useQuery(cartQueryOptions);
+
+  // Добавление товара в корзину
+  const addItemMutationOptions = trpc.cart.addItem.mutationOptions({
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: trpc.cart.getCart.queryKey({ cartId, sessionId }),
+      });
+      toast.success("Товар успешно добавлен в корзину");
+    },
+    onError: (error: TRPCClientErrorLike<AppRouter>) => {
+      toast.error(error.message || "Не удалось добавить товар в корзину");
+    },
+  });
+
+  const { mutate: addItem, isPending: isAddingItem } = useMutation(addItemMutationOptions);
+
+  // Обновление количества товара
+  const updateItemMutationOptions = trpc.cart.updateItem.mutationOptions({
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: trpc.cart.getCart.queryKey({ cartId, sessionId }),
+      });
+    },
+    onError: (error: TRPCClientErrorLike<AppRouter>) => {
+      toast.error(error.message || "Не удалось обновить количество");
+    },
+  });
+
+  const { mutate: updateItem, isPending: isUpdatingItem } = useMutation(updateItemMutationOptions);
+
+  // Удаление товара из корзины
+  const removeItemMutationOptions = trpc.cart.removeItem.mutationOptions({
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: trpc.cart.getCart.queryKey({ cartId, sessionId }),
+      });
+      toast.success("Товар удален из корзины");
+    },
+    onError: (error: TRPCClientErrorLike<AppRouter>) => {
+      toast.error(error.message || "Не удалось удалить товар");
+    },
+  });
+
+  const { mutate: removeItem, isPending: isRemovingItem } = useMutation(removeItemMutationOptions);
+
+  // Очистка корзины
+  const clearCartMutationOptions = trpc.cart.clearCart.mutationOptions({
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: trpc.cart.getCart.queryKey({ cartId, sessionId }),
+      });
+      toast.success("Все товары удалены из корзины");
+    },
+    onError: (error: TRPCClientErrorLike<AppRouter>) => {
+      toast.error(error.message || "Не удалось очистить корзину");
+    },
+  });
+
+  const { mutate: clearCart, isPending: isClearingCart } = useMutation(clearCartMutationOptions);
+
+  // Вычисление общей стоимости
+  const subtotal = cart?.items?.reduce((sum, item) => {
+    const price = typeof item.price === "string" ? parseFloat(item.price) : item.price;
+    return sum + price * item.quantity;
+  }, 0) || 0;
+
+  // Вычисление количества товаров
+  const itemCount = cart?.items?.reduce((count, item) => count + item.quantity, 0) || 0;
+
+  // Стоимость доставки
+  const shipping = subtotal > 10000 ? 0 : 1000;
+  const total = subtotal + shipping;
+
+  // Функции для работы с корзиной
+  const addToCart = useCallback((productId: string, quantity: number = 1, variantId?: string, attributes?: Record<string, string>) => {
+    addItem({
+      cartId,
+      productId,
+      quantity,
+      variantId,
+      attributes,
+    });
+  }, [addItem, cartId]);
+
+  const updateQuantity = useCallback((cartItemId: string, quantity: number) => {
+    if (quantity === 0) {
+      removeItem({ cartItemId });
+    } else {
+      updateItem({ cartItemId, quantity });
+    }
+  }, [updateItem, removeItem]);
+
+  const removeFromCart = useCallback((cartItemId: string) => {
+    removeItem({ cartItemId });
+  }, [removeItem]);
+
+  return {
+    cart,
+    isLoading,
+    error,
+    subtotal,
+    shipping,
+    total,
+    itemCount,
+    addToCart,
+    updateQuantity,
+    removeFromCart,
+    clearCart,
+    isAddingItem,
+    isUpdatingItem,
+    isRemovingItem,
+    isClearingCart,
+  };
+} 

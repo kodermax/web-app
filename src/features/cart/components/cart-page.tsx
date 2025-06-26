@@ -9,51 +9,51 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { useFavorites } from "@/features/favorites/hooks/use-favorites"
-
-const initialCartItems = [
-  {
-    id: "1",
-    name: "Элегантное черное платье",
-    brand: "CHANEL",
-    price: 89000,
-    quantity: 1,
-    image: "/placeholder.svg?height=120&width=100",
-    size: "M",
-    color: "Черный",
-  },
-  {
-    id: "2",
-    name: "Кожаная сумка",
-    brand: "HERMÈS",
-    price: 156000,
-    quantity: 1,
-    image: "/placeholder.svg?height=120&width=100",
-    color: "Черный",
-  },
-]
+import { useCart } from "@/features/cart/hooks/use-cart"
 
 export default function CartPage() {
-  const [cartItems, setCartItems] = useState(initialCartItems)
   const [promoCode, setPromoCode] = useState("")
   const { isFavorite, toggleFavorite } = useFavorites()
 
-  const updateQuantity = (id: string, newQuantity: number) => {
-    if (newQuantity === 0) {
-      setCartItems(cartItems.filter((item) => item.id !== id))
-    } else {
-      setCartItems(cartItems.map((item) => (item.id === id ? { ...item, quantity: newQuantity } : item)))
-    }
+  // Используем хук корзины с tRPC API
+  const {
+    cart,
+    isLoading,
+    error,
+    subtotal,
+    shipping,
+    total,
+    itemCount,
+    updateQuantity,
+    removeFromCart,
+    isUpdatingItem,
+    isRemovingItem,
+  } = useCart()
+
+  // Показываем состояние загрузки
+  if (isLoading) {
+    return (
+      <div className="text-center py-16">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+        <p className="text-muted-foreground">Загрузка корзины...</p>
+      </div>
+    )
   }
 
-  const removeItem = (id: string) => {
-    setCartItems(cartItems.filter((item) => item.id !== id))
+  // Показываем ошибку
+  if (error) {
+    return (
+      <div className="text-center py-16">
+        <p className="text-red-500 mb-4">Ошибка загрузки корзины: {error.message}</p>
+        <Button asChild>
+          <Link href="/catalog">Перейти к покупкам</Link>
+        </Button>
+      </div>
+    )
   }
 
-  const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
-  const shipping = subtotal > 10000 ? 0 : 1000
-  const total = subtotal + shipping
-
-  if (cartItems.length === 0) {
+  // Показываем пустую корзину
+  if (!cart || cart.items.length === 0) {
     return (
       <div className="text-center py-16">
         <ShoppingBag className="h-16 w-16 mx-auto text-gray-400 mb-6" />
@@ -70,46 +70,57 @@ export default function CartPage() {
     <div className="space-y-8">
       <div>
         <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Корзина</h1>
-        <p className="text-muted-foreground">{cartItems.length} товар(ов) в корзине</p>
+        <p className="text-muted-foreground">{itemCount} товар(ов) в корзине</p>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Cart Items */}
         <div className="lg:col-span-2 space-y-4">
-          {cartItems.map((item) => (
+          {cart.items.map((item) => (
             <Card key={item.id}>
               <CardContent className="p-6">
                 <div className="flex gap-4">
                   <div className="relative w-24 h-32 bg-gray-100 rounded-lg overflow-hidden">
-                    <Image src={item.image || "/placeholder.svg"} alt={item.name} fill className="object-cover" />
+                    <Image
+                      src={item.product?.mainImage || "/placeholder.svg"}
+                      alt={item.product?.name || "Product"}
+                      fill
+                      className="object-cover"
+                    />
                   </div>
 
                   <div className="flex-1 space-y-2">
                     <div className="flex justify-between">
                       <div>
-                        <Link href={`/products/${item.id}`} className="font-medium hover:underline">
-                          {item.name}
+                        <Link href={`/products/${item.product?.slug}`} className="font-medium hover:underline">
+                          {item.product?.name}
                         </Link>
-                        <p className="text-sm text-muted-foreground">{item.brand}</p>
+                        <p className="text-sm text-muted-foreground">{item.product?.brand?.name}</p>
                       </div>
                       <div className="flex gap-2">
                         <Button
                           size="icon"
                           variant="ghost"
-                          onClick={() => toggleFavorite(item.id)}
+                          onClick={() => toggleFavorite(item.productId)}
                           className="text-gray-400 hover:text-red-500"
                         >
-                          <Heart className={`h-4 w-4 ${isFavorite(item.id) ? "fill-red-500 text-red-500" : ""}`} />
+                          <Heart className={`h-4 w-4 ${isFavorite(item.productId) ? "fill-red-500 text-red-500" : ""}`} />
                         </Button>
-                        <Button size="icon" variant="ghost" onClick={() => removeItem(item.id)}>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => removeFromCart(item.id)}
+                          disabled={isRemovingItem}
+                        >
                           <X className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
 
                     <div className="flex gap-4 text-sm text-muted-foreground">
-                      {item.size && <span>Размер: {item.size}</span>}
-                      {item.color && <span>Цвет: {item.color}</span>}
+                      {item.options?.map((option, index) => (
+                        <span key={index}>{option.name}: {option.value}</span>
+                      ))}
                     </div>
 
                     <div className="flex items-center justify-between">
@@ -119,6 +130,7 @@ export default function CartPage() {
                           variant="ghost"
                           className="h-8 w-8"
                           onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          disabled={isUpdatingItem}
                         >
                           <Minus className="h-3 w-3" />
                         </Button>
@@ -128,14 +140,19 @@ export default function CartPage() {
                           variant="ghost"
                           className="h-8 w-8"
                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          disabled={isUpdatingItem}
                         >
                           <Plus className="h-3 w-3" />
                         </Button>
                       </div>
 
                       <div className="text-right">
-                        <p className="font-semibold">{(item.price * item.quantity).toLocaleString("ru-RU")} ₽</p>
-                        <p className="text-sm text-muted-foreground">{item.price.toLocaleString("ru-RU")} ₽ за шт.</p>
+                        <p className="font-semibold">
+                          {(typeof item.price === "string" ? parseFloat(item.price) : item.price) * item.quantity} ₽
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {typeof item.price === "string" ? parseFloat(item.price) : item.price} ₽ за шт.
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -153,7 +170,7 @@ export default function CartPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex justify-between">
-                <span>Товары ({cartItems.length})</span>
+                <span>Товары ({itemCount})</span>
                 <span>{subtotal.toLocaleString("ru-RU")} ₽</span>
               </div>
 

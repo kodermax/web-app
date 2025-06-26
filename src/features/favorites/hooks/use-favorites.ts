@@ -1,54 +1,70 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useTRPC } from "@/trpc/react"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
+import { useCallback } from "react"
+import type { TRPCClientErrorLike } from "@trpc/client"
+import type { AppRouter } from "@qco/web-api"
 
 export function useFavorites() {
-  const [favoriteIds, setFavoriteIds] = useState<string[]>([])
+  const trpc = useTRPC()
+  const queryClient = useQueryClient()
 
-  // Загрузка избранного из localStorage при инициализации
-  useEffect(() => {
-    const saved = localStorage.getItem("favorites")
-    if (saved) {
-      setFavoriteIds(JSON.parse(saved))
-    }
-  }, [])
+  // Получение списка избранных товаров
+  const favoritesQueryOptions = trpc.account.getFavorites.queryOptions()
+  const { data: favorites, isLoading } = useQuery(favoritesQueryOptions)
 
-  // Сохранение в localStorage при изменении
-  useEffect(() => {
-    localStorage.setItem("favorites", JSON.stringify(favoriteIds))
-  }, [favoriteIds])
+  // Добавление в избранное
+  const addToFavoritesMutationOptions = trpc.account.addToFavorites.mutationOptions({
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: trpc.account.getFavorites.queryKey(),
+      })
+      toast.success("Товар добавлен в избранное")
+    },
+    onError: (error: TRPCClientErrorLike<AppRouter>) => {
+      toast.error(error.message || "Не удалось добавить в избранное")
+    },
+  })
 
-  const addToFavorites = (productId: string) => {
-    setFavoriteIds((prev) => [...prev, productId])
-  }
+  const { mutate: addToFavorites, isPending: isAddingToFavorites } = useMutation(addToFavoritesMutationOptions)
 
-  const removeFromFavorites = (productId: string) => {
-    setFavoriteIds((prev) => prev.filter((id) => id !== productId))
-  }
+  // Удаление из избранного
+  const removeFromFavoritesMutationOptions = trpc.account.removeFromFavorites.mutationOptions({
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: trpc.account.getFavorites.queryKey(),
+      })
+      toast.success("Товар удален из избранного")
+    },
+    onError: (error: TRPCClientErrorLike<AppRouter>) => {
+      toast.error(error.message || "Не удалось удалить из избранного")
+    },
+  })
 
-  const toggleFavorite = (productId: string) => {
-    if (favoriteIds.includes(productId)) {
-      removeFromFavorites(productId)
+  const { mutate: removeFromFavorites, isPending: isRemovingFromFavorites } = useMutation(removeFromFavoritesMutationOptions)
+
+  // Проверка, находится ли товар в избранном
+  const isFavorite = useCallback((productId: string) => {
+    return favorites?.some((favorite: any) => favorite.productId === productId) || false
+  }, [favorites])
+
+  // Переключение состояния избранного
+  const toggleFavorite = useCallback((productId: string) => {
+    if (isFavorite(productId)) {
+      removeFromFavorites({ productId })
     } else {
-      addToFavorites(productId)
+      addToFavorites({ productId })
     }
-  }
-
-  const isFavorite = (productId: string) => {
-    return favoriteIds.includes(productId)
-  }
-
-  const clearFavorites = () => {
-    setFavoriteIds([])
-  }
+  }, [isFavorite, addToFavorites, removeFromFavorites])
 
   return {
-    favoriteIds,
-    addToFavorites,
-    removeFromFavorites,
-    toggleFavorite,
+    favorites,
+    isLoading,
     isFavorite,
-    clearFavorites,
-    favoritesCount: favoriteIds.length,
+    toggleFavorite,
+    isAddingToFavorites,
+    isRemovingFromFavorites,
   }
 }
