@@ -4,7 +4,6 @@ import { useState, useMemo } from "react"
 import { useTRPC } from "@/trpc/react"
 import { useQuery } from "@tanstack/react-query"
 import type { CatalogFilters } from "../types/catalog"
-import type { ProductItem } from "@qco/web-validators"
 
 const initialFilters: CatalogFilters = {
   brands: [],
@@ -16,8 +15,8 @@ const initialFilters: CatalogFilters = {
   onSale: false,
 }
 
-// Адаптер для преобразования данных из tRPC в ProductItem
-const adaptProductData = (product: any): ProductItem => {
+// Адаптер для преобразования данных из tRPC в формат компонентов
+const adaptProductData = (product: any) => {
   return {
     id: product.id,
     name: product.name,
@@ -25,21 +24,21 @@ const adaptProductData = (product: any): ProductItem => {
     description: product.description || "",
     basePrice: product.basePrice || 0,
     salePrice: product.salePrice,
-    onSale: product.onSale || false,
+    onSale: product.salePrice && product.salePrice < (product.basePrice || 0),
     image: product.image,
-    images: product.images,
-    category: product.category,
-    brand: product.brand,
-    rating: product.rating,
-    reviewCount: product.reviewCount,
+    images: product.images || [],
+    category: product.category?.name || "",
+    brand: product.brand?.name || "",
+    rating: product.rating || 0,
+    reviewCount: product.reviewCount || 0,
     isNew: product.isNew || false,
     isBestseller: product.isBestseller || false,
-    inStock: product.inStock !== false,
-    variants: product.variants,
-    colors: product.colors,
-    sizes: product.sizes,
-    tags: product.tags,
-    features: product.features,
+    inStock: product.stock > 0,
+    variants: product.variants || [],
+    colors: product.colors || [],
+    sizes: product.sizes || [],
+    tags: product.tags || [],
+    features: product.features || [],
     attributes: product.attributes || {},
   }
 }
@@ -115,11 +114,16 @@ export function useCatalogTRPC(category?: string, subcategory?: string, searchQu
     setFilters(initialFilters)
   }
 
-  const removeFilter = (filterType: keyof CatalogFilters, value: string) => {
+  const removeFilter = (filterType: keyof CatalogFilters, value: string | boolean) => {
     if (filterType === "priceRange") {
       setFilters((prev) => ({
         ...prev,
         priceRange: [0, 500000],
+      }))
+    } else if (filterType === "inStock" || filterType === "onSale") {
+      setFilters((prev) => ({
+        ...prev,
+        [filterType]: false,
       }))
     } else {
       setFilters((prev) => ({

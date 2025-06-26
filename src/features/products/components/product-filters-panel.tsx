@@ -66,88 +66,80 @@ const colors = [
   { value: "pink", label: "Розовый", hex: "#FFC0CB" },
 ]
 
-export default function ProductFiltersPanel({ filters, onFilterChange, onClearFilters }: ProductFiltersPanelProps) {
+export default function ProductFiltersPanel({
+  filters,
+  onFilterChange,
+  onClearFilters,
+}: ProductFiltersPanelProps) {
   const [openSections, setOpenSections] = useState<string[]>(["price", "brands", "sizes", "colors"])
 
   const toggleSection = (section: string) => {
-    setOpenSections((prev) => (prev.includes(section) ? prev.filter((s) => s !== section) : [...prev, section]))
+    setOpenSections((prev) =>
+      prev.includes(section) ? prev.filter((s) => s !== section) : [...prev, section]
+    )
   }
 
-  const isSectionOpen = (section: string) => openSections.includes(section)
+  const handlePriceChange = (value: number[]) => {
+    onFilterChange("priceRange", value as [number, number])
+  }
 
-  const handleBrandChange = (brandId: string, checked: boolean) => {
-    const newBrands = checked ? [...filters.brands, brandId] : filters.brands.filter((id) => id !== brandId)
+  const handleBrandToggle = (brand: string) => {
+    const currentBrands = filters.brands
+    const newBrands = currentBrands.includes(brand)
+      ? currentBrands.filter((b) => b !== brand)
+      : [...currentBrands, brand]
     onFilterChange("brands", newBrands)
   }
 
-  const handleSizeChange = (size: string, checked: boolean) => {
-    const newSizes = checked ? [...filters.sizes, size] : filters.sizes.filter((s) => s !== size)
+  const handleSizeToggle = (size: string) => {
+    const currentSizes = filters.sizes
+    const newSizes = currentSizes.includes(size)
+      ? currentSizes.filter((s) => s !== size)
+      : [...currentSizes, size]
     onFilterChange("sizes", newSizes)
   }
 
-  const handleColorChange = (color: string, checked: boolean) => {
-    const newColors = checked ? [...filters.colors, color] : filters.colors.filter((c) => c !== color)
+  const handleColorToggle = (color: string) => {
+    const currentColors = filters.colors
+    const newColors = currentColors.includes(color)
+      ? currentColors.filter((c) => c !== color)
+      : [...currentColors, color]
     onFilterChange("colors", newColors)
   }
+
+  // Моковые данные для демонстрации
+  const availableBrands = ["Nike", "Adidas", "Puma", "Reebok", "Under Armour"]
+  const availableSizes = ["XS", "S", "M", "L", "XL", "XXL"]
+  const availableColors = ["Красный", "Синий", "Зеленый", "Черный", "Белый"]
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-lg">Фильтры</h3>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onClearFilters}
-          className="text-sm text-muted-foreground hover:text-foreground"
-        >
-          <X className="w-4 h-4 mr-1" />
+        <h3 className="font-semibold">Фильтры</h3>
+        <Button variant="ghost" size="sm" onClick={onClearFilters} className="text-xs">
           Очистить
         </Button>
       </div>
 
-      {/* Быстрые фильтры */}
-      <div className="space-y-3">
-        <div className="flex items-center space-x-2">
-          <Switch
-            id="in-stock"
-            checked={filters.inStock}
-            onCheckedChange={(checked) => onFilterChange("inStock", checked)}
-          />
-          <Label htmlFor="in-stock" className="text-sm">
-            Только в наличии
-          </Label>
-        </div>
-
-        <div className="flex items-center space-x-2">
-          <Switch
-            id="on-sale"
-            checked={filters.onSale}
-            onCheckedChange={(checked) => onFilterChange("onSale", checked)}
-          />
-          <Label htmlFor="on-sale" className="text-sm">
-            Только со скидкой
-          </Label>
-        </div>
-      </div>
-
-      <Separator />
-
       {/* Цена */}
-      <Collapsible open={isSectionOpen("price")} onOpenChange={() => toggleSection("price")}>
-        <CollapsibleTrigger className="flex items-center justify-between w-full">
-          <h4 className="font-medium">Цена</h4>
-          <ChevronDown className={`h-4 w-4 transition-transform ${isSectionOpen("price") ? "rotate-180" : ""}`} />
+      <Collapsible open={openSections.includes("price")} onOpenChange={() => toggleSection("price")}>
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost" className="w-full justify-between p-0 h-auto font-medium">
+            <span>Цена</span>
+            <ChevronDown className={`h-4 w-4 transition-transform ${openSections.includes("price") ? "rotate-180" : ""}`} />
+          </Button>
         </CollapsibleTrigger>
-        <CollapsibleContent className="pt-4 space-y-4">
-          <div className="px-2">
+        <CollapsibleContent className="space-y-4 pt-4">
+          <div className="space-y-4">
             <Slider
               value={filters.priceRange}
-              onValueChange={(value) => onFilterChange("priceRange", value as [number, number])}
-              max={1000000}
-              step={10000}
+              onValueChange={handlePriceChange}
+              max={500000}
+              min={0}
+              step={1000}
               className="w-full"
             />
-            <div className="flex justify-between text-sm text-muted-foreground mt-2">
+            <div className="flex justify-between text-sm text-muted-foreground">
               <span>{filters.priceRange[0].toLocaleString("ru-RU")} ₽</span>
               <span>{filters.priceRange[1].toLocaleString("ru-RU")} ₽</span>
             </div>
@@ -158,23 +150,24 @@ export default function ProductFiltersPanel({ filters, onFilterChange, onClearFi
       <Separator />
 
       {/* Бренды */}
-      <Collapsible open={isSectionOpen("brands")} onOpenChange={() => toggleSection("brands")}>
-        <CollapsibleTrigger className="flex items-center justify-between w-full">
-          <h4 className="font-medium">Бренды</h4>
-          <ChevronDown className={`h-4 w-4 transition-transform ${isSectionOpen("brands") ? "rotate-180" : ""}`} />
+      <Collapsible open={openSections.includes("brands")} onOpenChange={() => toggleSection("brands")}>
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost" className="w-full justify-between p-0 h-auto font-medium">
+            <span>Бренды</span>
+            <ChevronDown className={`h-4 w-4 transition-transform ${openSections.includes("brands") ? "rotate-180" : ""}`} />
+          </Button>
         </CollapsibleTrigger>
-        <CollapsibleContent className="pt-4 space-y-3 max-h-[300px] overflow-y-auto">
-          {brands.map((brand) => (
-            <div key={brand.id} className="flex items-center space-x-2">
+        <CollapsibleContent className="space-y-3 pt-4">
+          {availableBrands.map((brand) => (
+            <div key={brand} className="flex items-center space-x-2">
               <Checkbox
-                id={`brand-${brand.id}`}
-                checked={filters.brands.includes(brand.id)}
-                onCheckedChange={(checked) => handleBrandChange(brand.id, checked as boolean)}
+                id={`brand-${brand}`}
+                checked={filters.brands.includes(brand)}
+                onCheckedChange={() => handleBrandToggle(brand)}
               />
-              <Label htmlFor={`brand-${brand.id}`} className="text-sm flex-1 cursor-pointer">
-                {brand.name}
+              <Label htmlFor={`brand-${brand}`} className="text-sm cursor-pointer">
+                {brand}
               </Label>
-              <span className="text-xs text-muted-foreground">({brand.count})</span>
             </div>
           ))}
         </CollapsibleContent>
@@ -183,19 +176,21 @@ export default function ProductFiltersPanel({ filters, onFilterChange, onClearFi
       <Separator />
 
       {/* Размеры */}
-      <Collapsible open={isSectionOpen("sizes")} onOpenChange={() => toggleSection("sizes")}>
-        <CollapsibleTrigger className="flex items-center justify-between w-full">
-          <h4 className="font-medium">Размеры</h4>
-          <ChevronDown className={`h-4 w-4 transition-transform ${isSectionOpen("sizes") ? "rotate-180" : ""}`} />
+      <Collapsible open={openSections.includes("sizes")} onOpenChange={() => toggleSection("sizes")}>
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost" className="w-full justify-between p-0 h-auto font-medium">
+            <span>Размеры</span>
+            <ChevronDown className={`h-4 w-4 transition-transform ${openSections.includes("sizes") ? "rotate-180" : ""}`} />
+          </Button>
         </CollapsibleTrigger>
-        <CollapsibleContent className="pt-4">
-          <div className="grid grid-cols-4 gap-2">
-            {sizes.map((size) => (
-              <div key={size} className="flex items-center space-x-1">
+        <CollapsibleContent className="space-y-3 pt-4">
+          <div className="grid grid-cols-2 gap-2">
+            {availableSizes.map((size) => (
+              <div key={size} className="flex items-center space-x-2">
                 <Checkbox
                   id={`size-${size}`}
                   checked={filters.sizes.includes(size)}
-                  onCheckedChange={(checked) => handleSizeChange(size, checked as boolean)}
+                  onCheckedChange={() => handleSizeToggle(size)}
                 />
                 <Label htmlFor={`size-${size}`} className="text-sm cursor-pointer">
                   {size}
@@ -209,34 +204,55 @@ export default function ProductFiltersPanel({ filters, onFilterChange, onClearFi
       <Separator />
 
       {/* Цвета */}
-      <Collapsible open={isSectionOpen("colors")} onOpenChange={() => toggleSection("colors")}>
-        <CollapsibleTrigger className="flex items-center justify-between w-full">
-          <h4 className="font-medium">Цвета</h4>
-          <ChevronDown className={`h-4 w-4 transition-transform ${isSectionOpen("colors") ? "rotate-180" : ""}`} />
+      <Collapsible open={openSections.includes("colors")} onOpenChange={() => toggleSection("colors")}>
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost" className="w-full justify-between p-0 h-auto font-medium">
+            <span>Цвета</span>
+            <ChevronDown className={`h-4 w-4 transition-transform ${openSections.includes("colors") ? "rotate-180" : ""}`} />
+          </Button>
         </CollapsibleTrigger>
-        <CollapsibleContent className="pt-4">
-          <div className="grid grid-cols-2 gap-3">
-            {colors.map((color) => (
-              <div key={color.value} className="flex items-center space-x-2">
-                <Checkbox
-                  id={`color-${color.value}`}
-                  checked={filters.colors.includes(color.value)}
-                  onCheckedChange={(checked) => handleColorChange(color.value, checked as boolean)}
-                />
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-4 h-4 border"
-                    style={{
-                      backgroundColor: color.hex,
-                      borderColor: color.hex === "#FFFFFF" ? "#e2e2e2" : color.hex,
-                    }}
-                  />
-                  <Label htmlFor={`color-${color.value}`} className="text-sm cursor-pointer">
-                    {color.label}
-                  </Label>
-                </div>
-              </div>
-            ))}
+        <CollapsibleContent className="space-y-3 pt-4">
+          {availableColors.map((color) => (
+            <div key={color} className="flex items-center space-x-2">
+              <Checkbox
+                id={`color-${color}`}
+                checked={filters.colors.includes(color)}
+                onCheckedChange={() => handleColorToggle(color)}
+              />
+              <Label htmlFor={`color-${color}`} className="text-sm cursor-pointer">
+                {color}
+              </Label>
+            </div>
+          ))}
+        </CollapsibleContent>
+      </Collapsible>
+
+      <Separator />
+
+      {/* Наличие и скидки */}
+      <Collapsible open={openSections.includes("availability")} onOpenChange={() => toggleSection("availability")}>
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost" className="w-full justify-between p-0 h-auto font-medium">
+            <span>Наличие и скидки</span>
+            <ChevronDown className={`h-4 w-4 transition-transform ${openSections.includes("availability") ? "rotate-180" : ""}`} />
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="space-y-4 pt-4">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="inStock" className="text-sm">В наличии</Label>
+            <Switch
+              id="inStock"
+              checked={filters.inStock}
+              onCheckedChange={(checked) => onFilterChange("inStock", checked)}
+            />
+          </div>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="onSale" className="text-sm">Со скидкой</Label>
+            <Switch
+              id="onSale"
+              checked={filters.onSale}
+              onCheckedChange={(checked) => onFilterChange("onSale", checked)}
+            />
           </div>
         </CollapsibleContent>
       </Collapsible>

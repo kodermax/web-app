@@ -162,19 +162,19 @@ export default function CatalogPageLayout({ category, subcategory, subsubcategor
           ))}
 
           {filters.inStock && (
-            <Badge variant="secondary" className="cursor-pointer" onClick={() => removeFilter("inStock")}>
+            <Badge variant="secondary" className="cursor-pointer" onClick={() => removeFilter("inStock", true)}>
               В наличии ×
             </Badge>
           )}
 
           {filters.onSale && (
-            <Badge variant="secondary" className="cursor-pointer" onClick={() => removeFilter("onSale")}>
+            <Badge variant="secondary" className="cursor-pointer" onClick={() => removeFilter("onSale", true)}>
               Со скидкой ×
             </Badge>
           )}
 
           {(filters.priceRange[0] > 0 || filters.priceRange[1] < 1000000) && (
-            <Badge variant="secondary" className="cursor-pointer" onClick={() => removeFilter("priceRange")}>
+            <Badge variant="secondary" className="cursor-pointer" onClick={() => removeFilter("priceRange", "")}>
               {filters.priceRange[0].toLocaleString("ru-RU")} - {filters.priceRange[1].toLocaleString("ru-RU")} ₽ ×
             </Badge>
           )}

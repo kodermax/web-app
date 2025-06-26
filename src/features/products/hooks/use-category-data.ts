@@ -16,7 +16,6 @@ export function useCategoryData(categorySlug?: string) {
   const { data: categoryData, isLoading, error } = useQuery({
     ...categoryQueryOptions,
     enabled: !!categorySlug,
-    staleTime: 1000 * 60 * 5, // 5 минут
   })
 
   return {
