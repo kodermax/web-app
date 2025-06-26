@@ -3,6 +3,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Home, Heart, ShoppingBag, Grid3X3, User } from "lucide-react"
 import { useFavorites } from "@/features/favorites/hooks/use-favorites"
+import { useCart } from "@/features/cart/hooks/use-cart"
 import { useState } from "react"
 import MobileCatalogOverlay from "./mobile-catalog-overlay"
 
@@ -24,7 +25,6 @@ const navItems = [
     label: "Корзина",
     href: "/cart",
     id: "cart",
-    badge: 2,
   },
   {
     icon: Heart,
@@ -42,7 +42,8 @@ const navItems = [
 
 export default function MobileBottomNav() {
   const pathname = usePathname()
-  const { favoritesCount } = useFavorites()
+  const { favorites } = useFavorites()
+  const { itemCount } = useCart()
   const [isCatalogOpen, setIsCatalogOpen] = useState(false)
 
   return (
@@ -51,22 +52,27 @@ export default function MobileBottomNav() {
         {navItems.map((item) => {
           const Icon = item.icon
           const isActive = pathname === item.href || (item.id === "home" && pathname === "/")
-          const badge = item.id === "favorites" ? favoritesCount : item.badge
+
+          // Определяем количество для бейджа
+          let badge = 0
+          if (item.id === "favorites") {
+            badge = favorites?.length || 0
+          } else if (item.id === "cart") {
+            badge = itemCount || 0
+          }
 
           return item.id === "catalog" ? (
             <button
               key={item.id}
               onClick={() => setIsCatalogOpen(true)}
-              className={`flex flex-col items-center justify-center space-y-1 transition-colors relative ${
-                isActive ? "text-primary" : "text-gray-500 hover:text-gray-700 active:text-primary"
-              }`}
+              className={`flex flex-col items-center justify-center space-y-1 transition-colors relative ${isActive ? "text-primary" : "text-gray-500 hover:text-gray-700 active:text-primary"
+                }`}
             >
               <div className="relative">
                 <Icon className={`h-5 w-5 ${isActive ? "text-black" : ""}`} />
-                {((item.id === "favorites" && favoritesCount > 0) ||
-                  (item.id !== "favorites" && badge && badge > 0)) && (
+                {badge > 0 && (
                   <span className="absolute -top-2 -right-2 h-4 w-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-                    {badge}
+                    {badge > 99 ? "99+" : badge}
                   </span>
                 )}
               </div>
@@ -79,16 +85,14 @@ export default function MobileBottomNav() {
             <Link
               key={item.id}
               href={item.href}
-              className={`flex flex-col items-center justify-center space-y-1 transition-colors relative ${
-                isActive ? "text-primary" : "text-gray-500 hover:text-gray-700 active:text-primary"
-              }`}
+              className={`flex flex-col items-center justify-center space-y-1 transition-colors relative ${isActive ? "text-primary" : "text-gray-500 hover:text-gray-700 active:text-primary"
+                }`}
             >
               <div className="relative">
                 <Icon className={`h-5 w-5 ${isActive ? "text-black" : ""}`} />
-                {((item.id === "favorites" && favoritesCount > 0) ||
-                  (item.id !== "favorites" && badge && badge > 0)) && (
+                {badge > 0 && (
                   <span className="absolute -top-2 -right-2 h-4 w-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-                    {badge}
+                    {badge > 99 ? "99+" : badge}
                   </span>
                 )}
               </div>

@@ -4,15 +4,14 @@ import { useTRPC } from "@/trpc/react";
 import { useQuery } from "@tanstack/react-query";
 import { AddToCartButton } from "@/features/cart/components";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import Header from "@/components/header"
-import Footer from "@/components/footer"
-import ProductDetailPage from "@/features/products/components/product-detail-page"
-import ProductRecommendations from "@/features/products/components/product-recommendations"
-import Breadcrumbs from "@/components/breadcrumbs"
+import Header from "@/components/header";
+import Footer from "@/components/footer";
+import ProductRecommendations from "@/features/products/components/product-recommendations";
+import Breadcrumbs from "@/components/breadcrumbs";
 
 interface ProductPageProps {
   params: {
@@ -31,37 +30,48 @@ export default function ProductPage({ params }: ProductPageProps) {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
-          <p>Загрузка товара...</p>
-        </div>
+      <div className="min-h-screen">
+        <Header />
+        <main className="container mx-auto px-4 py-8">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+            <p>Загрузка товара...</p>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
 
   if (error || !product) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center">
-          <p className="text-red-500 mb-4">Ошибка загрузки товара</p>
-          <Button asChild>
-            <Link href="/catalog">Вернуться к каталогу</Link>
-          </Button>
-        </div>
+      <div className="min-h-screen">
+        <Header />
+        <main className="container mx-auto px-4 py-8">
+          <div className="text-center">
+            <p className="text-red-500 mb-4">Ошибка загрузки товара</p>
+            <Button asChild>
+              <Link href="/catalog">Вернуться к каталогу</Link>
+            </Button>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
+
+  const breadcrumbItems = [
+    { label: "Главная", href: "/" },
+    { label: "Продукты", href: "/catalog" },
+    { label: product.name, href: "#" },
+  ];
 
   return (
     <div className="min-h-screen">
       <Header />
       <main className="container mx-auto px-4 py-8">
-        <Breadcrumbs items={[
-          { label: "Главная", href: "/" },
-          { label: "Продукты", href: "/catalog" },
-          { label: "Загрузка...", href: "#" },
-        ]} />
+        <Breadcrumbs items={breadcrumbItems} />
+
         <div className="mb-6">
           <Button variant="ghost" asChild>
             <Link href="/catalog">
@@ -151,7 +161,8 @@ export default function ProductPage({ params }: ProductPageProps) {
             )}
           </div>
         </div>
-        <ProductRecommendations currentProductId={params.slug} />
+
+        <ProductRecommendations currentProductId={product.id} />
       </main>
       <Footer />
     </div>
