@@ -40,7 +40,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
   const [selectedColor, setSelectedColor] = useState<string>(product.colors[0]?.name || "")
   const [quantity, setQuantity] = useState(1)
 
-  const currentPrice = product.salePrice || product.basePrice
+  const currentPrice = (product.salePrice || product.basePrice) || 0
   const discountPercentage = product.salePrice && product.basePrice
     ? Math.round(((product.basePrice - product.salePrice) / product.basePrice) * 100)
     : 0
@@ -114,10 +114,10 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                 onClick={() => setSelectedSize(size.value)}
                 disabled={!size.inStock}
                 className={`py-2 px-4 border rounded-md text-sm font-medium transition-colors ${selectedSize === size.value
-                    ? "border-black bg-black text-white"
-                    : size.inStock
-                      ? "border-gray-300 hover:border-gray-400"
-                      : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
+                  ? "border-black bg-black text-white"
+                  : size.inStock
+                    ? "border-gray-300 hover:border-gray-400"
+                    : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
                   }`}
               >
                 {size.name}

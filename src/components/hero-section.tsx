@@ -50,30 +50,30 @@ export default function HeroSection() {
 
   // Интеграция с tRPC для получения баннеров из БД
   const trpc = useTRPC();
-  
+
   // Создаем опции запроса с помощью queryOptions
   const bannersQueryOptions = trpc.banners.getByPosition.queryOptions({
     position: "hero",
     section: "home",
     limit: 10,
   });
-  
+
   // Используем опции с хуком useQuery
   const { data: banners, isPending, error } = useQuery(bannersQueryOptions);
 
   // Используем баннеры из БД или fallback слайды
-  const slides = banners && Array.isArray(banners) && banners.length > 0 
+  const slides = banners && Array.isArray(banners) && banners.length > 0
     ? banners.map((banner: any) => ({
-        id: banner.id,
-        image: banner.files && banner.files.length > 0 ? banner.files[0].file.url : "/placeholder.svg",
-        title: "",
-        subtitle: banner.description,
-        description: banner.description,
-        primaryButton: banner.link && banner.linkText ? banner.linkText : null,
-        secondaryButton: null,
-        primaryLink: banner.link || null,
-        secondaryLink: null,
-      }))
+      id: banner.id,
+      image: banner.files && banner.files.length > 0 ? banner.files[0].file.url : "/placeholder.svg",
+      title: "",
+      subtitle: banner.description,
+      description: banner.description,
+      primaryButton: banner.link && banner.linkText ? banner.linkText : null,
+      secondaryButton: null,
+      primaryLink: banner.link || null,
+      secondaryLink: null,
+    }))
     : fallbackSlides
 
   // Автоматическое переключение слайдов
@@ -120,9 +120,6 @@ export default function HeroSection() {
     console.error("Ошибка загрузки баннеров:", error)
   }
 
-  // Отладочная информация
-  console.log("Banners data:", banners)
-  console.log("Slides:", slides)
 
   return (
     <section className="py-8">
@@ -132,13 +129,12 @@ export default function HeroSection() {
           {slides.map((slide: any, index: number) => (
             <div
               key={slide.id}
-              className={`absolute inset-0 transition-transform duration-700 ease-in-out ${
-                index === currentSlide
+              className={`absolute inset-0 transition-transform duration-700 ease-in-out ${index === currentSlide
                   ? "translate-x-0"
                   : index < currentSlide
                     ? "-translate-x-full"
                     : "translate-x-full"
-              }`}
+                }`}
             >
               <div className="relative h-full flex items-center justify-center">
                 <div className="absolute inset-0 z-0">
@@ -151,7 +147,7 @@ export default function HeroSection() {
                   />
                   <div className="absolute inset-0 bg-black/30" />
                 </div>
-                
+
                 {/* Контент слайда */}
                 <div className="relative z-10 text-center text-white px-4 md:px-8">
                   {/* Убираем отображение заголовка */}
@@ -219,9 +215,8 @@ export default function HeroSection() {
                 <button
                   key={index}
                   onClick={() => goToSlide(index)}
-                  className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                    index === currentSlide ? "bg-white scale-110" : "bg-white/50 hover:bg-white/70"
-                  }`}
+                  className={`w-3 h-3 rounded-full transition-all duration-300 ${index === currentSlide ? "bg-white scale-110" : "bg-white/50 hover:bg-white/70"
+                    }`}
                 />
               ))}
             </div>

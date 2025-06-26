@@ -66,8 +66,8 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
         id: product.id,
         name: product.name,
         brand: product.brand || "",
-        price: product.basePrice,
-        originalPrice: product.salePrice || undefined,
+        basePrice: product.basePrice || 0,
+        salePrice: product.salePrice || undefined,
         description: product.description || "",
         details: [
             // Добавляем базовую информацию о продукте
