@@ -7,12 +7,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import { useCatalog } from "../hooks/use-catalog"
-import { categoryTree } from "@/data/catalog-data"
+import { useCatalogTRPC } from "../hooks/use-catalog-trcp"
+import { useCategoryData } from "../hooks/use-category-data"
 import type { ViewMode, SortOption } from "../types/catalog"
 import CategoryNavigation from "./category-navigation"
 import ProductFiltersPanel from "./product-filters-panel"
 import ProductCard from "./product-card"
+import { Skeleton } from "@/components/ui/skeleton"
 
 interface CatalogPageLayoutProps {
   category?: string
@@ -23,25 +24,30 @@ interface CatalogPageLayoutProps {
 
 const sortOptions: SortOption[] = [
   { value: "newest", label: "Сначала новые" },
-  { value: "price-low", label: "Сначала дешевые" },
-  { value: "price-high", label: "Сначала дорогие" },
-  { value: "popular", label: "Популярные" },
-  { value: "rating", label: "По рейтингу" },
-  { value: "name", label: "По алфавиту" },
+  { value: "price-asc", label: "Сначала дешевые" },
+  { value: "price-desc", label: "Сначала дорогие" },
+  { value: "name-asc", label: "По алфавиту А-Я" },
+  { value: "name-desc", label: "По алфавиту Я-А" },
 ]
 
 export default function CatalogPageLayout({ category, subcategory, subsubcategory, title }: CatalogPageLayoutProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("grid")
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false)
 
-  const { filters, sortBy, setSortBy, filteredProducts, updateFilter, clearFilters, removeFilter } = useCatalog(
+  // Получаем данные категории
+  const { categoryData, isLoading: isCategoryLoading } = useCategoryData(category)
+
+  // Получаем данные продуктов
+  const { filters, sortBy, setSortBy, filteredProducts, updateFilter, clearFilters, removeFilter, isPending: isProductsLoading } = useCatalogTRPC(
     category,
     subcategory,
-    subsubcategory,
   )
+
+  const isLoading = isCategoryLoading || isProductsLoading
 
   const getPageTitle = () => {
     if (title) return title
+    if (categoryData?.name) return categoryData.name
     if (subsubcategory) return getSubsubcategoryName(subsubcategory)
     if (subcategory) return getSubcategoryName(subcategory)
     if (category) return getCategoryName(category)
@@ -57,6 +63,10 @@ export default function CatalogPageLayout({ category, subcategory, subsubcategor
     if (filters.onSale) count += 1
     if (filters.priceRange[0] > 0 || filters.priceRange[1] < 1000000) count += 1
     return count
+  }
+
+  if (isLoading) {
+    return <CatalogPageSkeleton />
   }
 
   return (
@@ -179,7 +189,7 @@ export default function CatalogPageLayout({ category, subcategory, subsubcategor
         {/* Боковая панель - только на десктопе */}
         <div className="hidden lg:block space-y-8">
           <CategoryNavigation
-            categories={categoryTree}
+            categoryData={categoryData}
             activeCategory={category}
             activeSubcategory={subcategory}
             activeSubsubcategory={subsubcategory}
@@ -215,7 +225,7 @@ export default function CatalogPageLayout({ category, subcategory, subsubcategor
           </SheetHeader>
           <div className="mt-6 space-y-6">
             <CategoryNavigation
-              categories={categoryTree}
+              categoryData={categoryData}
               activeCategory={category}
               activeSubcategory={subcategory}
               activeSubsubcategory={subsubcategory}
@@ -230,6 +240,41 @@ export default function CatalogPageLayout({ category, subcategory, subsubcategor
           </div>
         </SheetContent>
       </Sheet>
+    </div>
+  )
+}
+
+function CatalogPageSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div>
+        <Skeleton className="h-10 w-64 mb-2" />
+        <Skeleton className="h-4 w-48" />
+      </div>
+
+      <div className="flex items-center justify-between">
+        <Skeleton className="h-10 w-32" />
+        <div className="flex items-center gap-4">
+          <Skeleton className="h-10 w-40" />
+          <Skeleton className="h-10 w-20" />
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-4 gap-8">
+        <div className="hidden lg:block space-y-8">
+          <Skeleton className="h-96 w-full" />
+          <Skeleton className="h-px w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+
+        <div className="lg:col-span-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <Skeleton key={i} className="h-96 w-full" />
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

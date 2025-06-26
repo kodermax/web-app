@@ -22,25 +22,25 @@ const adaptProductData = (product: any): ProductItem => {
     id: product.id,
     name: product.name,
     slug: product.slug,
-    description: product.description,
-    basePrice: 0, // У нас нет цены в tRPC ответе, устанавливаем 0
-    salePrice: undefined,
-    onSale: false,
+    description: product.description || "",
+    basePrice: product.basePrice || 0,
+    salePrice: product.salePrice,
+    onSale: product.onSale || false,
     image: product.image,
-    images: [product.image],
-    category: product.brand, // Используем brand как category
+    images: product.images,
+    category: product.category,
     brand: product.brand,
-    rating: undefined,
-    reviewCount: undefined,
-    isNew: false,
-    isBestseller: false,
-    inStock: product.inStock,
-    variants: undefined,
-    colors: undefined,
-    sizes: undefined,
-    tags: undefined,
-    features: undefined,
-    attributes: undefined,
+    rating: product.rating,
+    reviewCount: product.reviewCount,
+    isNew: product.isNew || false,
+    isBestseller: product.isBestseller || false,
+    inStock: product.inStock !== false,
+    variants: product.variants,
+    colors: product.colors,
+    sizes: product.sizes,
+    tags: product.tags,
+    features: product.features,
+    attributes: product.attributes || {},
   }
 }
 
@@ -49,18 +49,21 @@ export function useCatalogTRPC(category?: string, subcategory?: string, searchQu
   const [filters, setFilters] = useState<CatalogFilters>(initialFilters)
   const [sortBy, setSortBy] = useState("newest")
 
-  // Создаем опции запроса для получения всех продуктов
-  const productsQueryOptions = trpc.products.list.queryOptions({
-    page: 1,
+  // Создаем опции запроса для получения продуктов по категории
+  const productsQueryOptions = trpc.products.getByCategory.queryOptions({
+    categorySlug: category || "all",
     limit: 100, // Увеличиваем лимит для получения всех продуктов
-    search: searchQuery,
-    category: category,
+    offset: 0,
+    sort: sortBy,
   })
 
   // Используем useQuery для получения данных
-  const { data, isPending, error } = useQuery(productsQueryOptions)
+  const { data, isPending, error } = useQuery({
+    ...productsQueryOptions,
+    enabled: true,
+  })
 
-  const products = data?.items || []
+  const products = data?.products || []
 
   // Фильтруем и сортируем продукты
   const filteredProducts = useMemo(() => {
@@ -85,16 +88,17 @@ export function useCatalogTRPC(category?: string, subcategory?: string, searchQu
       filtered = filtered.filter((product) => product.inStock !== false)
     }
 
-    // Сортировка продуктов
-    switch (sortBy) {
-      case "name":
-        filtered.sort((a, b) => a.name.localeCompare(b.name))
-        break
-      case "newest":
-      default:
-        // Сортируем по ID как приближение к дате создания
-        filtered.sort((a, b) => b.id.localeCompare(a.id))
-        break
+    // Фильтр по скидкам
+    if (filters.onSale) {
+      filtered = filtered.filter((product) => product.onSale)
+    }
+
+    // Фильтр по цене
+    if (filters.priceRange[0] > 0 || filters.priceRange[1] < 500000) {
+      filtered = filtered.filter((product) => {
+        const price = product.salePrice || product.basePrice
+        return price >= filters.priceRange[0] && price <= filters.priceRange[1]
+      })
     }
 
     return filtered
