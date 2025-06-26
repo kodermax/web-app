@@ -8,7 +8,13 @@ export interface Product {
   salePrice: number | null;
   onSale: boolean;
   image: string | null;
-  images: string[];
+  images: Array<{
+    id: string;
+    url: string;
+    alt: string | null;
+    type: string;
+    order: number;
+  }>;
   category: string | null;
   brand: string | null;
   inStock: boolean;
@@ -27,16 +33,31 @@ export interface Product {
   reviewCount: number;
   details: string[];
   
-  // Преобразованные поля
-  sizes: { name: string; value: string; inStock: boolean }[];
-  colors: { name: string; value: string; hex: string }[];
+  // Атрибуты продукта
+  sizes: Array<{ name: string; value: string; inStock: boolean } | string>;
+  colors: Array<{ name: string; value: string; hex: string } | string>;
   
   // Дополнительные поля из API
-  variants: any[];
+  variants: Array<{
+    id: string;
+    name: string;
+    sku: string;
+    price: number;
+    compareAtPrice: number | null;
+    stock: number;
+    isDefault: boolean;
+  }>;
   tags: string[];
   features: string[];
   attributes: Record<string, string>;
-  relatedProducts: any[];
+  relatedProducts: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    image: string | null;
+    basePrice: number | null;
+    salePrice: number | null;
+  }>;
 }
 
 // Функция для преобразования данных API в Product

@@ -21,7 +21,7 @@ export function useProductBySlug(slug: string) {
     salePrice: (data as any).salePrice || null,
     onSale: ((data as any).salePrice !== null && (data as any).salePrice !== undefined) && (data as any).salePrice < ((data as any).basePrice || 0),
     image: (data as any).image || null,
-    images: (data as any).images?.map((img: any) => img.url) || [],
+    images: (data as any).images || [],
     category: (data as any).category || null,
     brand: (data as any).brand || null,
     inStock: (data as any).inStock || false,
@@ -37,16 +37,24 @@ export function useProductBySlug(slug: string) {
     rating: 0,
     reviewCount: 0,
     details: (data as any).features || [],
-    sizes: (data as any).sizes?.map((size: string) => ({
-      name: size,
-      value: size,
-      inStock: true
-    })) || [],
-    colors: (data as any).colors?.map((color: string) => ({
-      name: color,
-      value: color,
-      hex: "#000000"
-    })) || [],
+    // Преобразуем размеры из строк в объекты
+    sizes: Array.isArray((data as any).sizes) 
+      ? (data as any).sizes.map((size: string | { name: string; value: string; inStock?: boolean }) => {
+          if (typeof size === 'string') {
+            return { name: size, value: size, inStock: true };
+          }
+          return { name: size.name, value: size.value, inStock: size.inStock ?? true };
+        })
+      : [],
+    // Преобразуем цвета из строк в объекты
+    colors: Array.isArray((data as any).colors)
+      ? (data as any).colors.map((color: string | { name: string; value: string; hex?: string }) => {
+          if (typeof color === 'string') {
+            return { name: color, value: color, hex: "#000000" };
+          }
+          return { name: color.name, value: color.value, hex: color.hex || "#000000" };
+        })
+      : [],
     variants: (data as any).variants || [],
     tags: (data as any).tags || [],
     features: (data as any).features || [],

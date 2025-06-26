@@ -9,6 +9,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import ProductImageGallery from "./product-image-gallery"
 import ProductReviews from "./product-reviews"
 import SizeGuide from "./size-guide"
+import ProductVariants from "./product-variants"
+import ProductAttributes from "./product-attributes"
+import RelatedProducts from "./related-products"
 import { useAddToCart } from "../hooks/use-add-to-cart"
 import type { Product } from "../types/product"
 
@@ -19,20 +22,63 @@ interface ProductDetailProps {
 export default function ProductDetail({ product }: ProductDetailProps) {
   const [selectedSize, setSelectedSize] = useState<string>("")
   const [selectedColor, setSelectedColor] = useState<string>("")
+  const [selectedVariant, setSelectedVariant] = useState(product.variants.find(v => v.isDefault) || product.variants[0] || null)
   const [quantity, setQuantity] = useState(1)
 
-  const currentPrice = (product.salePrice || product.basePrice) || 0
-  const discountPercentage = product.salePrice && product.basePrice
-    ? Math.round(((product.basePrice - product.salePrice) / product.basePrice) * 100)
-    : 0
+  // Используем цену из выбранного варианта или основную цену продукта
+  const currentPrice = selectedVariant?.price || product.salePrice || product.basePrice || 0
+  const discountPercentage = selectedVariant?.compareAtPrice && selectedVariant.price
+    ? Math.round(((selectedVariant.compareAtPrice - selectedVariant.price) / selectedVariant.compareAtPrice) * 100)
+    : product.salePrice && product.basePrice
+      ? Math.round(((product.basePrice - product.salePrice) / product.basePrice) * 100)
+      : 0
 
   const { addToCart, isPending } = useAddToCart()
+
+  // Получаем URL изображений для галереи
+  const imageUrls = product.images.map(img => img.url)
+
+  const handleVariantSelect = (variant: any) => {
+    setSelectedVariant(variant)
+  }
+
+  // Функция для получения объекта цвета по имени
+  const getColorObject = (colorName: string) => {
+    return product.colors.find(color =>
+      typeof color === 'string' ? color === colorName : color.name === colorName
+    )
+  }
+
+  // Функция для получения объекта размера по значению
+  const getSizeObject = (sizeValue: string) => {
+    return product.sizes.find(size =>
+      typeof size === 'string' ? size === sizeValue : size.value === sizeValue
+    )
+  }
+
+  // Функция для получения hex цвета
+  const getColorHex = (colorName: string) => {
+    const colorObj = getColorObject(colorName)
+    if (typeof colorObj === 'object' && colorObj.hex) {
+      return colorObj.hex
+    }
+    return "#000000" // Дефолтный цвет
+  }
+
+  // Функция для проверки наличия размера
+  const isSizeInStock = (sizeValue: string) => {
+    const sizeObj = getSizeObject(sizeValue)
+    if (typeof sizeObj === 'object') {
+      return sizeObj.inStock
+    }
+    return true // По умолчанию в наличии
+  }
 
   return (
     <div className="grid lg:grid-cols-2 gap-12">
       {/* Галерея изображений */}
       <div>
-        <ProductImageGallery images={product.images} productName={product.name} />
+        <ProductImageGallery images={imageUrls} productName={product.name} />
       </div>
 
       {/* Информация о товаре */}
@@ -41,7 +87,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             {product.isNew && <Badge className="bg-black text-white">Новинка</Badge>}
-            {product.onSale && discountPercentage > 0 && <Badge variant="destructive">-{discountPercentage}%</Badge>}
+            {discountPercentage > 0 && <Badge variant="destructive">-{discountPercentage}%</Badge>}
           </div>
 
           <div>
@@ -52,9 +98,9 @@ export default function ProductDetail({ product }: ProductDetailProps) {
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
               <span className="text-2xl font-bold">{currentPrice.toLocaleString("ru-RU")} ₽</span>
-              {product.salePrice && product.basePrice && (
+              {selectedVariant?.compareAtPrice && (
                 <span className="text-lg text-muted-foreground line-through">
-                  {product.basePrice.toLocaleString("ru-RU")} ₽
+                  {selectedVariant.compareAtPrice.toLocaleString("ru-RU")} ₽
                 </span>
               )}
             </div>
@@ -63,21 +109,26 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
         <Separator />
 
+
         {/* Выбор цвета */}
         {product.colors.length > 0 && (
           <div className="space-y-3">
-            <h3 className="font-medium">Цвет: {selectedColor || product.colors[0]?.name}</h3>
+            <h3 className="font-medium">Цвет: {selectedColor || (typeof product.colors[0] === 'string' ? product.colors[0] : product.colors[0]?.name)}</h3>
             <div className="flex gap-2">
-              {product.colors.map((color) => (
-                <button
-                  key={color.name}
-                  onClick={() => setSelectedColor(color.name)}
-                  className={`w-8 h-8 rounded-full border-2 ${selectedColor === color.name ? "border-black" : "border-gray-300"
-                    }`}
-                  style={{ backgroundColor: color.hex }}
-                  title={color.name}
-                />
-              ))}
+              {product.colors.map((color) => {
+                const colorName = typeof color === 'string' ? color : color.name
+                const colorHex = typeof color === 'string' ? "#000000" : (color.hex || "#000000")
+
+                return (
+                  <button
+                    key={colorName}
+                    onClick={() => setSelectedColor(colorName)}
+                    className={`w-8 h-8 rounded-full border-2 ${selectedColor === colorName ? "border-black" : "border-gray-300"}`}
+                    style={{ backgroundColor: colorHex }}
+                    title={colorName}
+                  />
+                )
+              })}
             </div>
           </div>
         )}
@@ -90,21 +141,27 @@ export default function ProductDetail({ product }: ProductDetailProps) {
               <SizeGuide />
             </div>
             <div className="grid grid-cols-5 gap-2">
-              {product.sizes.map((size) => (
-                <button
-                  key={size.value}
-                  onClick={() => setSelectedSize(size.value)}
-                  disabled={!size.inStock}
-                  className={`py-2 px-4 border rounded-md text-sm font-medium transition-colors ${selectedSize === size.value
-                    ? "border-black bg-black text-white"
-                    : size.inStock
-                      ? "border-gray-300 hover:border-gray-400"
-                      : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
-                    }`}
-                >
-                  {size.name}
-                </button>
-              ))}
+              {product.sizes.map((size) => {
+                const sizeName = typeof size === 'string' ? size : size.name
+                const sizeValue = typeof size === 'string' ? size : size.value
+                const inStock = typeof size === 'string' ? true : size.inStock
+
+                return (
+                  <button
+                    key={sizeValue}
+                    onClick={() => setSelectedSize(sizeValue)}
+                    disabled={!inStock}
+                    className={`py-2 px-4 border rounded-md text-sm font-medium transition-colors ${selectedSize === sizeValue
+                      ? "border-black bg-black text-white"
+                      : inStock
+                        ? "border-gray-300 hover:border-gray-400"
+                        : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
+                      }`}
+                  >
+                    {sizeName}
+                  </button>
+                )
+              })}
             </div>
           </div>
         )}
@@ -122,7 +179,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
               </button>
             </div>
             <span className="text-sm text-muted-foreground">
-              {product.inStock ? "В наличии" : "Нет в наличии"}
+              {selectedVariant?.stock ? `${selectedVariant.stock} в наличии` : "Нет в наличии"}
             </span>
           </div>
 
@@ -130,9 +187,10 @@ export default function ProductDetail({ product }: ProductDetailProps) {
             <Button
               size="lg"
               className="flex-1"
-              disabled={!product.inStock || isPending}
+              disabled={!selectedVariant?.stock || isPending}
               onClick={() => addToCart({
                 productId: product.id,
+                variantId: selectedVariant?.id,
                 quantity,
                 attributes: {
                   size: selectedSize,
@@ -184,15 +242,24 @@ export default function ProductDetail({ product }: ProductDetailProps) {
           </TabsContent>
 
           <TabsContent value="details" className="mt-6">
-            <div className="space-y-3">
-              {product.details && product.details.length > 0 ? (
-                product.details.map((detail, index) => (
-                  <div key={index} className="flex justify-between py-2 border-b border-gray-100 last:border-0">
-                    <span className="text-muted-foreground">{detail.split(":")[0]}:</span>
-                    <span className="font-medium">{detail.split(":")[1]}</span>
-                  </div>
-                ))
-              ) : (
+            <div className="space-y-6">
+              {/* Атрибуты продукта */}
+              <ProductAttributes attributes={product.attributes} />
+
+              {/* Дополнительные характеристики */}
+              {product.details && product.details.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="font-medium">Дополнительная информация</h3>
+                  {product.details.map((detail, index) => (
+                    <div key={index} className="flex justify-between py-2 border-b border-gray-100 last:border-0">
+                      <span className="text-muted-foreground">{detail.split(":")[0]}:</span>
+                      <span className="font-medium">{detail.split(":")[1]}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {!product.attributes && (!product.details || product.details.length === 0) && (
                 <p className="text-muted-foreground">Характеристики не указаны</p>
               )}
             </div>
@@ -203,6 +270,13 @@ export default function ProductDetail({ product }: ProductDetailProps) {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Связанные продукты */}
+      {product.relatedProducts.length > 0 && (
+        <div className="lg:col-span-2 mt-12">
+          <RelatedProducts products={product.relatedProducts} />
+        </div>
+      )}
     </div>
   )
 }
