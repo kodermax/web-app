@@ -1,9 +1,6 @@
-import { notFound } from "next/navigation"
-import { blogPosts } from "@/data/blog-posts"
-import Breadcrumbs from "@/components/breadcrumbs"
-import BlogPostDetailPage from "@/components/blog-post-detail-page"
-import Header from "@/components/header" // Добавлено
-import Footer from "@/components/footer" // Добавлено
+import Header from "@/components/header"
+import Footer from "@/components/footer"
+import BlogPostLoader from "@/features/blog/components/blog-post-loader"
 
 interface PageProps {
   params: {
@@ -11,37 +8,12 @@ interface PageProps {
   }
 }
 
-// Эта функция помогает Next.js заранее сгенерировать статические страницы для каждого поста
-export async function generateStaticParams() {
-  return blogPosts.map((post) => ({
-    slug: post.slug,
-  }))
-}
-
 export default function Page({ params }: PageProps) {
-  const post = blogPosts.find((p) => p.slug === params.slug)
-
-  if (!post) {
-    notFound()
-  }
-
   return (
     <>
-      <Header /> {/* Добавлено */}
-      <Breadcrumbs
-        items={[
-          { label: "Главная", href: "/" },
-          { label: "Блог", href: "/blog" },
-          { label: post.title, href: `/blog/${post.slug}` },
-        ]}
-      />
-      <main>
-        {" "}
-        {/* Добавлено */}
-        <BlogPostDetailPage post={post} />
-      </main>{" "}
-      {/* Добавлено */}
-      <Footer /> {/* Добавлено */}
+      <Header />
+      <BlogPostLoader slug={params.slug} />
+      <Footer />
     </>
   )
 }

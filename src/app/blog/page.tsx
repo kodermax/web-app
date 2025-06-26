@@ -1,4 +1,4 @@
-import BlogPage from "@/components/blog-page"
+import BlogList from "@/features/blog/components/blog-list"
 import Breadcrumbs from "@/components/breadcrumbs"
 import Header from "@/components/header"
 import Footer from "@/components/footer"
@@ -14,7 +14,7 @@ export default function BlogListingPage() {
         ]}
       />
       <main>
-        <BlogPage />
+        <BlogList />
       </main>
       <Footer />
     </>
