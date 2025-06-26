@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { useCatalogFilters } from "../hooks/use-catalog-filters"
+import { useCatalogTRPC } from "../hooks/use-catalog-trcp"
 import type { ViewMode } from "../types/catalog"
 import CatalogHeader from "./catalog-header"
 import ActiveFilters from "./active-filters"
@@ -10,6 +10,7 @@ import CatalogFiltersSidebar from "./catalog-filters-sidebar"
 import CategorySidebar from "./category-sidebar"
 import ProductCard from "./product-card"
 import { Separator } from "@/components/ui/separator"
+import { Skeleton } from "@/components/ui/skeleton"
 
 interface DetailedCatalogPageProps {
   category?: string
@@ -27,17 +28,62 @@ export default function DetailedCatalogPage({
   const [viewMode, setViewMode] = useState<ViewMode>("grid")
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false)
 
-  const { filters, sortBy, setSortBy, filteredProducts, updateFilter, clearFilters, removeFilter } = useCatalogFilters(
-    category,
-    subcategory,
-    searchQuery,
-  )
+  const {
+    filters,
+    sortBy,
+    setSortBy,
+    filteredProducts,
+    updateFilter,
+    clearFilters,
+    removeFilter,
+    isPending,
+    error
+  } = useCatalogTRPC(category, subcategory, searchQuery)
 
   const getDisplayTitle = () => {
     if (searchQuery) return `Поиск: "${searchQuery}"`
     if (subcategory) return getSubcategoryName(subcategory)
     if (category) return getCategoryName(category)
     return title
+  }
+
+  // Функции для получения названий категорий (можно вынести в отдельный файл)
+  const getCategoryName = (categorySlug: string) => {
+    const categoryMap: Record<string, string> = {
+      "clothing": "Одежда",
+      "shoes": "Обувь",
+      "accessories": "Аксессуары",
+      "sports": "Спорт",
+      "casual": "Повседневная одежда",
+      "formal": "Деловая одежда",
+    }
+    return categoryMap[categorySlug] || categorySlug
+  }
+
+  const getSubcategoryName = (subcategorySlug: string) => {
+    const subcategoryMap: Record<string, string> = {
+      "t-shirts": "Футболки",
+      "shirts": "Рубашки",
+      "pants": "Брюки",
+      "dresses": "Платья",
+      "jackets": "Куртки",
+      "sneakers": "Кроссовки",
+      "boots": "Сапоги",
+      "bags": "Сумки",
+      "watches": "Часы",
+    }
+    return subcategoryMap[subcategorySlug] || subcategorySlug
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-16">
+        <p className="text-destructive mb-4">Ошибка загрузки товаров: {error.message}</p>
+        <button onClick={() => window.location.reload()} className="text-primary hover:underline">
+          Попробовать снова
+        </button>
+      </div>
+    )
   }
 
   return (
@@ -70,7 +116,19 @@ export default function DetailedCatalogPage({
 
         {/* Товары */}
         <div className="lg:col-span-3">
-          {filteredProducts.length === 0 ? (
+          {isPending ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              {Array.from({ length: 9 }).map((_, i) => (
+                <div key={i} className="space-y-4">
+                  <Skeleton className="h-64 w-full" />
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : filteredProducts.length === 0 ? (
             <div className="text-center py-16">
               <p className="text-muted-foreground mb-4">По вашему запросу ничего не найдено</p>
               <button onClick={clearFilters} className="text-primary hover:underline">
@@ -114,30 +172,4 @@ export default function DetailedCatalogPage({
       </Sheet>
     </div>
   )
-}
-
-// Вспомогательные функции
-function getCategoryName(slug: string): string {
-  const categoryMap: Record<string, string> = {
-    women: "Женщинам",
-    men: "Мужчинам",
-    kids: "Детям",
-    accessories: "Аксессуары",
-    beauty: "Красота",
-  }
-  return categoryMap[slug] || slug
-}
-
-function getSubcategoryName(slug: string): string {
-  const subcategoryMap: Record<string, string> = {
-    clothing: "Одежда",
-    shoes: "Обувь",
-    bags: "Сумки",
-    accessories: "Аксессуары",
-    jewelry: "Украшения",
-    beauty: "Красота",
-    watches: "Часы",
-    new: "Новинки",
-  }
-  return subcategoryMap[slug] || slug
 }

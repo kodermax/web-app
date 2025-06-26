@@ -1,7 +1,7 @@
-import Header from "@/src/components/header"
-import Footer from "@/src/components/footer"
-import Breadcrumbs from "@/src/components/breadcrumbs"
-import CatalogPageLayout from "@/src/features/products/components/catalog-page-layout"
+import Header from "@/components/header"
+import Footer from "@/components/footer"
+import Breadcrumbs from "@/components/breadcrumbs"
+import CatalogPageLayout from "@/features/products/components/catalog-page-layout"
 
 interface SubcategoryPageProps {
   params: {
