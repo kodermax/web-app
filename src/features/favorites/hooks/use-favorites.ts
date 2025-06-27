@@ -68,3 +68,20 @@ export function useFavorites() {
     isRemovingFromFavorites,
   }
 }
+
+// Безопасная версия хука для использования вне TRPCProvider
+export function useFavoritesSafe() {
+  try {
+    return useFavorites()
+  } catch (error) {
+    // Возвращаем fallback значения если tRPC недоступен
+    return {
+      favorites: [],
+      isLoading: false,
+      isFavorite: () => false,
+      toggleFavorite: () => {},
+      isAddingToFavorites: false,
+      isRemovingFromFavorites: false,
+    }
+  }
+}

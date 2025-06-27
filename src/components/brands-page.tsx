@@ -5,7 +5,9 @@ import Link from "next/link"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { brands } from "@/data/brands"
+import { useTRPC } from "@/trpc/react"
+import { useQuery } from "@tanstack/react-query"
+import type { BrandListItem, FeaturedBrand } from "@qco/web-validators"
 
 interface BrandsPageProps {
   category?: "women" | "men" | "kids"
@@ -14,34 +16,74 @@ interface BrandsPageProps {
 export default function BrandsPage({ category }: BrandsPageProps) {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null)
+  const [currentPage, setCurrentPage] = useState(1)
 
-  // Filter brands based on category if provided
-  const filteredBrands = brands.filter((brand) => {
+  const trpc = useTRPC()
+
+  // Создаем опции запроса для получения всех брендов
+  const brandsQueryOptions = trpc.brands.getAll.queryOptions({
+    page: currentPage,
+    limit: 100, // Получаем больше брендов для фильтрации
+    search: searchQuery || undefined,
+    sortBy: "name",
+    sortOrder: "asc",
+  })
+
+  // Используем опции с хуком useQuery
+  const { data: brandsData, isPending, error } = useQuery(brandsQueryOptions)
+
+  // Создаем опции запроса для получения избранных брендов
+  const featuredBrandsQueryOptions = trpc.brands.getFeatured.queryOptions({
+    limit: 15,
+  })
+
+  // Используем опции с хуком useQuery для избранных брендов
+  const { data: featuredBrands, isPending: isFeaturedPending } = useQuery(featuredBrandsQueryOptions)
+
+  // Обработка ошибок
+  if (error) {
+    return (
+      <div className="text-center py-16">
+        <p className="text-red-600 mb-4">Ошибка загрузки брендов: {error.message}</p>
+        <Button
+          variant="outline"
+          onClick={() => window.location.reload()}
+        >
+          Попробовать снова
+        </Button>
+      </div>
+    )
+  }
+
+  // Показываем загрузку
+  if (isPending || isFeaturedPending) {
+    return (
+      <div className="text-center py-16">
+        <p className="text-muted-foreground">Загрузка брендов...</p>
+      </div>
+    )
+  }
+
+  // Получаем бренды из данных API
+  const allBrands: BrandListItem[] = brandsData?.brands || []
+  const featuredBrandsList: FeaturedBrand[] = featuredBrands || []
+
+  // Фильтруем бренды по категории (если нужно)
+  const filteredBrands = allBrands.filter((brand: BrandListItem) => {
     const matchesSearch = brand.name.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesCategory =
-      !category ||
-      brand.categories.some((cat) => {
-        if (category === "women")
-          return (
-            cat.includes("Одежда") ||
-            cat.includes("Сумки") ||
-            cat.includes("Обувь") ||
-            cat.includes("Аксессуары") ||
-            cat.includes("Парфюмерия") ||
-            cat.includes("Украшения")
-          )
-        if (category === "men")
-          return cat.includes("Одежда") || cat.includes("Обувь") || cat.includes("Аксессуары") || cat.includes("Часы")
-        if (category === "kids") return cat.includes("Одежда") || cat.includes("Обувь")
-        return true
-      })
     const matchesLetter = !selectedLetter || brand.name.charAt(0).toUpperCase() === selectedLetter
+
+    // Примечание: фильтрация по категории пока не реализована в API
+    // Можно добавить позже, когда в API появится поддержка категорий брендов
+    const matchesCategory = true // Пока всегда true
 
     return matchesSearch && matchesCategory && matchesLetter
   })
 
-  // Get unique first letters for alphabet filter
-  const availableLetters = Array.from(new Set(brands.map((brand) => brand.name.charAt(0).toUpperCase()))).sort()
+  // Получаем уникальные первые буквы для алфавитного фильтра
+  const availableLetters = Array.from(
+    new Set(allBrands.map((brand: BrandListItem) => brand.name.charAt(0).toUpperCase()))
+  ).sort()
 
   const getCategoryTitle = () => {
     switch (category) {
@@ -56,9 +98,9 @@ export default function BrandsPage({ category }: BrandsPageProps) {
     }
   }
 
-  // Group brands by first letter for alphabetical listing
+  // Группируем бренды по первой букве для алфавитного списка
   const brandsByLetter = filteredBrands.reduce(
-    (acc, brand) => {
+    (acc: Record<string, BrandListItem[]>, brand: BrandListItem) => {
       const letter = brand.name.charAt(0).toUpperCase()
       if (!acc[letter]) {
         acc[letter] = []
@@ -66,7 +108,7 @@ export default function BrandsPage({ category }: BrandsPageProps) {
       acc[letter].push(brand)
       return acc
     },
-    {} as Record<string, typeof brands>,
+    {} as Record<string, BrandListItem[]>,
   )
 
   return (
@@ -90,16 +132,25 @@ export default function BrandsPage({ category }: BrandsPageProps) {
       </div>
 
       {/* Featured Brands Grid */}
-      {!searchQuery && !selectedLetter && (
+      {!searchQuery && !selectedLetter && featuredBrandsList.length > 0 && (
         <div className="mb-16">
+          <h2 className="text-xl font-semibold mb-8 text-center">ИЗБРАННЫЕ БРЕНДЫ</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 md:gap-12">
-            {brands.slice(0, 15).map((brand) => (
-              <Link key={brand.id} href={`/brands/${brand.id}`} className="group block">
-                <div className="aspect-[3/2] flex items-center justify-center p-4 hover:bg-gray-50 transition-colors">
+            {featuredBrandsList.map((brand: FeaturedBrand) => (
+              <Link key={brand.id} href={`/brands/${brand.slug}`} className="group block">
+                <div className="aspect-[3/2] flex items-center justify-center p-4 hover:bg-gray-50 transition-colors border border-gray-200 rounded-lg">
                   <div className="text-center">
-                    <div className="text-lg md:text-xl font-bold tracking-wider text-black group-hover:text-gray-600 transition-colors">
-                      {brand.name}
-                    </div>
+                    {brand.logo ? (
+                      <img
+                        src={brand.logo}
+                        alt={brand.name}
+                        className="max-w-full max-h-full object-contain"
+                      />
+                    ) : (
+                      <div className="text-lg md:text-xl font-bold tracking-wider text-black group-hover:text-gray-600 transition-colors">
+                        {brand.name}
+                      </div>
+                    )}
                   </div>
                 </div>
               </Link>
@@ -118,7 +169,7 @@ export default function BrandsPage({ category }: BrandsPageProps) {
         >
           ВСЕ
         </Button>
-        {availableLetters.map((letter) => (
+        {availableLetters.map((letter: string) => (
           <Button
             key={letter}
             variant="ghost"
@@ -130,7 +181,7 @@ export default function BrandsPage({ category }: BrandsPageProps) {
           </Button>
         ))}
         {/* Additional characters like numbers */}
-        {["1", "2", "3", "4", "7", "№"].map((char) => (
+        {["1", "2", "3", "4", "7", "№"].map((char: string) => (
           <Button key={char} variant="ghost" size="sm" className="h-8 px-2 text-gray-400 hover:text-black">
             {char}
           </Button>
@@ -146,10 +197,10 @@ export default function BrandsPage({ category }: BrandsPageProps) {
               <div key={letter}>
                 <h2 className="text-4xl font-bold mb-8 text-center">{letter}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-4">
-                  {letterBrands.map((brand) => (
+                  {letterBrands.map((brand: BrandListItem) => (
                     <Link
                       key={brand.id}
-                      href={`/brands/${brand.id}`}
+                      href={`/brands/${brand.slug}`}
                       className="text-sm tracking-wide hover:text-gray-600 transition-colors py-1"
                     >
                       {brand.name}
@@ -174,6 +225,13 @@ export default function BrandsPage({ category }: BrandsPageProps) {
           >
             Сбросить фильтры
           </Button>
+        </div>
+      )}
+
+      {/* Pagination Info */}
+      {brandsData?.pagination && (
+        <div className="text-center text-sm text-muted-foreground">
+          Показано {filteredBrands.length} из {brandsData.pagination.total} брендов
         </div>
       )}
     </div>

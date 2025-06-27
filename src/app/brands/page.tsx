@@ -1,9 +1,11 @@
+'use client'
+import { Suspense } from "react"
 import Header from "@/components/header"
 import Footer from "@/components/footer"
-import BrandsPage from "@/components/brands-page"
 import Breadcrumbs from "@/components/breadcrumbs"
+import { BrandsListPage } from "@/features/brands"
 
-export default function AllBrandsPage() {
+export default function BrandsPage() {
   const breadcrumbItems = [
     { label: "Главная", href: "/" },
     { label: "Бренды", href: "/brands" },
@@ -14,7 +16,9 @@ export default function AllBrandsPage() {
       <Header />
       <main className="container mx-auto px-4 py-8">
         <Breadcrumbs items={breadcrumbItems} />
-        <BrandsPage />
+        <Suspense fallback={<div>Loading...</div>}>
+          <BrandsListPage />
+        </Suspense>
       </main>
       <Footer />
     </div>

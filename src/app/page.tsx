@@ -5,7 +5,7 @@ import ProductGrid from "@/features/products/components/product-grid"
 import StorySection from "@/components/story-section"
 import Footer from "@/components/footer"
 import BlogSection from "@/components/blog-section"
-import BrandsSection from "@/components/brands-section"
+import { FeaturedBrands } from "@/features/brands"
 
 export default function HomePage() {
   return (
@@ -14,7 +14,7 @@ export default function HomePage() {
       <main>
         <HeroSection />
         <CategoriesSection />
-        <BrandsSection />
+        <FeaturedBrands />
         <ProductGrid />
         <StorySection />
         <BlogSection />

@@ -2,8 +2,8 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Home, Heart, ShoppingBag, Grid3X3, User } from "lucide-react"
-import { useFavorites } from "@/features/favorites/hooks/use-favorites"
-import { useCart } from "@/features/cart/hooks/use-cart"
+import { useFavoritesSafe } from "@/features/favorites/hooks/use-favorites"
+import { useCartSafe } from "@/features/cart/hooks/use-cart"
 import { useState } from "react"
 import MobileCatalogOverlay from "./mobile-catalog-overlay"
 
@@ -42,8 +42,8 @@ const navItems = [
 
 export default function MobileBottomNav() {
   const pathname = usePathname()
-  const { favorites } = useFavorites()
-  const { itemCount } = useCart()
+  const { favorites } = useFavoritesSafe()
+  const { itemCount } = useCartSafe()
   const [isCatalogOpen, setIsCatalogOpen] = useState(false)
 
   return (

@@ -131,4 +131,30 @@ export function useCart(cartId?: string, sessionId?: string) {
     isRemovingItem,
     isClearingCart,
   };
+}
+
+// Безопасная версия хука для использования вне TRPCProvider
+export function useCartSafe(cartId?: string, sessionId?: string) {
+  try {
+    return useCart(cartId, sessionId)
+  } catch (error) {
+    // Возвращаем fallback значения если tRPC недоступен
+    return {
+      cart: null,
+      isLoading: false,
+      error: null,
+      subtotal: 0,
+      shipping: 0,
+      total: 0,
+      itemCount: 0,
+      addToCart: () => {},
+      updateQuantity: () => {},
+      removeFromCart: () => {},
+      clearCart: () => {},
+      isAddingItem: false,
+      isUpdatingItem: false,
+      isRemovingItem: false,
+      isClearingCart: false,
+    }
+  }
 } 
