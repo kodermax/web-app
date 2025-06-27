@@ -15,8 +15,9 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
-  const { toggleFavorite, isFavorite } = useFavorites()
+  const { toggleFavorite, isFavorite, isAddingToFavorites, isRemovingFromFavorites } = useFavorites()
   const isInFavorites = isFavorite(product.id)
+  const isLoading = isAddingToFavorites || isRemovingFromFavorites
 
   const discountPercentage = product.salePrice && product.basePrice
     ? Math.round(((product.basePrice - product.salePrice) / product.basePrice) * 100)
@@ -24,6 +25,12 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
 
   const productImage = product.images?.[0] || product.image || "/placeholder.svg"
   const currentPrice = product.salePrice || product.basePrice
+
+  const handleToggleFavorite = () => {
+    if (!isLoading) {
+      toggleFavorite(product.id)
+    }
+  }
 
   if (viewMode === "list") {
     return (
@@ -67,21 +74,6 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
                 )}
               </div>
 
-              {product.sizes && (
-                <div className="flex flex-wrap gap-1 mb-4">
-                  {product.sizes.slice(0, 6).map((size) => (
-                    <Badge key={size.value} variant="outline" className="text-xs">
-                      {size.name}
-                    </Badge>
-                  ))}
-                  {product.sizes.length > 6 && (
-                    <Badge variant="outline" className="text-xs">
-                      +{product.sizes.length - 6}
-                    </Badge>
-                  )}
-                </div>
-              )}
-
               <div className="flex items-center gap-2 mt-auto">
                 <Button size="sm" className="flex-1">
                   <ShoppingBag className="h-4 w-4 mr-2" />В корзину
@@ -89,8 +81,9 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
                 <Button
                   size="icon"
                   variant="outline"
-                  className={`h-9 w-9 ${isInFavorites ? "bg-red-100 text-red-600 border-red-200" : ""}`}
-                  onClick={() => toggleFavorite(product.id)}
+                  className={`h-9 w-9 ${isInFavorites ? "bg-red-100 text-red-600 border-red-200" : ""} ${isLoading ? "opacity-50" : ""}`}
+                  onClick={handleToggleFavorite}
+                  disabled={isLoading}
                 >
                   <Heart className={`h-4 w-4 ${isInFavorites ? "fill-current" : ""}`} />
                 </Button>
@@ -126,8 +119,9 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           <Button
             size="icon"
             variant="secondary"
-            className={`h-8 w-8 ${isInFavorites ? "bg-red-100 text-red-600" : ""}`}
-            onClick={() => toggleFavorite(product.id)}
+            className={`h-8 w-8 ${isInFavorites ? "bg-red-100 text-red-600" : ""} ${isLoading ? "opacity-50" : ""}`}
+            onClick={handleToggleFavorite}
+            disabled={isLoading}
           >
             <Heart className={`h-4 w-4 ${isInFavorites ? "fill-current" : ""}`} />
           </Button>

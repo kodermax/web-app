@@ -7,34 +7,74 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import ProductCard from "./product-card"
 import ProductFilters from "./product-filters"
-import { products } from "@/data/products"
+import { useCatalogTRPC } from "../hooks/use-catalog-trcp"
 
 export default function CatalogPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
-  const [sortBy, setSortBy] = useState("newest")
+
+  // Используем хук для получения продуктов каталога
+  const {
+    filteredProducts,
+    isPending,
+    error,
+    filters,
+    updateFilter
+  } = useCatalogTRPC()
+
+  // Адаптер для функции фильтрации
+  const handleFilterChange = (filterType: string, value: any) => {
+    updateFilter(filterType as any, value)
+  }
+
+  if (isPending) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Каталог</h1>
+            <p className="text-muted-foreground">Загрузка товаров...</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="animate-pulse">
+              <div className="aspect-[3/4] bg-gray-200 rounded-lg mb-4"></div>
+              <div className="h-4 bg-gray-200 rounded mb-2"></div>
+              <div className="h-6 bg-gray-200 rounded w-3/4"></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Каталог</h1>
+            <p className="text-red-500">Ошибка загрузки: {error.message}</p>
+          </div>
+        </div>
+        <div className="text-center py-16">
+          <Button onClick={() => window.location.reload()} size="lg">
+            Попробовать снова
+          </Button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Каталог</h1>
-          <p className="text-muted-foreground">Найдено {products.length} товаров</p>
+          <p className="text-muted-foreground">Найдено {filteredProducts.length} товаров</p>
         </div>
 
         <div className="flex items-center gap-4">
-          {/* Sort */}
-          <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="newest">Сначала новые</SelectItem>
-              <SelectItem value="price-low">Сначала дешевые</SelectItem>
-              <SelectItem value="price-high">Сначала дорогие</SelectItem>
-              <SelectItem value="popular">Популярные</SelectItem>
-            </SelectContent>
-          </Select>
-
           {/* View Mode */}
           <div className="hidden md:flex border rounded-lg">
             <Button variant={viewMode === "grid" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("grid")}>
@@ -57,7 +97,15 @@ export default function CatalogPage() {
               <SheetHeader>
                 <SheetTitle>Фильтры</SheetTitle>
               </SheetHeader>
-              <ProductFilters />
+              <ProductFilters
+                activeFilters={{
+                  brands: filters.brands,
+                  priceRange: filters.priceRange,
+                  sizes: filters.sizes,
+                  colors: filters.colors
+                }}
+                onFilterChange={handleFilterChange}
+              />
             </SheetContent>
           </Sheet>
         </div>
@@ -66,16 +114,33 @@ export default function CatalogPage() {
       <div className="grid lg:grid-cols-4 gap-8">
         {/* Desktop Filters */}
         <div className="hidden lg:block">
-          <ProductFilters />
+          <ProductFilters
+            activeFilters={{
+              brands: filters.brands,
+              priceRange: filters.priceRange,
+              sizes: filters.sizes,
+              colors: filters.colors
+            }}
+            onFilterChange={handleFilterChange}
+          />
         </div>
 
         {/* Products */}
         <div className="lg:col-span-3">
-          <div className={viewMode === "grid" ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6" : "space-y-6"}>
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          {filteredProducts.length === 0 ? (
+            <div className="text-center py-16">
+              <h2 className="font-playfair text-2xl font-bold mb-4">Товары не найдены</h2>
+              <p className="text-muted-foreground">
+                Попробуйте изменить фильтры или поисковый запрос
+              </p>
+            </div>
+          ) : (
+            <div className={viewMode === "grid" ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6" : "space-y-6"}>
+              {filteredProducts.map((product) => (
+                <ProductCard key={product.id} product={product} viewMode={viewMode} />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

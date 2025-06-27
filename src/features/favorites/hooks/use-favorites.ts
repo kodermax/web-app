@@ -11,18 +11,19 @@ export function useFavorites() {
   const trpc = useTRPC()
   const queryClient = useQueryClient()
 
-  // Получение списка избранных товаров с оптимизированными настройками кэширования
+  // Создаем опции запроса с помощью queryOptions
   const favoritesQueryOptions = trpc.account.getFavorites.queryOptions(undefined, {
     staleTime: 5 * 60 * 1000, // 5 минут
     gcTime: 10 * 60 * 1000, // 10 минут
     refetchOnWindowFocus: false,
   })
   
-  const { data: favorites, isLoading } = useQuery(favoritesQueryOptions)
+  // Используем опции с хуком useQuery
+  const { data: favorites, isPending, error } = useQuery(favoritesQueryOptions)
 
-  // Добавление в избранное
+  // Создаем опции мутации для добавления в избранное
   const addToFavoritesMutationOptions = trpc.account.addToFavorites.mutationOptions({
-    onSuccess: () => {
+    onSuccess: (data) => {
       // Инвалидируем кэш избранного
       queryClient.invalidateQueries({
         queryKey: trpc.account.getFavorites.queryKey(),
@@ -33,18 +34,20 @@ export function useFavorites() {
         queryKey: trpc.account.getStats.queryKey(),
       })
       
-      toast.success("Товар добавлен в избранное")
+      toast.success("Товар добавлен в избранное", {
+        description: data.message
+      })
     },
     onError: (error: TRPCClientErrorLike<AppRouter>) => {
-      toast.error(error.message || "Не удалось добавить в избранное")
+      toast.error("Ошибка", {
+        description: error.message || "Не удалось добавить в избранное"
+      })
     },
   })
 
-  const { mutate: addToFavorites, isPending: isAddingToFavorites } = useMutation(addToFavoritesMutationOptions)
-
-  // Удаление из избранного
+  // Создаем опции мутации для удаления из избранного
   const removeFromFavoritesMutationOptions = trpc.account.removeFromFavorites.mutationOptions({
-    onSuccess: () => {
+    onSuccess: (data) => {
       // Инвалидируем кэш избранного
       queryClient.invalidateQueries({
         queryKey: trpc.account.getFavorites.queryKey(),
@@ -55,13 +58,19 @@ export function useFavorites() {
         queryKey: trpc.account.getStats.queryKey(),
       })
       
-      toast.success("Товар удален из избранного")
+      toast.success("Товар удален из избранного", {
+        description: data.message
+      })
     },
     onError: (error: TRPCClientErrorLike<AppRouter>) => {
-      toast.error(error.message || "Не удалось удалить из избранного")
+      toast.error("Ошибка", {
+        description: error.message || "Не удалось удалить из избранного"
+      })
     },
   })
 
+  // Используем опции с хуком useMutation
+  const { mutate: addToFavorites, isPending: isAddingToFavorites } = useMutation(addToFavoritesMutationOptions)
   const { mutate: removeFromFavorites, isPending: isRemovingFromFavorites } = useMutation(removeFromFavoritesMutationOptions)
 
   // Проверка, находится ли товар в избранном
@@ -79,12 +88,15 @@ export function useFavorites() {
   }, [isFavorite, addToFavorites, removeFromFavorites])
 
   return {
-    favorites,
-    isLoading,
+    favorites: favorites || [],
+    isLoading: isPending,
     isFavorite,
     toggleFavorite,
+    addToFavorites,
+    removeFromFavorites,
     isAddingToFavorites,
     isRemovingFromFavorites,
+    error,
   }
 }
 
@@ -99,8 +111,11 @@ export function useFavoritesSafe() {
       isLoading: false,
       isFavorite: () => false,
       toggleFavorite: () => {},
+      addToFavorites: () => {},
+      removeFromFavorites: () => {},
       isAddingToFavorites: false,
       isRemovingFromFavorites: false,
+      error: null,
     }
   }
 }

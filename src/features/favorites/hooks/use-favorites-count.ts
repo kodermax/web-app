@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query"
 export function useFavoritesCount() {
   const trpc = useTRPC()
 
-  // Получение избранных товаров с оптимизированными настройками кэширования
+  // Создаем опции запроса с помощью queryOptions
   const favoritesQueryOptions = trpc.account.getFavorites.queryOptions(undefined, {
     staleTime: 5 * 60 * 1000, // 5 минут
     gcTime: 10 * 60 * 1000, // 10 минут
@@ -22,11 +22,12 @@ export function useFavoritesCount() {
     },
   })
   
-  const { data: favoritesCount, isLoading, error } = useQuery(favoritesQueryOptions)
+  // Используем опции с хуком useQuery
+  const { data: favoritesCount, isPending, error } = useQuery(favoritesQueryOptions)
 
   return {
     favoritesCount: favoritesCount || 0,
-    isLoading,
+    isLoading: isPending,
     error,
   }
 }

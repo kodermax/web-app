@@ -1,0 +1,6 @@
+export { default as ProductCard } from "./product-card"
+export { default as ProductRecommendations } from "./product-recommendations"
+export { default as SearchResultsPage } from "./search-results-page"
+export { default as CatalogPage } from "./catalog-page"
+export { default as ProductFilters } from "./product-filters"
+export { default as CategorySidebar } from "./category-sidebar" 
