@@ -121,33 +121,6 @@ export default function ProductPage({ params }: ProductPageProps) {
               </div>
             )}
 
-            {/* Варианты товара */}
-            {product.variants && product.variants.length > 0 && (
-              <div>
-                <h3 className="font-semibold mb-2">Варианты</h3>
-                <div className="space-y-2">
-                  {product.variants.map((variant) => (
-                    <Card key={variant.id}>
-                      <CardContent className="p-4">
-                        <div className="flex justify-between items-center">
-                          <div>
-                            <p className="font-medium">{variant.name}</p>
-                            <p className="text-sm text-muted-foreground">
-                              {variant.price} ₽
-                            </p>
-                          </div>
-                          <AddToCartButton
-                            productId={product.id}
-                            variantId={variant.id}
-                            size="sm"
-                          />
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* Добавление в корзину */}
             {(!product.variants || product.variants.length === 0) && (

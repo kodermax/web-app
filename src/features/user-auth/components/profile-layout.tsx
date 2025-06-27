@@ -5,11 +5,11 @@ import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { User, ShoppingBag, Heart, MapPin, Settings, CreditCard, Bell, LogOut } from "lucide-react"
+import { User, ShoppingBag, Heart, MapPin, Settings, CreditCard, Bell } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { useProfile } from "../hooks/use-profile"
-import { Loader2 } from "lucide-react"
+import { SignOutButton } from "./sign-out-button"
+import { useSession } from "../hooks/use-session"
 
 const menuItems = [
   {
@@ -62,32 +62,31 @@ interface ProfileLayoutProps {
   children: React.ReactNode
 }
 
-export default function ProfileLayout({ children }: ProfileLayoutProps) {
+export function ProfileLayout({ children }: ProfileLayoutProps) {
   const pathname = usePathname()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const { profile, profileLoading } = useProfile()
+  const { session, sessionLoading } = useSession()
 
-  // Получаем имя пользователя для отображения
-  const getUserDisplayName = () => {
-    if (profileLoading) return "Загрузка...";
-    if (!profile) return "Пользователь";
+  if (sessionLoading) {
+    return (
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-8">
+          <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Загрузка...</h1>
+        </div>
+      </div>
+    )
+  }
 
-    if (profile.firstName && profile.lastName) {
-      return `${profile.firstName} ${profile.lastName}`;
-    }
-    if (profile.firstName) {
-      return profile.firstName;
-    }
-    if (profile.name) {
-      return profile.name;
-    }
-    return profile.email?.split('@')[0] || "Пользователь";
-  };
-
-  const getUserEmail = () => {
-    if (profileLoading) return "Загрузка...";
-    return profile?.email || "email@example.com";
-  };
+  if (!session?.user) {
+    return (
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-8">
+          <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Доступ запрещен</h1>
+          <p className="text-muted-foreground">Пожалуйста, войдите в систему</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -103,24 +102,16 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
             {/* User Info */}
             <div className="text-center mb-6">
               <div className="w-20 h-20 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center">
-                {profileLoading ? (
-                  <Loader2 className="h-8 w-8 text-gray-400 animate-spin" />
-                ) : (
-                  <User className="h-8 w-8 text-gray-400" />
-                )}
+                <User className="h-8 w-8 text-gray-400" />
               </div>
-              <h3 className="font-semibold text-lg">
-                {getUserDisplayName()}
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                {getUserEmail()}
-              </p>
+              <h3 className="font-semibold text-lg">{session.user.name || session.user.email}</h3>
+              <p className="text-sm text-muted-foreground">{session.user.email}</p>
             </div>
 
             <Separator className="mb-6" />
 
             {/* Navigation */}
-            <nav className="space-y-1">
+            <nav className="space-y-2">
               {menuItems.map((item) => {
                 const Icon = item.icon
                 const isActive = pathname === item.href
@@ -152,10 +143,10 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
             <Separator className="my-6" />
 
             {/* Logout */}
-            <Button variant="ghost" className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50">
-              <LogOut className="h-4 w-4 mr-3" />
-              Выйти
-            </Button>
+            <SignOutButton
+              variant="ghost"
+              className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
+            />
           </div>
         </div>
 
