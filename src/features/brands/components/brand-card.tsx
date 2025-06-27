@@ -33,17 +33,11 @@ export function BrandCard({ brand, className = "" }: BrandCardProps) {
                     </div>
                 )}
             </div>
-            <h3 className="font-semibold text-sm mb-1 group-hover:text-primary transition-colors">
-                {brand.name}
-            </h3>
+
             {brand.country && (
                 <p className="text-xs text-muted-foreground">{brand.country}</p>
             )}
-            {brand.isFeatured && (
-                <Badge variant="secondary" className="mt-2 text-xs">
-                    Избранный
-                </Badge>
-            )}
+
         </Link>
     )
 } 
