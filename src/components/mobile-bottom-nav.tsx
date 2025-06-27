@@ -2,10 +2,11 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Home, Heart, ShoppingBag, Grid3X3, User } from "lucide-react"
-import { useFavoritesSafe } from "@/features/favorites/hooks/use-favorites"
-import { useCartSafe } from "@/features/cart/hooks/use-cart"
+import { useFavoritesCountSafe } from "@/features/favorites/hooks/use-favorites-count"
+import { useCartCountSafe } from "@/features/cart/hooks/use-cart-count"
 import { useState } from "react"
 import MobileCatalogOverlay from "./mobile-catalog-overlay"
+import { useAccountStatsSafe } from "@/features/user-auth/hooks/use-account-stats"
 
 const navItems = [
   {
@@ -42,9 +43,12 @@ const navItems = [
 
 export default function MobileBottomNav() {
   const pathname = usePathname()
-  const { favorites } = useFavoritesSafe()
-  const { itemCount } = useCartSafe()
+  const { favoritesCount } = useFavoritesCountSafe()
+  const { itemCount } = useCartCountSafe()
   const [isCatalogOpen, setIsCatalogOpen] = useState(false)
+
+  // Получаем статистику аккаунта для отображения количества избранных товаров
+  const { stats: accountStats } = useAccountStatsSafe()
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 md:hidden">
@@ -56,7 +60,8 @@ export default function MobileBottomNav() {
           // Определяем количество для бейджа
           let badge = 0
           if (item.id === "favorites") {
-            badge = favorites?.length || 0
+            // Используем данные из статистики аккаунта, если доступны, иначе из локального состояния
+            badge = accountStats?.favorites || favoritesCount || 0
           } else if (item.id === "cart") {
             badge = itemCount || 0
           }

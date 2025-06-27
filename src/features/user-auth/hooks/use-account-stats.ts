@@ -4,10 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 export function useAccountStats() {
   const trpc = useTRPC();
 
-  // Получение статистики аккаунта
+  // Получение статистики аккаунта с оптимизированными настройками кэширования
   const statsQueryOptions = trpc.account.getStats.queryOptions(undefined, {
-    staleTime: 10 * 60 * 1000, // 10 минут
-    gcTime: 20 * 60 * 1000, // 20 минут
+    staleTime: 5 * 60 * 1000, // 5 минут
+    gcTime: 10 * 60 * 1000, // 10 минут
+    refetchOnWindowFocus: false,
   });
 
   const {
@@ -21,4 +22,18 @@ export function useAccountStats() {
     statsLoading,
     statsError,
   };
+}
+
+// Безопасная версия хука для использования вне TRPCProvider
+export function useAccountStatsSafe() {
+  try {
+    return useAccountStats();
+  } catch (error) {
+    // Возвращаем fallback значения если tRPC недоступен
+    return {
+      stats: null,
+      statsLoading: false,
+      statsError: null,
+    };
+  }
 } 

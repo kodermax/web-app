@@ -11,20 +11,27 @@ export function useCart(cartId?: string, sessionId?: string) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
 
-  // Получение корзины
+  // Получение корзины с оптимизированными настройками кэширования
   const cartQueryOptions = trpc.cart.getCart.queryOptions({
     cartId,
     sessionId,
+  }, {
+    staleTime: 2 * 60 * 1000, // 2 минуты
+    gcTime: 5 * 60 * 1000, // 5 минут
+    refetchOnWindowFocus: false,
   });
 
   const { data: cart, isLoading, error } = useQuery(cartQueryOptions);
 
   // Добавление товара в корзину
   const addItemMutationOptions = trpc.cart.addItem.mutationOptions({
-    onSuccess: () => {
+    onSuccess: (data) => {
+      // Инвалидируем кэш корзины
       queryClient.invalidateQueries({
         queryKey: trpc.cart.getCart.queryKey({ cartId, sessionId }),
       });
+      
+      // Показываем уведомление об успехе
       toast.success("Товар успешно добавлен в корзину");
     },
     onError: (error: TRPCClientErrorLike<AppRouter>) => {

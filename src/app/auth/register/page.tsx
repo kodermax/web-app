@@ -1,5 +1,7 @@
 import { RegisterForm } from "@/features/user-auth/components/register-form"
+import { LoadingSpinner } from "@/components/ui/loading-spinner"
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
 export const metadata: Metadata = {
   title: "Регистрация | Eleganter",
@@ -7,5 +9,9 @@ export const metadata: Metadata = {
 }
 
 export default function RegisterPage() {
-  return <RegisterForm />
+  return (
+    <Suspense fallback={<LoadingSpinner />}>
+      <RegisterForm />
+    </Suspense>
+  )
 }

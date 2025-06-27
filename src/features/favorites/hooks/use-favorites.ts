@@ -11,16 +11,28 @@ export function useFavorites() {
   const trpc = useTRPC()
   const queryClient = useQueryClient()
 
-  // Получение списка избранных товаров
-  const favoritesQueryOptions = trpc.account.getFavorites.queryOptions()
+  // Получение списка избранных товаров с оптимизированными настройками кэширования
+  const favoritesQueryOptions = trpc.account.getFavorites.queryOptions(undefined, {
+    staleTime: 5 * 60 * 1000, // 5 минут
+    gcTime: 10 * 60 * 1000, // 10 минут
+    refetchOnWindowFocus: false,
+  })
+  
   const { data: favorites, isLoading } = useQuery(favoritesQueryOptions)
 
   // Добавление в избранное
   const addToFavoritesMutationOptions = trpc.account.addToFavorites.mutationOptions({
     onSuccess: () => {
+      // Инвалидируем кэш избранного
       queryClient.invalidateQueries({
         queryKey: trpc.account.getFavorites.queryKey(),
       })
+      
+      // Инвалидируем кэш статистики аккаунта
+      queryClient.invalidateQueries({
+        queryKey: trpc.account.getStats.queryKey(),
+      })
+      
       toast.success("Товар добавлен в избранное")
     },
     onError: (error: TRPCClientErrorLike<AppRouter>) => {
@@ -33,9 +45,16 @@ export function useFavorites() {
   // Удаление из избранного
   const removeFromFavoritesMutationOptions = trpc.account.removeFromFavorites.mutationOptions({
     onSuccess: () => {
+      // Инвалидируем кэш избранного
       queryClient.invalidateQueries({
         queryKey: trpc.account.getFavorites.queryKey(),
       })
+      
+      // Инвалидируем кэш статистики аккаунта
+      queryClient.invalidateQueries({
+        queryKey: trpc.account.getStats.queryKey(),
+      })
+      
       toast.success("Товар удален из избранного")
     },
     onError: (error: TRPCClientErrorLike<AppRouter>) => {
