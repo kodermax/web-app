@@ -1,6 +1,7 @@
 import { useTRPC } from "@/trpc/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useCartSession } from "@/features/cart/hooks/use-cart-session";
 
 interface AddToCartParams {
   productId: string;
@@ -12,13 +13,14 @@ interface AddToCartParams {
 export function useAddToCart() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const { sessionId, cartId } = useCartSession();
   
   // Создаем опции мутации с помощью mutationOptions
   const addToCartMutationOptions = trpc.cart.addItem.mutationOptions({
     onSuccess: (data) => {
       // Инвалидируем кэш запроса корзины
       queryClient.invalidateQueries({ 
-        queryKey: trpc.cart.getCart.queryKey() 
+        queryKey: trpc.cart.getCart.queryKey({ cartId, sessionId }) 
       });
       
       // Показываем уведомление об успехе
@@ -34,6 +36,7 @@ export function useAddToCart() {
   
   const addToCart = (params: AddToCartParams) => {
     mutate({
+      cartId,
       productId: params.productId,
       variantId: params.variantId,
       quantity: params.quantity || 1,

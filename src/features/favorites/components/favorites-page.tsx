@@ -1,61 +1,28 @@
 "use client"
 
 import { useState } from "react"
-import { Heart, ShoppingBag, X, Grid, List } from "lucide-react"
+import { Heart, ShoppingBag, X, Grid, List, LogIn } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import ProductCard from "@/features/products/components/product-card"
-import { useTRPC } from "@/trpc/react"
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
-import type { TRPCClientErrorLike } from "@trpc/client"
-import type { AppRouter } from "@qco/web-api"
+import { useFavorites } from "@/features/favorites/hooks/use-favorites"
+import { useSession } from "@/features/user-auth/hooks/use-session"
+import Link from "next/link"
 
 export default function FavoritesPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
-  const trpc = useTRPC()
-  const queryClient = useQueryClient()
-
-  // Создаем опции запроса с помощью queryOptions
-  const favoritesQueryOptions = trpc.account.getFavorites.queryOptions()
-
-  // Используем опции с хуком useQuery
-  const { data: favorites = [], isPending, error } = useQuery(favoritesQueryOptions)
-
-  // Создаем опции мутации для удаления из избранного
-  const removeFromFavoritesMutationOptions = trpc.account.removeFromFavorites.mutationOptions({
-    onSuccess: (data) => {
-      // Инвалидируем кэш запроса списка избранного
-      queryClient.invalidateQueries({
-        queryKey: trpc.account.getFavorites.queryKey()
-      })
-
-      toast.success("Удалено из избранного", {
-        description: data.message
-      })
-    },
-    onError: (error: TRPCClientErrorLike<AppRouter>) => {
-      toast.error("Ошибка", {
-        description: error.message || "Не удалось удалить из избранного"
-      })
-    }
-  })
-
-  // Используем опции с хуком useMutation
-  const { mutate: removeFromFavorites, isPending: isRemoving } = useMutation(removeFromFavoritesMutationOptions)
+  const { favorites, isLoading, error, removeFromFavorites, clearFavorites, isLocal } = useFavorites()
+  const { isAuthenticated } = useSession()
 
   const removeFavorite = (productId: string) => {
-    removeFromFavorites({ productId })
+    removeFromFavorites(productId)
   }
 
   const clearAllFavorites = () => {
-    // Удаляем все избранные товары
-    favorites.forEach((favorite) => {
-      removeFromFavorites({ productId: favorite.productId })
-    })
+    clearFavorites()
   }
 
-  if (isPending) {
+  if (isLoading) {
     return (
       <div className="text-center py-16">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
@@ -100,6 +67,26 @@ export default function FavoritesPage() {
         <div>
           <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Избранное</h1>
           <p className="text-muted-foreground">{favorites.length} товар(ов) в избранном</p>
+
+          {/* Показываем предупреждение для гостей */}
+          {isLocal && (
+            <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="flex items-start gap-3">
+                <LogIn className="h-5 w-5 text-blue-600 mt-0.5" />
+                <div>
+                  <p className="text-sm text-blue-800 font-medium">
+                    Вы используете локальное избранное
+                  </p>
+                  <p className="text-sm text-blue-700 mt-1">
+                    Войдите в аккаунт, чтобы синхронизировать избранное между устройствами
+                  </p>
+                  <Button asChild size="sm" className="mt-2">
+                    <Link href="/auth/login">Войти в аккаунт</Link>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-4">
@@ -113,7 +100,7 @@ export default function FavoritesPage() {
             </Button>
           </div>
 
-          <Button variant="outline" onClick={clearAllFavorites} disabled={isRemoving}>
+          <Button variant="outline" onClick={clearAllFavorites}>
             Очистить все
           </Button>
         </div>
@@ -123,20 +110,20 @@ export default function FavoritesPage() {
       {viewMode === "grid" && (
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
           {favorites.map((favorite) => (
-            <div key={favorite.id} className="relative group">
+            <div key={favorite.productId} className="relative group">
               <ProductCard
                 product={{
                   id: favorite.productId,
-                  name: favorite.name,
-                  slug: favorite.productId, // Используем productId как slug
+                  name: favorite.name || "Товар",
+                  slug: favorite.productId,
                   description: "",
-                  basePrice: favorite.price,
+                  basePrice: favorite.price || 0,
                   salePrice: null,
                   onSale: false,
                   image: favorite.image || "/placeholder.svg",
                   images: favorite.image ? [favorite.image] : [],
                   brand: "",
-                  inStock: favorite.inStock,
+                  inStock: true,
                   category: "",
                   isNew: false,
                   rating: 0,
@@ -148,7 +135,6 @@ export default function FavoritesPage() {
                 variant="secondary"
                 className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-red-100 text-red-600 hover:bg-red-200"
                 onClick={() => removeFavorite(favorite.productId)}
-                disabled={isRemoving}
               >
                 <Heart className="h-4 w-4 fill-current" />
               </Button>
@@ -161,24 +147,26 @@ export default function FavoritesPage() {
       {viewMode === "list" && (
         <div className="space-y-4">
           {favorites.map((favorite) => (
-            <Card key={favorite.id}>
+            <Card key={favorite.productId}>
               <CardContent className="p-6">
                 <div className="flex gap-6">
                   <div className="relative w-32 h-40 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
                     <img
                       src={favorite.image || "/placeholder.svg"}
-                      alt={favorite.name}
+                      alt={favorite.name || "Товар"}
                       className="w-full h-full object-cover"
                     />
                   </div>
 
                   <div className="flex-1 space-y-4">
                     <div>
-                      <h3 className="font-medium text-lg">{favorite.name}</h3>
+                      <h3 className="font-medium text-lg">{favorite.name || "Товар"}</h3>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-xl">{favorite.price.toLocaleString("ru-RU")} ₽</span>
+                      <span className="font-semibold text-xl">
+                        {favorite.price ? favorite.price.toLocaleString("ru-RU") : "0"} ₽
+                      </span>
                     </div>
 
                     <div className="flex items-center gap-3">
@@ -192,7 +180,6 @@ export default function FavoritesPage() {
                         size="sm"
                         variant="ghost"
                         onClick={() => removeFavorite(favorite.productId)}
-                        disabled={isRemoving}
                       >
                         <X className="h-4 w-4 mr-2" />
                         Удалить
@@ -205,21 +192,6 @@ export default function FavoritesPage() {
           ))}
         </div>
       )}
-
-      {/* Recommendations */}
-      <div className="border-t pt-12">
-        <div className="text-center mb-8">
-          <h2 className="font-playfair text-2xl md:text-3xl font-bold mb-2">Рекомендуем также</h2>
-          <p className="text-muted-foreground">Товары, которые могут вам понравиться</p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Здесь можно добавить рекомендации из API */}
-          <div className="text-center py-8">
-            <p className="text-muted-foreground">Рекомендации будут добавлены позже</p>
-          </div>
-        </div>
-      </div>
     </div>
   )
 }

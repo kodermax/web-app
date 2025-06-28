@@ -6,11 +6,34 @@ import { toast } from "sonner"
 import { useCallback } from "react"
 import type { TRPCClientErrorLike } from "@trpc/client"
 import type { AppRouter } from "@qco/web-api"
+import { useLocalFavorites } from "./use-local-favorites"
+import { useSession } from "@/features/user-auth/hooks/use-session"
 
 export function useFavorites() {
   const trpc = useTRPC()
   const queryClient = useQueryClient()
+  const { session, isAuthenticated } = useSession()
+  const localFavorites = useLocalFavorites()
 
+  // Если пользователь не авторизован, используем локальное избранное
+  if (!isAuthenticated) {
+    return {
+      favorites: localFavorites.favorites,
+      favoritesCount: localFavorites.favoritesCount,
+      isLoading: localFavorites.isLoading,
+      isFavorite: localFavorites.isFavorite,
+      toggleFavorite: localFavorites.toggleFavorite,
+      addToFavorites: localFavorites.addToFavorites,
+      removeFromFavorites: localFavorites.removeFromFavorites,
+      clearFavorites: localFavorites.clearFavorites,
+      isAddingToFavorites: false,
+      isRemovingFromFavorites: false,
+      error: localFavorites.error,
+      isLocal: true,
+    }
+  }
+
+  // Для авторизованных пользователей используем API
   // Создаем опции запроса с помощью queryOptions
   const favoritesQueryOptions = trpc.account.getFavorites.queryOptions(undefined, {
     staleTime: 5 * 60 * 1000, // 5 минут
@@ -87,16 +110,29 @@ export function useFavorites() {
     }
   }, [isFavorite, addToFavorites, removeFromFavorites])
 
+  // Очистка всего избранного
+  const clearFavorites = useCallback(() => {
+    if (favorites && favorites.length > 0) {
+      // Удаляем все товары из избранного
+      favorites.forEach((favorite: any) => {
+        removeFromFavorites({ productId: favorite.productId })
+      })
+    }
+  }, [favorites, removeFromFavorites])
+
   return {
     favorites: favorites || [],
+    favoritesCount: favorites?.length || 0,
     isLoading: isPending,
     isFavorite,
     toggleFavorite,
-    addToFavorites,
-    removeFromFavorites,
+    addToFavorites: (productId: string) => addToFavorites({ productId }),
+    removeFromFavorites: (productId: string) => removeFromFavorites({ productId }),
+    clearFavorites,
     isAddingToFavorites,
     isRemovingFromFavorites,
     error,
+    isLocal: false,
   }
 }
 
@@ -108,14 +144,17 @@ export function useFavoritesSafe() {
     // Возвращаем fallback значения если tRPC недоступен
     return {
       favorites: [],
+      favoritesCount: 0,
       isLoading: false,
       isFavorite: () => false,
       toggleFavorite: () => {},
       addToFavorites: () => {},
       removeFromFavorites: () => {},
+      clearFavorites: () => {},
       isAddingToFavorites: false,
       isRemovingFromFavorites: false,
       error: null,
+      isLocal: true,
     }
   }
 }

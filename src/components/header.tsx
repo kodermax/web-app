@@ -7,6 +7,8 @@ import Link from "next/link"
 import { Search, User, Menu, X, ChevronRight, Heart, ShoppingBag, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { CartCount } from "@/features/cart/components/cart-count"
+import { FavoritesCount } from "@/features/favorites/components/favorites-count"
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -16,7 +18,7 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu"
 
-const menuData = {
+const menuData: Record<string, { categories: string[]; brands: string[] }> = {
   ОДЕЖДА: {
     categories: [
       "Блузы и рубашки",
@@ -158,14 +160,19 @@ const menuData = {
   },
 }
 
-const mainCategories = [
-  { name: "НОВИНКИ", href: "/new" },
-  { name: "БРЕНДЫ", href: "/brands" },
-  { name: "ОДЕЖДА", href: "/clothing", hasDropdown: true },
-  { name: "ОБУВЬ", href: "/shoes", hasDropdown: true },
-  { name: "СУМКИ", href: "/bags", hasDropdown: true },
-  { name: "АКСЕССУАРЫ", href: "/accessories", hasDropdown: true },
-]
+const mainCategories: Array<{
+  name: string;
+  href: string;
+  hasDropdown?: boolean;
+  isRed?: boolean;
+}> = [
+    { name: "НОВИНКИ", href: "/new" },
+    { name: "БРЕНДЫ", href: "/brands" },
+    { name: "ОДЕЖДА", href: "/clothing", hasDropdown: true },
+    { name: "ОБУВЬ", href: "/shoes", hasDropdown: true },
+    { name: "СУМКИ", href: "/bags", hasDropdown: true },
+    { name: "АКСЕССУАРЫ", href: "/accessories", hasDropdown: true },
+  ]
 
 interface MobileCategoryItemProps {
   category: { title: string; subcategories: any[] }
@@ -183,9 +190,8 @@ function MobileCategoryItem({ category, isActive, onClick }: MobileCategoryItemP
           onClick()
           setIsExpanded(!isExpanded)
         }}
-        className={`w-full flex items-center justify-between p-3 rounded-lg text-left transition-colors ${
-          isActive ? "bg-gray-100 text-foreground" : "text-muted-foreground hover:bg-gray-50"
-        }`}
+        className={`w-full flex items-center justify-between p-3 rounded-lg text-left transition-colors ${isActive ? "bg-gray-100 text-foreground" : "text-muted-foreground hover:bg-gray-50"
+          }`}
       >
         <span className="font-medium">{category.title}</span>
         <ChevronRight className={`h-4 w-4 transition-transform ${isExpanded ? "rotate-90" : ""}`} />
@@ -309,8 +315,8 @@ export default function Header() {
 
             <div className="hidden md:flex items-center space-x-2">
               <Button variant="ghost" size="icon" asChild>
-                <Link href="/favorites" className="relative">
-                  <Heart className="h-5 w-5" />
+                <Link href="/favorites">
+                  <FavoritesCount />
                 </Link>
               </Button>
 
@@ -321,8 +327,8 @@ export default function Header() {
               </Button>
 
               <Button variant="ghost" size="icon" asChild>
-                <Link href="/cart" className="relative">
-                  <ShoppingBag className="h-5 w-5" />
+                <Link href="/cart">
+                  <CartCount />
                 </Link>
               </Button>
             </div>
@@ -405,9 +411,7 @@ export default function Header() {
                       <NavigationMenuLink asChild>
                         <Link
                           href={category.href}
-                          className={`text-sm font-medium transition-colors hover:text-primary ${
-                            category.isRed ? "text-red-600" : "text-foreground"
-                          }`}
+                          className="text-sm font-medium transition-colors hover:text-primary text-foreground"
                         >
                           {category.name}
                         </Link>
@@ -448,7 +452,7 @@ export default function Header() {
                     fill="black"
                   />
                   <path
-                    d="M175.377 9.65839C168.799 8.95031 162.826 13.5217 161.861 20.0124H154.505V1H151.826V20.0124H145.181C145.417 15.7205 142.845 11.795 138.846 10.2422C135.009 8.75156 130.643 9.74534 127.847 12.7453V9.58385H125.168V34.0186H127.847V19.5093C127.847 16.9193 129.267 14.5093 131.534 13.2112C133.801 11.913 136.592 11.913 138.852 13.2112C141.269 14.5901 142.695 17.2236 142.496 20.0124H134.505V22.6398H142.515V34.0186H145.168V22.6398H151.826V24.1056C151.826 26.7329 152.879 29.2547 154.754 31.118C156.629 32.9752 159.164 34.0186 161.811 34.0248V31.3975C161.811 31.3975 161.811 31.3851 161.811 31.3665C157.787 31.3416 154.536 28.1056 154.536 24.1118V22.646H161.761C162.116 27.6832 165.56 31.9752 170.431 33.4596C175.296 34.9379 180.571 33.3043 183.717 29.3416C183.523 29.1863 181.642 27.7019 181.642 27.7019C179.195 30.7888 175.096 32.087 171.297 30.9689C167.497 29.8509 164.769 26.5528 164.421 22.6398H186.326C186.787 16.0994 181.954 10.3665 175.377 9.65839ZM183.511 20.0124H164.551C165.411 15.4907 169.397 12.2112 174.044 12.2112C178.69 12.2112 180.353 13.8882 182.097 16.4969C182.795 17.5342 183.293 18.7205 183.536 20.0186H183.505H183.511Z"
+                    d="M175.377 9.65839C168.799 8.95031 162.826 13.5217 161.861 20.0124H154.505V1H151.826V20.0124H145.181C145.417 15.7205 142.845 11.795 138.846 10.2422C135.009 8.75156 130.643 9.74534 127.847 12.7453V9.58385H125.168V34.0186H127.847V19.5093C127.847 16.9193 129.267 14.5093 131.534 13.2112C133.801 11.913 136.592 11.913 138.852 13.2112C141.269 14.5901 142.695 17.2236 142.496 20.0124H134.505V22.6398H142.515V34.0186H145.168V22.6398H151.826V24.1056C151.826 26.7329 152.879 29.2547 154.754 31.118C156.629 32.9752 159.164 34.0186 161.811 34.0248V31.3975C161.811 31.3975 161.811 31.3851 161.811 31.3665C157.787 31.3416 154.536 28.1056 154.536 24.1118V22.646H161.761C162.116 27.6832 165.56 31.9752 170.431 33.4596C175.296 34.9379 180.571 33.3043 183.717 29.3416C183.523 29.1863 181.642 27.7019 181.642 27.7019C179.195 30.7888 175.096 32.087 171.297 30.9689C167.497 29.8509 164.769 26.5528 164.421 22.6398H186.326C186.787 16.0994 181.954 10.3665 175.377 9.65839ZM183.511 20.0124H164.551C165.411 15.4907 169.397 12.2112 174.044 12.2112C178.69 12.2112 180.353 13.8882 182.097 16.4969C182.795 17.5342 183.293 18.7205 183.536 20.0124H183.505H183.511Z"
                     fill="black"
                   />
                   <path
@@ -463,7 +467,7 @@ export default function Header() {
                     key={category.name}
                     category={{ title: category.name, subcategories: [] }}
                     isActive={false}
-                    onClick={() => {}}
+                    onClick={() => { }}
                   />
                 ))}
               </div>

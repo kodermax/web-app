@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Heart, Share2, Truck, Shield, RotateCcw, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -13,6 +13,7 @@ import ProductVariants from "./product-variants"
 import ProductAttributes from "./product-attributes"
 import RelatedProducts from "./related-products"
 import { useAddToCart } from "../hooks/use-add-to-cart"
+import { FavoriteButton } from "@/features/favorites/components/favorite-button"
 import type { Product } from "../types/product"
 
 interface ProductDetailProps {
@@ -24,6 +25,90 @@ export default function ProductDetail({ product }: ProductDetailProps) {
   const [selectedColor, setSelectedColor] = useState<string>("")
   const [selectedVariant, setSelectedVariant] = useState(product.variants.find(v => v.isDefault) || product.variants[0] || null)
   const [quantity, setQuantity] = useState(1)
+
+  // Автоматический выбор цвета и размера по умолчанию, если они единственные
+  useEffect(() => {
+    // Автоматически выбираем цвет, если он единственный
+    if (product.colors.length === 1) {
+      const color = product.colors[0]
+      const colorName = typeof color === 'string' ? color : color.name
+      setSelectedColor(colorName)
+    }
+
+    // Автоматически выбираем размер, если он единственный и в наличии
+    if (product.sizes.length === 1) {
+      const size = product.sizes[0]
+      const sizeValue = typeof size === 'string' ? size : size.value
+      const inStock = typeof size === 'string' ? true : size.inStock
+
+      if (inStock) {
+        setSelectedSize(sizeValue)
+      }
+    }
+
+    // Автоматически выбираем вариант, если он единственный
+    if (product.variants.length === 1) {
+      setSelectedVariant(product.variants[0])
+    }
+  }, [product.colors, product.sizes, product.variants])
+
+  // Автоматический выбор варианта на основе выбранных цвета и размера
+  useEffect(() => {
+    // Ищем вариант, который соответствует выбранным атрибутам
+    const findMatchingVariant = () => {
+      return product.variants.find(variant => {
+        if (!variant.attributes) return false;
+
+        let matchesColor = true;
+        let matchesSize = true;
+
+        // Проверяем цвет, если он выбран
+        if (selectedColor) {
+          matchesColor = variant.attributes.some(attr =>
+            attr.option.toLowerCase() === 'color' &&
+            attr.value.toLowerCase() === selectedColor.toLowerCase()
+          );
+        }
+
+        // Проверяем размер, если он выбран
+        if (selectedSize) {
+          matchesSize = variant.attributes.some(attr =>
+            attr.option.toLowerCase() === 'size' &&
+            attr.value.toLowerCase() === selectedSize.toLowerCase()
+          );
+        }
+
+        return matchesColor && matchesSize;
+      });
+    };
+
+    const matchingVariant = findMatchingVariant();
+
+    if (matchingVariant) {
+      setSelectedVariant(matchingVariant);
+    }
+  }, [selectedColor, selectedSize, product.variants]);
+
+  // Автоматический выбор цвета и размера на основе выбранного варианта
+  useEffect(() => {
+    if (selectedVariant?.attributes) {
+      // Извлекаем цвет из атрибутов варианта
+      const colorAttr = selectedVariant.attributes.find(attr =>
+        attr.option.toLowerCase() === 'color'
+      );
+      if (colorAttr && !selectedColor) {
+        setSelectedColor(colorAttr.value);
+      }
+
+      // Извлекаем размер из атрибутов варианта
+      const sizeAttr = selectedVariant.attributes.find(attr =>
+        attr.option.toLowerCase() === 'size'
+      );
+      if (sizeAttr && !selectedSize) {
+        setSelectedSize(sizeAttr.value);
+      }
+    }
+  }, [selectedVariant, selectedColor, selectedSize]);
 
   // Используем цену из выбранного варианта или основную цену продукта
   const currentPrice = selectedVariant?.price || product.salePrice || product.basePrice || 0
@@ -40,6 +125,23 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
   const handleVariantSelect = (variant: any) => {
     setSelectedVariant(variant)
+
+    // Обновляем выбранные цвет и размер на основе атрибутов варианта
+    if (variant.attributes) {
+      const colorAttr = variant.attributes.find((attr: any) =>
+        attr.option.toLowerCase() === 'color'
+      );
+      if (colorAttr) {
+        setSelectedColor(colorAttr.value);
+      }
+
+      const sizeAttr = variant.attributes.find((attr: any) =>
+        attr.option.toLowerCase() === 'size'
+      );
+      if (sizeAttr) {
+        setSelectedSize(sizeAttr.value);
+      }
+    }
   }
 
   // Функция для получения объекта цвета по имени
@@ -113,7 +215,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
         {/* Выбор цвета */}
         {product.colors.length > 0 && (
           <div className="space-y-3">
-            <h3 className="font-medium">Цвет: {selectedColor || (typeof product.colors[0] === 'string' ? product.colors[0] : product.colors[0]?.name)}</h3>
+            <h3 className="font-medium">Цвет: {selectedColor || "Выберите цвет"}</h3>
             <div className="flex gap-2">
               {product.colors.map((color) => {
                 const colorName = typeof color === 'string' ? color : color.name
@@ -137,7 +239,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
         {product.sizes.length > 0 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-medium">Размер</h3>
+              <h3 className="font-medium">Размер: {selectedSize || "Выберите размер"}</h3>
               <SizeGuide />
             </div>
             <div className="grid grid-cols-5 gap-2">
@@ -187,7 +289,12 @@ export default function ProductDetail({ product }: ProductDetailProps) {
             <Button
               size="lg"
               className="flex-1"
-              disabled={!selectedVariant?.stock || isPending}
+              disabled={
+                !selectedVariant?.stock ||
+                isPending ||
+                (product.colors.length > 0 && !selectedColor) ||
+                (product.sizes.length > 0 && !selectedSize)
+              }
               onClick={() => addToCart({
                 productId: product.id,
                 variantId: selectedVariant?.id,
@@ -200,9 +307,14 @@ export default function ProductDetail({ product }: ProductDetailProps) {
             >
               {isPending ? <Loader2 className="animate-spin h-5 w-5" /> : "Добавить в корзину"}
             </Button>
-            <Button size="lg" variant="outline">
-              <Heart className="h-5 w-5" />
-            </Button>
+            <FavoriteButton
+              productId={product.id}
+              productName={product.name}
+              productPrice={currentPrice}
+              productImage={product.image || product.images[0]?.url}
+              size="lg"
+              variant="outline"
+            />
             <Button size="lg" variant="outline">
               <Share2 className="h-5 w-5" />
             </Button>

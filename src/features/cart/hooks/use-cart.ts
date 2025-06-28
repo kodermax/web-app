@@ -3,13 +3,15 @@
 import { useTRPC } from "@/trpc/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import type { TRPCClientErrorLike } from "@trpc/client";
 import type { AppRouter } from "@qco/web-api";
+import { useCartSession } from "./use-cart-session";
 
-export function useCart(cartId?: string, sessionId?: string) {
+export function useCart() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const { sessionId, cartId, updateCartId } = useCartSession();
 
   // Получение корзины с оптимизированными настройками кэширования
   const cartQueryOptions = trpc.cart.getCart.queryOptions({
@@ -22,6 +24,13 @@ export function useCart(cartId?: string, sessionId?: string) {
   });
 
   const { data: cart, isLoading, error } = useQuery(cartQueryOptions);
+
+  // Обновляем cartId, если он изменился в ответе сервера
+  useEffect(() => {
+    if (cart?.id && cart.id !== cartId) {
+      updateCartId(cart.id);
+    }
+  }, [cart?.id, cartId, updateCartId]);
 
   // Добавление товара в корзину
   const addItemMutationOptions = trpc.cart.addItem.mutationOptions({
@@ -141,9 +150,9 @@ export function useCart(cartId?: string, sessionId?: string) {
 }
 
 // Безопасная версия хука для использования вне TRPCProvider
-export function useCartSafe(cartId?: string, sessionId?: string) {
+export function useCartSafe() {
   try {
-    return useCart(cartId, sessionId)
+    return useCart()
   } catch (error) {
     // Возвращаем fallback значения если tRPC недоступен
     return {

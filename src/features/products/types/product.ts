@@ -46,6 +46,11 @@ export interface Product {
     compareAtPrice: number | null;
     stock: number;
     isDefault: boolean;
+    attributes?: Array<{
+      option: string;
+      value: string;
+      metadata?: any;
+    }>;
   }>;
   tags: string[];
   features: string[];

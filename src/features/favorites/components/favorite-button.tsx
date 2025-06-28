@@ -7,6 +7,9 @@ import { cn } from "@/lib/utils"
 
 interface FavoriteButtonProps {
     productId: string
+    productName?: string
+    productPrice?: number
+    productImage?: string
     variant?: "ghost" | "outline" | "default"
     size?: "icon" | "default" | "sm" | "lg"
     className?: string
@@ -15,19 +18,30 @@ interface FavoriteButtonProps {
 
 export function FavoriteButton({
     productId,
+    productName,
+    productPrice,
+    productImage,
     variant = "ghost",
     size = "icon",
     className,
     showText = false
 }: FavoriteButtonProps) {
-    const { isFavorite, toggleFavorite, isAddingToFavorites, isRemovingFromFavorites } = useFavorites()
+    const { isFavorite, toggleFavorite, isAddingToFavorites, isRemovingFromFavorites, isLocal } = useFavorites()
 
     const isProductFavorite = isFavorite(productId)
     const isLoading = isAddingToFavorites || isRemovingFromFavorites
 
     const handleToggleFavorite = () => {
         if (!isLoading) {
-            toggleFavorite(productId)
+            if (isLocal) {
+                toggleFavorite(productId, {
+                    name: productName,
+                    price: productPrice,
+                    image: productImage,
+                })
+            } else {
+                toggleFavorite(productId)
+            }
         }
     }
 

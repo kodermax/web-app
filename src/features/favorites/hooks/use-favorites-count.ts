@@ -2,6 +2,8 @@
 
 import { useTRPC } from "@/trpc/react"
 import { useQuery } from "@tanstack/react-query"
+import { useLocalFavorites } from "./use-local-favorites"
+import { useSession } from "@/features/user-auth/hooks/use-session"
 
 /**
  * Хук для получения только количества избранных товаров
@@ -9,6 +11,19 @@ import { useQuery } from "@tanstack/react-query"
  * где не нужны полные данные избранного
  */
 export function useFavoritesCount() {
+  const { isAuthenticated } = useSession()
+  const localFavorites = useLocalFavorites()
+
+  // Если пользователь не авторизован, используем локальное избранное
+  if (!isAuthenticated) {
+    return {
+      favoritesCount: localFavorites.favoritesCount,
+      isLoading: localFavorites.isLoading,
+      error: localFavorites.error,
+    }
+  }
+
+  // Для авторизованных пользователей используем API
   const trpc = useTRPC()
 
   // Создаем опции запроса с помощью queryOptions
