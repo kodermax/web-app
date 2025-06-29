@@ -35,6 +35,34 @@ const urlsToCache = [
   "/placeholder.jpg",
 ];
 
+// Функция для проверки, нужно ли кэшировать запрос
+const shouldCache = (request) => {
+  const url = new URL(request.url);
+
+  // Не кэшируем JavaScript файлы Next.js
+  if (
+    url.pathname.includes("/_next/static/chunks/") ||
+    url.pathname.includes("/_next/static/css/") ||
+    url.pathname.includes("/_next/static/js/") ||
+    url.pathname.includes("/_next/static/development/") ||
+    url.pathname.includes("/_next/static/production/")
+  ) {
+    return false;
+  }
+
+  // Не кэшируем API запросы
+  if (url.pathname.startsWith("/api/")) {
+    return false;
+  }
+
+  // Не кэшируем HTML документы (кроме главной страницы)
+  if (request.destination === "document" && url.pathname !== "/") {
+    return false;
+  }
+
+  return true;
+};
+
 // Кэширование статических ресурсов
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -45,6 +73,11 @@ self.addEventListener("install", (event) => {
 // Стратегия кэширования: Network First для изображений, Cache First для статики
 self.addEventListener("fetch", (event) => {
   const { request } = event;
+
+  // Пропускаем запросы, которые не должны кэшироваться
+  if (!shouldCache(request)) {
+    return;
+  }
 
   // Обработка изображений
   if (request.destination === "image") {
@@ -77,16 +110,24 @@ self.addEventListener("fetch", (event) => {
       if (response) {
         return response;
       }
-      return fetch(request).then((response) => {
-        // Кэшируем успешные ответы для статических ресурсов
-        if (response.status === 200 && request.destination !== "document") {
-          const responseClone = response.clone();
-          caches.open(STATIC_CACHE).then((cache) => {
-            cache.put(request, responseClone);
-          });
-        }
-        return response;
-      });
+      return fetch(request)
+        .then((response) => {
+          // Кэшируем успешные ответы для статических ресурсов
+          if (response.status === 200 && shouldCache(request)) {
+            const responseClone = response.clone();
+            caches.open(STATIC_CACHE).then((cache) => {
+              cache.put(request, responseClone);
+            });
+          }
+          return response;
+        })
+        .catch(() => {
+          // Возвращаем fallback для статических ресурсов
+          if (request.destination === "document") {
+            return caches.match("/");
+          }
+          return new Response("", { status: 404 });
+        });
     }),
   );
 });

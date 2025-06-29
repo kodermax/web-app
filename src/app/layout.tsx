@@ -55,6 +55,7 @@ export default function RootLayout({
         <MobileBottomNav />
         <Toaster />
         <PWAProvider />
+        <script src="/sw-cleanup.js" async />
       </body>
     </html>
   )

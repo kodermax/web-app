@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { subscribeUser, unsubscribeUser } from '@/app/actions'
 
 export default function PushNotificationManager() {
@@ -8,22 +8,45 @@ export default function PushNotificationManager() {
     const [isSubscribed, setIsSubscribed] = useState(false)
     const [registration, setRegistration] = useState<ServiceWorkerRegistration | null>(null)
 
+    const registerServiceWorker = useCallback(async () => {
+        try {
+            // Сначала проверяем, есть ли уже зарегистрированный SW
+            const existingRegistration = await navigator.serviceWorker.getRegistration();
+            if (existingRegistration) {
+                // Обновляем существующий SW
+                await existingRegistration.update();
+                setRegistration(existingRegistration);
+                console.log('Service Worker updated successfully');
+                return;
+            }
+
+            const reg = await navigator.serviceWorker.register('/sw.js', {
+                scope: '/',
+                updateViaCache: 'none'
+            });
+            setRegistration(reg);
+            console.log('Service Worker registered successfully');
+        } catch (error) {
+            console.error('Service Worker registration failed:', error);
+            // В случае ошибки пытаемся отключить SW
+            try {
+                const existingRegistration = await navigator.serviceWorker.getRegistration();
+                if (existingRegistration) {
+                    await existingRegistration.unregister();
+                    console.log('Service Worker unregistered due to errors');
+                }
+            } catch (unregisterError) {
+                console.error('Failed to unregister Service Worker:', unregisterError);
+            }
+        }
+    }, [])
+
     useEffect(() => {
         if ('serviceWorker' in navigator && 'PushManager' in window) {
             setIsSupported(true)
             registerServiceWorker()
         }
-    }, [])
-
-    const registerServiceWorker = async () => {
-        try {
-            const reg = await navigator.serviceWorker.register('/sw.js')
-            setRegistration(reg)
-            console.log('Service Worker registered successfully')
-        } catch (error) {
-            console.error('Service Worker registration failed:', error)
-        }
-    }
+    }, [registerServiceWorker])
 
     const subscribeToPushNotifications = async () => {
         if (!registration) return
@@ -71,6 +94,7 @@ export default function PushNotificationManager() {
     return (
         <div className="fixed bottom-4 right-4 z-50">
             <button
+                type="button"
                 onClick={isSubscribed ? unsubscribeFromPushNotifications : subscribeToPushNotifications}
                 className="bg-black text-white px-4 py-2 rounded-lg shadow-lg hover:bg-gray-800 transition-colors"
             >
