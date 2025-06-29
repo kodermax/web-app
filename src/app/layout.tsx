@@ -22,7 +22,6 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
     title: "Eleganter",
   },
-
   icons: {
     icon: [
       { url: "/icon-192x192.svg", sizes: "192x192", type: "image/svg+xml" },

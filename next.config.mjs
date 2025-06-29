@@ -28,9 +28,8 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },
-  output: "export",
+  output: "standalone",
   trailingSlash: true,
-  assetPrefix: process.env.NODE_ENV === "production" ? "." : "",
   distDir: "out",
   async headers() {
     return [
