@@ -66,7 +66,7 @@ const nextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; style-src 'self' 'unsafe-inline';",
+              "default-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob: s3.timeweb.cloud; style-src 'self' 'unsafe-inline';",
           },
         ],
       },
