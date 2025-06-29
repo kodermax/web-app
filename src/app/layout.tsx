@@ -6,6 +6,7 @@ import MobileBottomNav from "@/components/mobile-bottom-nav"
 import { TRPCReactProvider } from "@/trpc/react"
 import { Toaster } from "@/components/ui/sonner"
 import PWAProvider from "@/components/pwa/pwa-provider"
+import CapacitorProvider from "@/components/capacitor/capacitor-provider"
 
 const manrope = Manrope({
   subsets: ["latin", "cyrillic"],
@@ -50,7 +51,9 @@ export default function RootLayout({
     <html className={`${manrope.variable}`} lang="ru">
       <body className={`${manrope.className} pb-20 md:pb-0`}>
         <TRPCReactProvider>
-          {children}
+          <CapacitorProvider>
+            {children}
+          </CapacitorProvider>
         </TRPCReactProvider>
         <MobileBottomNav />
         <Toaster />

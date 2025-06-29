@@ -40,3 +40,21 @@ next-env.d.ts
 
 .turbo
 certificates
+
+# Capacitor
+ios/
+android/
+dist/
+www/
+
+# Capacitor resources
+resources/android/
+resources/ios/
+
+# Native build artifacts
+*.ipa
+*.apk
+*.aab
+
+# Capacitor logs
+capacitor.log

@@ -22,13 +22,16 @@ const nextConfig = {
         search: "",
       },
     ],
-    unoptimized: false,
+    unoptimized: true,
     formats: ["image/webp", "image/avif"],
   },
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },
-  output: "standalone",
+  output: "export",
+  trailingSlash: true,
+  assetPrefix: process.env.NODE_ENV === "production" ? "." : "",
+  distDir: "out",
   async headers() {
     return [
       {
