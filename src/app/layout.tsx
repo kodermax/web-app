@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Manrope } from "next/font/google"
 import "./globals.css"
 import MobileBottomNav from "@/components/mobile-bottom-nav"
@@ -16,17 +16,12 @@ export const metadata: Metadata = {
   title: "Eleganter - Роскошный универмаг",
   description: "Эксклюзивная коллекция одежды, обуви, аксессуаров и косметики от ведущих мировых брендов",
   manifest: "/manifest.json",
-  themeColor: "#000000",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
     title: "Eleganter",
   },
-  viewport: {
-    width: "device-width",
-    initialScale: 1,
-    maximumScale: 1,
-  },
+
   icons: {
     icon: [
       { url: "/icon-192x192.svg", sizes: "192x192", type: "image/svg+xml" },
@@ -36,6 +31,14 @@ export const metadata: Metadata = {
       { url: "/icon-192x192.svg", sizes: "192x192", type: "image/svg+xml" },
     ],
   },
+}
+
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
 }
 
 export default function RootLayout({
