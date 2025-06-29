@@ -15,8 +15,34 @@ import Image from "next/image";
 import Link from "next/link";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
+import { Suspense } from "react";
 
-export default function CheckoutSuccessPage() {
+function CheckoutSuccessFallback() {
+    const breadcrumbItems = [
+        { label: "Главная", href: "/" },
+        { label: "Корзина", href: "/cart" },
+        { label: "Оформление заказа", href: "/checkout" },
+        { label: "Заказ оформлен", href: "/checkout/success" },
+    ];
+
+    return (
+        <div className="min-h-screen">
+            <Header />
+            <main className="container mx-auto px-4 py-8">
+                <Breadcrumbs items={breadcrumbItems} />
+                <div className="flex flex-col items-center justify-center py-16">
+                    <div className="text-center">
+                        <h1 className="text-2xl font-bold text-gray-900 mb-4">Загрузка...</h1>
+                        <p className="text-gray-600">Получаем информацию о заказе</p>
+                    </div>
+                </div>
+            </main>
+            <Footer />
+        </div>
+    );
+}
+
+function CheckoutSuccessContent() {
     const searchParams = useSearchParams();
     const orderId = searchParams.get("orderId");
     const trpc = useTRPC();
@@ -324,5 +350,13 @@ export default function CheckoutSuccessPage() {
             </main>
             <Footer />
         </div>
+    );
+}
+
+export default function CheckoutSuccessPage() {
+    return (
+        <Suspense fallback={<CheckoutSuccessFallback />}>
+            <CheckoutSuccessContent />
+        </Suspense>
     );
 } 
