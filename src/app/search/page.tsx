@@ -3,20 +3,21 @@ import Footer from "@/components/footer"
 import SearchResultsPage from "@/features/products/components/search-results-page"
 import Breadcrumbs from "@/components/breadcrumbs"
 import type { Metadata } from "next"
+import { SearchFilters } from "@/features/products/components/search-results-page"
 
 interface SearchPageProps {
-  searchParams: {
+  searchParams: Promise<{
     q?: string
     category?: string
     brand?: string
     minPrice?: string
     maxPrice?: string
     sort?: string
-  }
+  }>
 }
 
 export async function generateMetadata({ searchParams }: SearchPageProps): Promise<Metadata> {
-  const query = searchParams.q || ""
+  const query = (await searchParams).q || ""
 
   return {
     title: query ? `Поиск: "${query}" - Eleganter` : "Поиск товаров - Eleganter",
@@ -30,14 +31,15 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
   }
 }
 
-export default function SearchPage({ searchParams }: SearchPageProps) {
-  const query = searchParams.q || ""
+export default async function SearchPage({ searchParams }: SearchPageProps) {
+  const params = await searchParams;
+  const query = params.q || ""
   const filters = {
-    category: searchParams.category,
-    brand: searchParams.brand,
-    minPrice: searchParams.minPrice ? Number.parseInt(searchParams.minPrice) : undefined,
-    maxPrice: searchParams.maxPrice ? Number.parseInt(searchParams.maxPrice) : undefined,
-    sort: searchParams.sort || "relevance",
+    category: params.category,
+    brand: params.brand,
+    minPrice: params.minPrice ? Number.parseInt(params.minPrice) : undefined,
+    maxPrice: params.maxPrice ? Number.parseInt(params.maxPrice) : undefined,
+    sort: params.sort as SearchFilters['sort'] || "relevance",
   }
 
   const breadcrumbItems = [

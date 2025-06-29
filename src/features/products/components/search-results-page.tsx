@@ -3,18 +3,17 @@
 import type React from "react"
 
 import { useState } from "react"
-import { Search, Filter, SortAsc, AlertCircle, TrendingUp } from "lucide-react"
+import { Search, SortAsc, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Separator } from "@/components/ui/separator"
 import ProductCard from "./product-card"
 import { useProductSearch } from "../hooks/use-product-search"
 import { useRouter, useSearchParams } from "next/navigation"
 
-interface SearchFilters {
+export interface SearchFilters {
   categoryId?: string
   brandId?: string
   minPrice?: number

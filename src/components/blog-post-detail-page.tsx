@@ -1,11 +1,11 @@
-import type { BlogPost } from "@/types/blog"
+import type { BlogPostFull } from "@/types/blog"
 import Image from "next/image"
 import { CalendarDays, UserCircle, Eye, Heart, MessageCircle, Tag } from "lucide-react"
 import { format } from "date-fns"
 import { ru } from "date-fns/locale"
 
 interface BlogPostDetailPageProps {
-  post: BlogPost
+  post: BlogPostFull
 }
 
 export default function BlogPostDetailPage({ post }: BlogPostDetailPageProps) {

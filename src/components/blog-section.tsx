@@ -5,6 +5,7 @@ import { useTRPC } from "@/trpc/react";
 import BlogPostCard from "./blog-post-card"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
+import { RouterOutputs } from "@qco/web-api";
 
 export default function BlogSection() {
   const trpc = useTRPC();
@@ -67,7 +68,7 @@ export default function BlogSection() {
         {/* Mobile version - horizontal scroll */}
         <div className="md:hidden">
           <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
-            {blogPosts?.slice(0, 2).map((post) => (
+            {blogPosts?.slice(0, 2).map((post: RouterOutputs['blog']['getFeatured']) => (
               <div key={`mobile-${post.id}`} className="w-[80vw] max-w-sm flex-shrink-0">
                 <BlogPostCard post={post} />
               </div>
@@ -77,7 +78,7 @@ export default function BlogSection() {
 
         {/* Desktop version - grid */}
         <div className="hidden md:grid md:grid-cols-2 gap-8">
-          {blogPosts?.slice(0, 2).map((post) => (
+          {blogPosts?.slice(0, 2).map((post: RouterOutputs['blog']['getFeatured']) => (
             <BlogPostCard key={`desktop-${post.id}`} post={post} />
           ))}
         </div>
