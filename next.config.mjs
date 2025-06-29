@@ -7,12 +7,12 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   transpilePackages: [
-		"@qco/web-api",
-		"@qco/web-auth",
-		"@qco/db",
-		"@qco/ui",
-		"@qco/web-validators",
-	],
+    "@qco/web-api",
+    "@qco/web-auth",
+    "@qco/db",
+    "@qco/ui",
+    "@qco/web-validators",
+  ],
   images: {
     remotePatterns: [
       {
@@ -20,52 +20,67 @@ const nextConfig = {
         hostname: "s3.timeweb.cloud",
         port: "",
         search: "",
-        },
+      },
     ],
-    unoptimized: true,
+    unoptimized: false,
+    formats: ["image/webp", "image/avif"],
   },
   experimental: {
-    optimizePackageImports: ['lucide-react'],
+    optimizePackageImports: ["lucide-react"],
   },
-  output: 'standalone',
+  output: "standalone",
   async headers() {
     return [
       {
-        source: '/(.*)',
+        source: "/(.*)",
         headers: [
           {
-            key: 'X-Content-Type-Options',
-            value: 'nosniff',
+            key: "X-Content-Type-Options",
+            value: "nosniff",
           },
           {
-            key: 'X-Frame-Options',
-            value: 'DENY',
+            key: "X-Frame-Options",
+            value: "DENY",
           },
           {
-            key: 'Referrer-Policy',
-            value: 'strict-origin-when-cross-origin',
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Service-Worker-Allowed",
+            value: "/",
           },
         ],
       },
       {
-        source: '/sw.js',
+        source: "/sw.js",
         headers: [
           {
-            key: 'Content-Type',
-            value: 'application/javascript; charset=utf-8',
+            key: "Content-Type",
+            value: "application/javascript; charset=utf-8",
           },
           {
-            key: 'Cache-Control',
-            value: 'no-cache, no-store, must-revalidate',
+            key: "Cache-Control",
+            value: "no-cache, no-store, must-revalidate",
           },
           {
-            key: 'Content-Security-Policy',
-            value: "default-src 'self'; script-src 'self'",
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; style-src 'self' 'unsafe-inline';",
           },
         ],
       },
-    ]
+      {
+        source: "/images/(.*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
   },
-}
+};
 
-export default nextConfig
+export default nextConfig;
