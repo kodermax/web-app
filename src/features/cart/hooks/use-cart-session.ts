@@ -1,5 +1,6 @@
 "use client";
 
+import { getCookie, setCookie } from "cookies-next";
 import { useEffect, useCallback, useState } from "react";
 
 const CART_SESSION_ID_KEY = "cart_session_id";
@@ -13,53 +14,63 @@ export function useCartSession() {
   const [sessionId, setSessionIdState] = useState<string>("");
   const [cartId, setCartIdState] = useState<string>("");
 
-  // Получаем ID сессии из localStorage
+  // Получаем ID сессии из cookies
   const getSessionId = useCallback((): string => {
     if (typeof window === "undefined") return "";
 
     try {
-      const stored = localStorage.getItem(CART_SESSION_ID_KEY);
-      return stored || "";
+      const sessionId = getCookie(CART_SESSION_ID_KEY);
+      return sessionId ? String(sessionId) : "";
     } catch (error) {
-      console.error("Ошибка при получении cart_session_id из localStorage:", error);
+      console.error("Ошибка при получении cart_session_id из cookies:", error);
       return "";
     }
   }, []);
 
-  // Получаем ID корзины из localStorage
+  // Получаем ID корзины из cookies
   const getCartId = useCallback((): string => {
     if (typeof window === "undefined") return "";
 
     try {
-      const stored = localStorage.getItem(CART_ID_KEY);
-      return stored || "";
+      const cartId = getCookie(CART_ID_KEY);
+      return cartId ? String(cartId) : "";
     } catch (error) {
-      console.error("Ошибка при получении cart_id из localStorage:", error);
+      console.error("Ошибка при получении cart_id из cookies:", error);
       return "";
     }
   }, []);
 
-  // Устанавливаем ID сессии в localStorage
+  // Устанавливаем ID сессии в cookies
   const setSessionId = useCallback((newSessionId: string): void => {
     try {
       if (typeof window !== "undefined") {
-        localStorage.setItem(CART_SESSION_ID_KEY, newSessionId);
+        setCookie(CART_SESSION_ID_KEY, newSessionId, {
+          maxAge: 60 * 60 * 24 * 30, // 30 дней в секундах
+          path: "/",
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+        });
         setSessionIdState(newSessionId);
       }
     } catch (error) {
-      console.error("Ошибка при сохранении cart_session_id в localStorage:", error);
+      console.error("Ошибка при сохранении cart_session_id в cookies:", error);
     }
   }, []);
 
-  // Устанавливаем ID корзины в localStorage
+  // Устанавливаем ID корзины в cookies
   const setCartId = useCallback((newCartId: string): void => {
     try {
       if (typeof window !== "undefined") {
-        localStorage.setItem(CART_ID_KEY, newCartId);
+        setCookie(CART_ID_KEY, newCartId, {
+          maxAge: 60 * 60 * 24 * 30, // 30 дней в секундах
+          path: "/",
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+        });
         setCartIdState(newCartId);
       }
     } catch (error) {
-      console.error("Ошибка при сохранении cart_id в localStorage:", error);
+      console.error("Ошибка при сохранении cart_id в cookies:", error);
     }
   }, []);
 
