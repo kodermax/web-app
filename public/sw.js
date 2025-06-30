@@ -27,7 +27,6 @@ const STATIC_CACHE = "eleganter-static-v2";
 const IMAGE_CACHE = "eleganter-images-v2";
 
 const urlsToCache = [
-  "/",
   "/manifest.json",
   "/icon-192x192.svg",
   "/icon-512x512.svg",
@@ -38,6 +37,11 @@ const urlsToCache = [
 // Функция для проверки, нужно ли кэшировать запрос
 const shouldCache = (request) => {
   const url = new URL(request.url);
+
+  // Не кэшируем главную страницу
+  if (url.pathname === "/") {
+    return false;
+  }
 
   // Не кэшируем JavaScript файлы Next.js
   if (
