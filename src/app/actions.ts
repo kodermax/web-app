@@ -1,46 +1,51 @@
-'use server'
+"use server";
 
-import webpush from 'web-push'
+import webpush from "web-push";
+import { env } from "../env";
+
+if (!env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) {
+  throw new Error("VAPID keys are required");
+}
 
 webpush.setVapidDetails(
-  'mailto:info@eleganter.shop',
-  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
-  process.env.VAPID_PRIVATE_KEY!
-)
+  "mailto:info@eleganter.shop",
+  env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+  env.VAPID_PRIVATE_KEY,
+);
 
-let subscription: any = null
+let subscription: any = null;
 
 export async function subscribeUser(sub: any) {
-  subscription = sub
+  subscription = sub;
   // В продакшене здесь нужно сохранять подписку в базу данных
   // Например: await db.subscriptions.create({ data: sub })
-  return { success: true }
+  return { success: true };
 }
 
 export async function unsubscribeUser() {
-  subscription = null
+  subscription = null;
   // В продакшене здесь нужно удалять подписку из базы данных
   // Например: await db.subscriptions.delete({ where: { ... } })
-  return { success: true }
+  return { success: true };
 }
 
 export async function sendNotification(message: string) {
   if (!subscription) {
-    throw new Error('No subscription available')
+    throw new Error("No subscription available");
   }
 
   try {
     await webpush.sendNotification(
       subscription,
       JSON.stringify({
-        title: 'Eleganter',
+        title: "Eleganter",
         body: message,
-        icon: '/icon-192x192.svg',
-      })
-    )
-    return { success: true }
+        icon: "/icon-192x192.svg",
+      }),
+    );
+    return { success: true };
   } catch (error) {
-    console.error('Error sending push notification:', error)
-    return { success: false, error: 'Failed to send notification' }
+    console.error("Error sending push notification:", error);
+    return { success: false, error: "Failed to send notification" };
   }
-} 
+}

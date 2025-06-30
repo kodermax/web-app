@@ -2,6 +2,7 @@
 
 import { getCookie, setCookie } from "cookies-next";
 import { useEffect, useCallback, useState } from "react";
+import { env } from "../../../env";
 
 const CART_SESSION_ID_KEY = "cart_session_id";
 const CART_ID_KEY = "cart_id";
@@ -48,7 +49,7 @@ export function useCartSession() {
           maxAge: 60 * 60 * 24 * 30, // 30 дней в секундах
           path: "/",
           sameSite: "lax",
-          secure: process.env.NODE_ENV === "production",
+          secure: env.NODE_ENV === "production",
         });
         setSessionIdState(newSessionId);
       }
@@ -65,7 +66,7 @@ export function useCartSession() {
           maxAge: 60 * 60 * 24 * 30, // 30 дней в секундах
           path: "/",
           sameSite: "lax",
-          secure: process.env.NODE_ENV === "production",
+          secure: env.NODE_ENV === "production",
         });
         setCartIdState(newCartId);
       }
@@ -108,4 +109,4 @@ export function useCartSession() {
     setCartId,
     updateCartId,
   };
-} 
+}
