@@ -7,6 +7,7 @@ import { TRPCReactProvider } from "@/trpc/react"
 import { Toaster } from "@/components/ui/sonner"
 import PWAProvider from "@/components/pwa/pwa-provider"
 import CapacitorProvider from "@/components/capacitor/capacitor-provider"
+import Header from "@/components/header"
 
 const manrope = Manrope({
   subsets: ["latin", "cyrillic"],
@@ -50,6 +51,7 @@ export default function RootLayout({
       <body className={`${manrope.className} pb-20 md:pb-0`}>
         <TRPCReactProvider>
           <CapacitorProvider>
+            <Header />
             {children}
           </CapacitorProvider>
         </TRPCReactProvider>
