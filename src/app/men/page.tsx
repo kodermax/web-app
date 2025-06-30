@@ -1,0 +1,19 @@
+import FeaturedBrands from "@/features/brands"
+import StorySection from "@/components/story-section"
+import BlogSection from "@/components/blog-section"
+import Footer from "@/components/footer"
+import ProductGridMen from "@/features/products/components/product-grid-men"
+
+export default function MenPage() {
+  return (
+    <div className="min-h-screen">
+      <main>
+        <ProductGridMen />
+        <FeaturedBrands />
+        <StorySection />
+        <BlogSection />
+      </main>
+      <Footer />
+    </div>
+  )
+}
