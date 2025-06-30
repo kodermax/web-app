@@ -29,8 +29,6 @@ const nextConfig = {
     optimizePackageImports: ["lucide-react"],
   },
   output: "standalone",
-  trailingSlash: true,
-  distDir: "out",
   async headers() {
     return [
       {
