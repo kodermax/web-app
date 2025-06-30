@@ -25,4 +25,4 @@ export function FavoritesCount({ className, showBadge = true }: FavoritesCountPr
             )}
         </div>
     )
-} 
+}

@@ -15,12 +15,38 @@ export default function ProductGridMen() {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const trpc = useTRPC()
 
-  // Новинки для мужчин
-  const newProductsQueryOptions = trpc.products.getNewArrivals.queryOptions({ limit: 10, categorySlug: CATEGORY_SLUG })
-  const featuredProductsQueryOptions = trpc.products.getFeatured.queryOptions({ limit: 8, categorySlug: CATEGORY_SLUG })
+  // Получаем товары для мужчин через getByCategory
+  const newProductsQueryOptions = trpc.products.getByCategory.queryOptions({ categorySlug: CATEGORY_SLUG, limit: 10, sort: "newest" })
+  // sort: 'popular' вместо 'featured', так как 'featured' не поддерживается
+  const featuredProductsQueryOptions = trpc.products.getByCategory.queryOptions({ categorySlug: CATEGORY_SLUG, limit: 8, sort: "popular" })
 
-  const { data: newProducts, isPending: isNewProductsLoading, error: newProductsError } = useQuery(newProductsQueryOptions)
-  const { data: featuredProducts, isPending: isFeaturedProductsLoading, error: featuredProductsError } = useQuery(featuredProductsQueryOptions)
+  const { data: newProductsData, isPending: isNewProductsLoading, error: newProductsError } = useQuery(newProductsQueryOptions)
+  const { data: featuredProductsData, isPending: isFeaturedProductsLoading, error: featuredProductsError } = useQuery(featuredProductsQueryOptions)
+
+  // Привести товары к нужному виду для ProductCard (добавить недостающие поля)
+  const normalizeProduct = (product: any) => ({
+    id: product.id,
+    name: product.name,
+    slug: product.slug,
+    inStock: typeof product.inStock === "boolean" ? product.inStock : (product.stock ? product.stock > 0 : true),
+    basePrice: product.basePrice ?? 0,
+    onSale: typeof product.onSale === "boolean" ? product.onSale : !!product.salePrice,
+    brand: product.brand ?? "",
+    description: product.description ?? "",
+    salePrice: product.salePrice,
+    image: product.image,
+    images: product.images ?? [],
+    isNew: product.isNew ?? false,
+    rating: product.rating ?? 0,
+    reviewCount: product.reviewCount ?? 0,
+    attributes: product.attributes ?? {},
+    tags: product.tags ?? [],
+    features: product.features ?? [],
+    variants: product.variants ?? [],
+    relatedProducts: product.relatedProducts ?? [],
+  })
+  const newProducts = (newProductsData?.products || []).map(normalizeProduct)
+  const featuredProducts = (featuredProductsData?.products || []).map(normalizeProduct)
 
   const scroll = (direction: "left" | "right") => {
     if (scrollContainerRef.current) {
