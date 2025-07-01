@@ -1,0 +1,211 @@
+"use client";
+import { useState } from "react";
+import { X, ChevronRight, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useCategoryTree } from "@/hooks/use-category-tree";
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface CategoryTree {
+    id: string;
+    name: string;
+    slug: string;
+    description?: string | null;
+    imageUrl?: string | null;
+    productsCount?: number;
+    order?: number | null;
+    isActive?: boolean;
+    isFeatured?: boolean;
+    children?: CategoryTree[];
+}
+
+interface NavigationState {
+    currentCategory: CategoryTree | null;
+    breadcrumbs: CategoryTree[];
+}
+
+interface MobileCategoryNavigatorProps {
+    isOpen: boolean;
+    onClose: () => void;
+}
+
+export function MobileCategoryNavigator({ isOpen, onClose }: MobileCategoryNavigatorProps) {
+    const { categoryTree, isLoading, error } = useCategoryTree();
+    const [navigationHistory, setNavigationHistory] = useState<NavigationState[]>([]);
+    const [currentState, setCurrentState] = useState<NavigationState>({
+        currentCategory: null,
+        breadcrumbs: [],
+    });
+
+    const handleCategoryClick = (category: CategoryTree) => {
+        if (category.children && category.children.length > 0) {
+            // Переходим в подкатегорию
+            const newState: NavigationState = {
+                currentCategory: category,
+                breadcrumbs: [...currentState.breadcrumbs, category],
+            };
+
+            setNavigationHistory([...navigationHistory, currentState]);
+            setCurrentState(newState);
+        } else {
+            // Это конечная категория, закрываем навигатор
+            onClose();
+        }
+    };
+
+    const handleBackClick = () => {
+        if (navigationHistory.length > 0) {
+            const previousState = navigationHistory[navigationHistory.length - 1];
+            const newHistory = navigationHistory.slice(0, -1);
+
+            setCurrentState(previousState);
+            setNavigationHistory(newHistory);
+        }
+    };
+
+    const handleClose = () => {
+        // Сбрасываем состояние при закрытии
+        setCurrentState({ currentCategory: null, breadcrumbs: [] });
+        setNavigationHistory([]);
+        onClose();
+    };
+
+    if (!isOpen) return null;
+
+    if (isLoading) {
+        return (
+            <div className="fixed inset-0 z-50 bg-white md:hidden">
+                {/* Header */}
+                <div className="flex items-center justify-between p-4 border-b">
+                    <h1 className="text-lg font-semibold">Каталог</h1>
+                    <Button variant="ghost" size="icon" onClick={handleClose}>
+                        <X className="h-5 w-5" />
+                    </Button>
+                </div>
+
+                {/* Loading Content */}
+                <div className="flex-1 overflow-y-auto">
+                    {["category-1", "category-2", "category-3"].map((categoryKey) => (
+                        <div key={categoryKey} className="border-b border-gray-100 last:border-0">
+                            <div className="p-4 bg-gray-50">
+                                <Skeleton className="h-5 w-24" />
+                            </div>
+                            <div className="divide-y divide-gray-100">
+                                {["item-1", "item-2", "item-3", "item-4"].map((itemKey) => (
+                                    <div key={`${categoryKey}-${itemKey}`} className="flex items-center justify-between p-4">
+                                        <Skeleton className="h-4 w-32" />
+                                        <ChevronRight className="h-4 w-4 text-gray-400" />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="fixed inset-0 z-50 bg-white md:hidden">
+                {/* Header */}
+                <div className="flex items-center justify-between p-4 border-b">
+                    <h1 className="text-lg font-semibold">Каталог</h1>
+                    <Button variant="ghost" size="icon" onClick={handleClose}>
+                        <X className="h-5 w-5" />
+                    </Button>
+                </div>
+
+                {/* Error Content */}
+                <div className="flex-1 flex items-center justify-center p-4">
+                    <div className="text-center">
+                        <p className="text-gray-500 mb-2">Ошибка загрузки каталога</p>
+                        <Button variant="outline" onClick={() => window.location.reload()}>
+                            Попробовать снова
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    const displayCategories = currentState.currentCategory?.children || categoryTree;
+    const canGoBack = navigationHistory.length > 0;
+
+    return (
+        <div className="fixed inset-0 z-50 bg-white md:hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between p-4 border-b">
+                <div className="flex items-center gap-3">
+                    {canGoBack && (
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={handleBackClick}
+                            className="mr-2"
+                        >
+                            <ArrowLeft className="h-5 w-5" />
+                        </Button>
+                    )}
+                    <h1 className="text-lg font-semibold">
+                        {currentState.currentCategory?.name || "Каталог"}
+                    </h1>
+                </div>
+                <Button variant="ghost" size="icon" onClick={handleClose}>
+                    <X className="h-5 w-5" />
+                </Button>
+            </div>
+
+            {/* Breadcrumbs */}
+            {currentState.breadcrumbs.length > 0 && (
+                <div className="px-4 py-2 bg-gray-50 border-b">
+                    <div className="flex items-center gap-2 text-sm text-gray-500 overflow-x-auto">
+                        <span>Главная</span>
+                        {currentState.breadcrumbs.map((breadcrumb, _index) => (
+                            <div key={breadcrumb.id} className="flex items-center gap-2">
+                                <ChevronRight className="h-3 w-3" />
+                                <span>{breadcrumb.name}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto">
+                {(displayCategories as CategoryTree[])?.map((category: CategoryTree) => (
+                    <button
+                        key={category.id}
+                        type="button"
+                        className="w-full flex items-center justify-between p-4 border-b border-gray-100 last:border-0 hover:bg-gray-50 transition-colors text-left"
+                        onClick={() => handleCategoryClick(category)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                handleCategoryClick(category);
+                            }
+                        }}
+                    >
+                        <div className="flex items-center gap-3 flex-1">
+                            <span className="text-sm font-medium">{category.name}</span>
+                            {category.productsCount && category.productsCount > 0 && (
+                                <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded">
+                                    {category.productsCount}
+                                </span>
+                            )}
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            {category.isFeatured && (
+                                <span className="px-2 py-1 bg-red-100 text-red-600 text-xs font-medium rounded">
+                                    HOT
+                                </span>
+                            )}
+                            {category.children && category.children.length > 0 && (
+                                <ChevronRight className="h-4 w-4 text-gray-400" />
+                            )}
+                        </div>
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+} 
