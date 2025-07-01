@@ -20,7 +20,6 @@ export default function ProductGrid() {
   // Используем опции с хуком useQuery
   const { data: newProducts, isPending: isNewProductsLoading, error: newProductsError } = useQuery(newProductsQueryOptions)
   const { data: featuredProducts, isPending: isFeaturedProductsLoading, error: featuredProductsError } = useQuery(featuredProductsQueryOptions)
-
   const scroll = (direction: "left" | "right") => {
     if (scrollContainerRef.current) {
       const scrollAmount = 220
@@ -34,11 +33,7 @@ export default function ProductGrid() {
     }
   }
 
-  // Ensure we have 10 products to display by repeating the list if necessary
-  const displayNewProducts =
-    newProducts && newProducts.length > 0
-      ? Array.from({ length: 10 }).map((_, i) => newProducts[i % newProducts.length])
-      : []
+
 
   return (
     <section className="py-16 overflow-hidden">
@@ -81,7 +76,7 @@ export default function ProductGrid() {
                 </div>
               ) : (
                 <div className="flex gap-6 w-max">
-                  {displayNewProducts.map((product, index) => (
+                  {newProducts?.map((product, index) => (
                     <div key={`new-${product.id}-${index}`} className="w-52 flex-shrink-0 first:ml-4 last:mr-4">
                       <ProductCard product={product} />
                     </div>
@@ -107,7 +102,7 @@ export default function ProductGrid() {
               </div>
             ) : (
               <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
-                {displayNewProducts.map((product, index) => (
+                {newProducts?.map((product, index) => (
                   <div key={`new-mobile-${product.id}-${index}`} className="w-44 flex-shrink-0">
                     <ProductCard product={product} />
                   </div>
