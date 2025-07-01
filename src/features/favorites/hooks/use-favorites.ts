@@ -15,32 +15,13 @@ export function useFavorites() {
   const { session, isAuthenticated } = useSession()
   const localFavorites = useLocalFavorites()
 
-  // Если пользователь не авторизован, используем локальное избранное
-  if (!isAuthenticated) {
-    return {
-      favorites: localFavorites.favorites,
-      favoritesCount: localFavorites.favoritesCount,
-      isLoading: localFavorites.isLoading,
-      isFavorite: localFavorites.isFavorite,
-      toggleFavorite: localFavorites.toggleFavorite,
-      addToFavorites: localFavorites.addToFavorites,
-      removeFromFavorites: localFavorites.removeFromFavorites,
-      clearFavorites: localFavorites.clearFavorites,
-      isAddingToFavorites: false,
-      isRemovingFromFavorites: false,
-      error: localFavorites.error,
-      isLocal: true,
-    }
-  }
-
-  // Для авторизованных пользователей используем API
   // Создаем опции запроса с помощью queryOptions
   const favoritesQueryOptions = trpc.account.getFavorites.queryOptions(undefined, {
     staleTime: 5 * 60 * 1000, // 5 минут
     gcTime: 10 * 60 * 1000, // 10 минут
     refetchOnWindowFocus: false,
   })
-  
+
   // Используем опции с хуком useQuery
   const { data: favorites, isPending, error } = useQuery(favoritesQueryOptions)
 
@@ -51,12 +32,12 @@ export function useFavorites() {
       queryClient.invalidateQueries({
         queryKey: trpc.account.getFavorites.queryKey(),
       })
-      
+
       // Инвалидируем кэш статистики аккаунта
       queryClient.invalidateQueries({
         queryKey: trpc.account.getStats.queryKey(),
       })
-      
+
       toast.success("Товар добавлен в избранное", {
         description: data.message
       })
@@ -75,12 +56,12 @@ export function useFavorites() {
       queryClient.invalidateQueries({
         queryKey: trpc.account.getFavorites.queryKey(),
       })
-      
+
       // Инвалидируем кэш статистики аккаунта
       queryClient.invalidateQueries({
         queryKey: trpc.account.getStats.queryKey(),
       })
-      
+
       toast.success("Товар удален из избранного", {
         description: data.message
       })
@@ -98,28 +79,60 @@ export function useFavorites() {
 
   // Проверка, находится ли товар в избранном
   const isFavorite = useCallback((productId: string) => {
+    if (!isAuthenticated) {
+      return localFavorites.isFavorite(productId)
+    }
     return favorites?.some((favorite: any) => favorite.productId === productId) || false
-  }, [favorites])
+  }, [favorites, isAuthenticated, localFavorites])
 
   // Переключение состояния избранного
   const toggleFavorite = useCallback((productId: string) => {
+    if (!isAuthenticated) {
+      localFavorites.toggleFavorite(productId)
+      return
+    }
+
     if (isFavorite(productId)) {
       removeFromFavorites({ productId })
     } else {
       addToFavorites({ productId })
     }
-  }, [isFavorite, addToFavorites, removeFromFavorites])
+  }, [isFavorite, addToFavorites, removeFromFavorites, isAuthenticated, localFavorites])
 
   // Очистка всего избранного
   const clearFavorites = useCallback(() => {
+    if (!isAuthenticated) {
+      localFavorites.clearFavorites()
+      return
+    }
+
     if (favorites && favorites.length > 0) {
       // Удаляем все товары из избранного
       favorites.forEach((favorite: any) => {
         removeFromFavorites({ productId: favorite.productId })
       })
     }
-  }, [favorites, removeFromFavorites])
+  }, [favorites, removeFromFavorites, isAuthenticated, localFavorites])
 
+  // Если пользователь не авторизован, возвращаем локальное избранное
+  if (!isAuthenticated) {
+    return {
+      favorites: localFavorites.favorites,
+      favoritesCount: localFavorites.favoritesCount,
+      isLoading: localFavorites.isLoading,
+      isFavorite: localFavorites.isFavorite,
+      toggleFavorite: localFavorites.toggleFavorite,
+      addToFavorites: localFavorites.addToFavorites,
+      removeFromFavorites: localFavorites.removeFromFavorites,
+      clearFavorites: localFavorites.clearFavorites,
+      isAddingToFavorites: false,
+      isRemovingFromFavorites: false,
+      error: localFavorites.error,
+      isLocal: true,
+    }
+  }
+
+  // Для авторизованных пользователей возвращаем API данные
   return {
     favorites: favorites || [],
     favoritesCount: favorites?.length || 0,
@@ -147,10 +160,10 @@ export function useFavoritesSafe() {
       favoritesCount: 0,
       isLoading: false,
       isFavorite: () => false,
-      toggleFavorite: () => {},
-      addToFavorites: () => {},
-      removeFromFavorites: () => {},
-      clearFavorites: () => {},
+      toggleFavorite: () => { },
+      addToFavorites: () => { },
+      removeFromFavorites: () => { },
+      clearFavorites: () => { },
       isAddingToFavorites: false,
       isRemovingFromFavorites: false,
       error: null,

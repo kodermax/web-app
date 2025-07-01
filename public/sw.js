@@ -38,6 +38,11 @@ const urlsToCache = [
 const shouldCache = (request) => {
   const url = new URL(request.url);
 
+  // Не кэшируем POST, PUT, DELETE и другие не-GET запросы
+  if (request.method !== "GET") {
+    return false;
+  }
+
   // Не кэшируем главную страницу
   if (url.pathname === "/") {
     return false;
@@ -80,6 +85,11 @@ self.addEventListener("fetch", (event) => {
 
   // Пропускаем запросы, которые не должны кэшироваться
   if (!shouldCache(request)) {
+    return;
+  }
+
+  // Дополнительная проверка для безопасности
+  if (request.method !== "GET") {
     return;
   }
 

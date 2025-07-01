@@ -52,32 +52,7 @@ const nextConfig = {
           },
         ],
       },
-      {
-        source: "/sw.js",
-        headers: [
-          {
-            key: "Content-Type",
-            value: "application/javascript; charset=utf-8",
-          },
-          {
-            key: "Cache-Control",
-            value: "no-cache, no-store, must-revalidate, max-age=0",
-          },
-          {
-            key: "Pragma",
-            value: "no-cache",
-          },
-          {
-            key: "Expires",
-            value: "0",
-          },
-          {
-            key: "Content-Security-Policy",
-            value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob: s3.timeweb.cloud; style-src 'self' 'unsafe-inline'; connect-src 'self' https: s3.timeweb.cloud;",
-          },
-        ],
-      },
+ 
       {
         source: "/images/(.*)",
         headers: [
