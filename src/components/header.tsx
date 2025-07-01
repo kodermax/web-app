@@ -1,13 +1,10 @@
 "use client"
 
-import type React from "react"
-
+import { CartCount } from "@/features/cart/components/cart-count"
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { Search, User, Menu, X, ChevronRight, Heart, ShoppingBag, MapPin } from "lucide-react"
+import { Search, User, Menu, X, ChevronRight, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { CartCount } from "@/features/cart/components/cart-count"
 import { FavoritesCount } from "@/features/favorites/components/favorites-count"
 import {
   NavigationMenu,
@@ -186,6 +183,7 @@ function MobileCategoryItem({ category, isActive, onClick }: MobileCategoryItemP
   return (
     <div className="space-y-1">
       <button
+        type="button"
         onClick={() => {
           onClick()
           setIsExpanded(!isExpanded)
@@ -200,37 +198,11 @@ function MobileCategoryItem({ category, isActive, onClick }: MobileCategoryItemP
   )
 }
 
-interface MobileMenuItemProps {
-  icon?: React.ReactNode
-  label: string
-  href: string
-  badge?: string | number
-}
-
-function MobileMenuItem({ icon, label, href, badge }: MobileMenuItemProps) {
-  return (
-    <Link
-      href={href}
-      className="flex items-center justify-between p-3 rounded-lg text-muted-foreground hover:text-foreground hover:bg-gray-50 transition-colors"
-    >
-      <div className="flex items-center gap-3">
-        {icon}
-        <span className="font-medium">{label}</span>
-      </div>
-      {badge && (
-        <Badge variant="secondary" className="text-xs">
-          {badge}
-        </Badge>
-      )}
-    </Link>
-  )
-}
-
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [_isSearchOpen, _setIsSearchOpenn] = useState(false)
   const [isMounted, setIsMounted] = useState(false)
-  const [isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false)
+  const [_isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false)
 
   useEffect(() => {
     setIsMounted(true)
@@ -427,7 +399,14 @@ export default function Header() {
         {/* Mobile menu */}
         {isMenuOpen && isMounted && (
           <div className="fixed inset-0 z-[120] md:hidden">
-            <div className="absolute inset-0 bg-black/50" onClick={() => setIsMenuOpen(false)} />
+            <div
+              className="absolute inset-0 bg-black/50"
+              onClick={() => setIsMenuOpen(false)}
+              onKeyDown={(e) => e.key === 'Escape' && setIsMenuOpen(false)}
+              role="button"
+              tabIndex={0}
+              aria-label="Закрыть меню"
+            />
             <div className="absolute inset-y-0 left-0 w-full bg-white transform transition-transform duration-300 ease-in-out">
               <div className="flex items-center justify-between p-4 border-b">
                 <svg
