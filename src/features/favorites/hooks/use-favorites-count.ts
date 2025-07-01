@@ -49,16 +49,3 @@ export function useFavoritesCount() {
   }
 }
 
-// Безопасная версия хука для использования вне TRPCProvider
-export function useFavoritesCountSafe() {
-  try {
-    return useFavoritesCount()
-  } catch (error) {
-    // Возвращаем fallback значения если tRPC недоступен
-    return {
-      favoritesCount: 0,
-      isLoading: false,
-      error: null,
-    }
-  }
-} 
