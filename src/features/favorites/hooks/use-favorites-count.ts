@@ -3,8 +3,6 @@
 import { useTRPC } from "@/trpc/react"
 import { useQuery } from "@tanstack/react-query"
 import { useLocalFavorites } from "./use-local-favorites"
-
-import { getSession } from "@qco/web-auth"
 import { authClient } from "@qco/web-auth/client"
 
 /**
@@ -15,17 +13,6 @@ import { authClient } from "@qco/web-auth/client"
 export function useFavoritesCount() {
   const { data: session } = authClient.useSession()
   const localFavorites = useLocalFavorites()
-  // Если пользователь не авторизован, используем локальное избранное
-  if (!session) {
-    return {
-      favoritesCount: localFavorites.favoritesCount,
-      isLoading: localFavorites.isLoading,
-      error: localFavorites.error,
-    }
-  }
-
-
-  // Для авторизованных пользователей используем API
   const trpc = useTRPC()
 
   // Создаем опции запроса с помощью queryOptions
@@ -41,6 +28,15 @@ export function useFavoritesCount() {
 
   // Используем опции с хуком useQuery
   const { data: favoritesCount, isPending, error } = useQuery(favoritesQueryOptions)
+
+  // Теперь используем условие только для выбора данных, а не для вызова хуков
+  if (!session) {
+    return {
+      favoritesCount: localFavorites.favoritesCount,
+      isLoading: localFavorites.isLoading,
+      error: localFavorites.error,
+    }
+  }
 
   return {
     favoritesCount: favoritesCount || 0,
