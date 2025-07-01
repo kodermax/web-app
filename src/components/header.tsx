@@ -209,7 +209,7 @@ export default function Header() {
   }, [])
 
   return (
-    <header className="sticky top-0 z-[100] w-full bg-white">
+    <header className="hidden md:block sticky top-0 z-[100] w-full bg-white">
       {/* Top Bar */}
       <div className="bg-black text-white text-xs">
         <div className="container mx-auto px-4 py-2 flex flex-col md:flex-row justify-between items-center gap-2 md:gap-0">

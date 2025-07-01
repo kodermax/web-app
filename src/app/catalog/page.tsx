@@ -8,7 +8,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Search, Filter } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import Header from "@/components/header";
 import Footer from "@/components/footer";
 
 export default function CatalogPage() {
@@ -32,10 +31,9 @@ export default function CatalogPage() {
   if (categoriesLoading || brandsLoading || bannersLoading) {
     return (
       <div className="min-h-screen">
-        <Header />
         <main className="container mx-auto px-4 py-8">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4" />
             <p>Загрузка каталога...</p>
           </div>
         </main>
@@ -46,7 +44,6 @@ export default function CatalogPage() {
 
   return (
     <div className="min-h-screen">
-      <Header />
       <main className="container mx-auto px-4 py-8">
         {/* Заголовок и поиск */}
         <div className="mb-8">

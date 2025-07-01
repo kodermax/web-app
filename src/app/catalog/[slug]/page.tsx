@@ -1,4 +1,4 @@
-import Header from "@/components/header"
+
 import Footer from "@/components/footer"
 import CatalogPageLayout from "@/features/products/components/catalog-page-layout"
 import { Suspense } from "react"
@@ -16,7 +16,6 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   return (
     <div className="min-h-screen">
-      <Header />
       <main className="container mx-auto px-4 py-8">
         <Suspense fallback={<BreadcrumbsSkeleton />}>
           <CategoryBreadcrumbs categorySlug={slug} />

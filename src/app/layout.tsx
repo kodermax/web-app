@@ -54,8 +54,8 @@ export default function RootLayout({
             <Header />
             {children}
           </CapacitorProvider>
+          <MobileBottomNav />
         </TRPCReactProvider>
-        <MobileBottomNav />
         <Toaster />
         <PWAProvider />
         <script src="/sw-cleanup.js" async />

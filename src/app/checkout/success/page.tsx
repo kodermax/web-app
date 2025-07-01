@@ -3,14 +3,13 @@
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/react";
-import Header from "@/components/header";
 import Footer from "@/components/footer";
 import Breadcrumbs from "@/components/breadcrumbs";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { CheckCircle, Package, Truck, CreditCard, MapPin, Calendar, ArrowRight } from "lucide-react";
+import { CheckCircle, Package, Truck, CreditCard, MapPin, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { format } from "date-fns";
@@ -27,7 +26,6 @@ function CheckoutSuccessFallback() {
 
     return (
         <div className="min-h-screen">
-            <Header />
             <main className="container mx-auto px-4 py-8">
                 <Breadcrumbs items={breadcrumbItems} />
                 <div className="flex flex-col items-center justify-center py-16">
@@ -63,7 +61,6 @@ function CheckoutSuccessContent() {
     if (!orderId) {
         return (
             <div className="min-h-screen">
-                <Header />
                 <main className="container mx-auto px-4 py-8">
                     <Breadcrumbs items={breadcrumbItems} />
                     <div className="flex flex-col items-center justify-center py-16">
@@ -84,7 +81,6 @@ function CheckoutSuccessContent() {
     if (isLoading) {
         return (
             <div className="min-h-screen">
-                <Header />
                 <main className="container mx-auto px-4 py-8">
                     <Breadcrumbs items={breadcrumbItems} />
                     <div className="flex flex-col items-center justify-center py-16">
@@ -102,7 +98,6 @@ function CheckoutSuccessContent() {
     if (error || !order) {
         return (
             <div className="min-h-screen">
-                <Header />
                 <main className="container mx-auto px-4 py-8">
                     <Breadcrumbs items={breadcrumbItems} />
                     <div className="flex flex-col items-center justify-center py-16">
@@ -142,13 +137,12 @@ function CheckoutSuccessContent() {
 
     // Функция для форматирования цены
     const formatPrice = (price: string | number) => {
-        const numPrice = typeof price === 'string' ? parseFloat(price) : price;
+        const numPrice = typeof price === 'string' ? Number.parseFloat(price) : price;
         return numPrice.toLocaleString("ru-RU");
     };
 
     return (
         <div className="min-h-screen">
-            <Header />
             <main className="container mx-auto px-4 py-8">
                 <Breadcrumbs items={breadcrumbItems} />
 

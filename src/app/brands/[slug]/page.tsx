@@ -1,5 +1,4 @@
 import { Suspense } from "react"
-import Header from "@/components/header"
 import Footer from "@/components/footer"
 import Breadcrumbs from "@/components/breadcrumbs"
 import { BrandDetailPage } from "@/features/brands"
@@ -21,7 +20,6 @@ export default async function BrandPage({ params }: BrandPageProps) {
 
     return (
         <div className="min-h-screen">
-            <Header />
             <main className="container mx-auto px-4 py-8">
                 <Breadcrumbs items={breadcrumbItems} />
                 <Suspense fallback={<div>Loading...</div>}>

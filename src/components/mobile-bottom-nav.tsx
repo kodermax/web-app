@@ -68,6 +68,7 @@ export default function MobileBottomNav() {
 
           return item.id === "catalog" ? (
             <button
+              type="button"
               key={item.id}
               onClick={() => setIsCatalogOpen(true)}
               className={`flex flex-col items-center justify-center space-y-1 transition-colors relative ${isActive ? "text-primary" : "text-gray-500 hover:text-gray-700 active:text-primary"

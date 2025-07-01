@@ -1,9 +1,9 @@
-import Header from "@/components/header"
+
 import Footer from "@/components/footer"
 import SearchResultsPage from "@/features/products/components/search-results-page"
 import Breadcrumbs from "@/components/breadcrumbs"
 import type { Metadata } from "next"
-import { SearchFilters } from "@/features/products/components/search-results-page"
+import type { SearchFilters } from "@/features/products/components/search-results-page"
 
 interface SearchPageProps {
   searchParams: Promise<{
@@ -53,7 +53,6 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   return (
     <div className="min-h-screen">
-      <Header />
       <main className="container mx-auto px-4 py-8">
         <Breadcrumbs items={breadcrumbItems} />
         <SearchResultsPage searchQuery={query} filters={filters} />
