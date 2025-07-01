@@ -76,7 +76,7 @@ export default function ReturnsPage() {
           return (
             <Card key={condition.title} className="text-center">
               <CardHeader>
-                <div className={`w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4`}>
+                <div className={"w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4"}>
                   <Icon className={`h-6 w-6 ${condition.color}`} />
                 </div>
                 <CardTitle className="text-lg">{condition.title}</CardTitle>

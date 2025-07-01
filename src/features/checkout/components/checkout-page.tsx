@@ -279,7 +279,7 @@ const CheckoutPage = () => {
 
   // Вычисляем общую стоимость
   const subtotal = cart?.items.reduce((sum, item) => {
-    const price = typeof item.price === "string" ? parseFloat(item.price) : item.price
+    const price = typeof item.price === "string" ? Number.parseFloat(item.price) : item.price
     return sum + price * item.quantity
   }, 0) || 0
 
@@ -667,7 +667,7 @@ const CheckoutPage = () => {
                           <p className="text-xs text-muted-foreground">Количество: {item.quantity}</p>
                         </div>
                         <span className="font-medium text-sm">
-                          {typeof item.price === "string" ? parseFloat(item.price) : item.price} ₽
+                          {typeof item.price === "string" ? Number.parseFloat(item.price) : item.price} ₽
                         </span>
                       </div>
                     ))}
@@ -715,7 +715,7 @@ const CheckoutPage = () => {
               {/* Security Notice */}
               <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
                 <div className="flex items-center gap-2 text-green-800 text-sm">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                  <div className="w-2 h-2 bg-green-500 rounded-full" />
                   <span className="font-medium">Безопасная оплата</span>
                 </div>
                 <p className="text-xs text-green-700 mt-1">

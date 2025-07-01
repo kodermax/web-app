@@ -5,7 +5,7 @@ import { useTRPC } from "@/trpc/react";
 import BlogPostCard from "./blog-post-card"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { RouterOutputs } from "@qco/web-api";
+import type { RouterOutputs } from "@qco/web-api";
 
 export default function BlogSection() {
   const trpc = useTRPC();
@@ -28,9 +28,9 @@ export default function BlogSection() {
           </div>
           <div className="text-center">
             <div className="animate-pulse">
-              <div className="h-64 bg-gray-200 rounded-lg mb-4"></div>
-              <div className="h-4 bg-gray-200 rounded w-3/4 mx-auto mb-2"></div>
-              <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto"></div>
+              <div className="h-64 bg-gray-200 rounded-lg mb-4" />
+              <div className="h-4 bg-gray-200 rounded w-3/4 mx-auto mb-2" />
+              <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto" />
             </div>
           </div>
         </div>

@@ -96,7 +96,7 @@ export function useCart() {
 
   // Вычисление общей стоимости
   const subtotal = cart?.items?.reduce((sum, item) => {
-    const price = typeof item.price === "string" ? parseFloat(item.price) : item.price;
+    const price = typeof item.price === "string" ? Number.parseFloat(item.price) : item.price;
     return sum + price * item.quantity;
   }, 0) || 0;
 
@@ -108,7 +108,7 @@ export function useCart() {
   const total = subtotal + shipping;
 
   // Функции для работы с корзиной
-  const addToCart = useCallback((productId: string, quantity: number = 1, variantId?: string, attributes?: Record<string, string>) => {
+  const addToCart = useCallback((productId: string, quantity = 1, variantId?: string, attributes?: Record<string, string>) => {
     addItem({
       cartId,
       productId,

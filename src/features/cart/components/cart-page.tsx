@@ -34,7 +34,7 @@ export default function CartPage() {
   if (isLoading) {
     return (
       <div className="text-center py-16">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4" />
         <p className="text-muted-foreground">Загрузка корзины...</p>
       </div>
     )
@@ -148,10 +148,10 @@ export default function CartPage() {
 
                       <div className="text-right">
                         <p className="font-semibold">
-                          {(typeof item.price === "string" ? parseFloat(item.price) : item.price) * item.quantity} ₽
+                          {(typeof item.price === "string" ? Number.parseFloat(item.price) : item.price) * item.quantity} ₽
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          {typeof item.price === "string" ? parseFloat(item.price) : item.price} ₽ за шт.
+                          {typeof item.price === "string" ? Number.parseFloat(item.price) : item.price} ₽ за шт.
                         </p>
                       </div>
                     </div>
