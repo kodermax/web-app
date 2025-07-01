@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, ChevronRight, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCategoryTree } from "@/hooks/use-category-tree";
@@ -11,7 +11,6 @@ interface CategoryTree {
     slug: string;
     description?: string | null;
     imageUrl?: string | null;
-    productsCount?: number;
     order?: number | null;
     isActive?: boolean;
     isFeatured?: boolean;
@@ -35,30 +34,45 @@ export function MobileCategoryNavigator({ isOpen, onClose }: MobileCategoryNavig
         currentCategory: null,
         breadcrumbs: [],
     });
+    const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('left');
+    const [isAnimating, setIsAnimating] = useState(false);
 
     const handleCategoryClick = (category: CategoryTree) => {
-        if (category.children && category.children.length > 0) {
-            // Переходим в подкатегорию
-            const newState: NavigationState = {
-                currentCategory: category,
-                breadcrumbs: [...currentState.breadcrumbs, category],
-            };
+        if (category.children && category.children.length > 0 && !isAnimating) {
+            // Переходим в подкатегорию с анимацией слайда влево
+            setIsAnimating(true);
+            setSlideDirection('left');
 
-            setNavigationHistory([...navigationHistory, currentState]);
-            setCurrentState(newState);
-        } else {
+            setTimeout(() => {
+                const newState: NavigationState = {
+                    currentCategory: category,
+                    breadcrumbs: [...currentState.breadcrumbs, category],
+                };
+
+                setNavigationHistory([...navigationHistory, currentState]);
+                setCurrentState(newState);
+                setIsAnimating(false);
+            }, 150);
+        } else if (!category.children || category.children.length === 0) {
             // Это конечная категория, закрываем навигатор
             onClose();
         }
     };
 
     const handleBackClick = () => {
-        if (navigationHistory.length > 0) {
-            const previousState = navigationHistory[navigationHistory.length - 1];
-            const newHistory = navigationHistory.slice(0, -1);
+        if (navigationHistory.length > 0 && !isAnimating) {
+            // Возвращаемся назад с анимацией слайда вправо
+            setIsAnimating(true);
+            setSlideDirection('right');
 
-            setCurrentState(previousState);
-            setNavigationHistory(newHistory);
+            setTimeout(() => {
+                const previousState = navigationHistory[navigationHistory.length - 1];
+                const newHistory = navigationHistory.slice(0, -1);
+
+                setCurrentState(previousState);
+                setNavigationHistory(newHistory);
+                setIsAnimating(false);
+            }, 150);
         }
     };
 
@@ -66,8 +80,16 @@ export function MobileCategoryNavigator({ isOpen, onClose }: MobileCategoryNavig
         // Сбрасываем состояние при закрытии
         setCurrentState({ currentCategory: null, breadcrumbs: [] });
         setNavigationHistory([]);
+        setIsAnimating(false);
         onClose();
     };
+
+    // Сброс анимации при изменении состояния
+    useEffect(() => {
+        if (!isOpen) {
+            setIsAnimating(false);
+        }
+    }, [isOpen]);
 
     if (!isOpen) return null;
 
@@ -142,6 +164,7 @@ export function MobileCategoryNavigator({ isOpen, onClose }: MobileCategoryNavig
                             size="icon"
                             onClick={handleBackClick}
                             className="mr-2"
+                            disabled={isAnimating}
                         >
                             <ArrowLeft className="h-5 w-5" />
                         </Button>
@@ -171,40 +194,47 @@ export function MobileCategoryNavigator({ isOpen, onClose }: MobileCategoryNavig
             )}
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto">
-                {(displayCategories as CategoryTree[])?.map((category: CategoryTree) => (
-                    <button
-                        key={category.id}
-                        type="button"
-                        className="w-full flex items-center justify-between p-4 border-b border-gray-100 last:border-0 hover:bg-gray-50 transition-colors text-left"
-                        onClick={() => handleCategoryClick(category)}
-                        onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                                handleCategoryClick(category);
-                            }
-                        }}
-                    >
-                        <div className="flex items-center gap-3 flex-1">
-                            <span className="text-sm font-medium">{category.name}</span>
-                            {category.productsCount && category.productsCount > 0 && (
-                                <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded">
-                                    {category.productsCount}
-                                </span>
-                            )}
-                        </div>
+            <div className="flex-1 overflow-hidden">
+                <div
+                    className={`h-full transition-transform duration-300 ease-in-out ${isAnimating
+                        ? slideDirection === 'left'
+                            ? '-translate-x-full'
+                            : 'translate-x-full'
+                        : 'translate-x-0'
+                        }`}
+                >
+                    <div className="h-full overflow-y-auto">
+                        {(displayCategories as CategoryTree[])?.map((category: CategoryTree) => (
+                            <button
+                                key={category.id}
+                                type="button"
+                                className="w-full flex items-center justify-between p-4 border-b border-gray-100 last:border-0 hover:bg-gray-50 transition-colors text-left disabled:opacity-50"
+                                onClick={() => handleCategoryClick(category)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        handleCategoryClick(category);
+                                    }
+                                }}
+                                disabled={isAnimating}
+                            >
+                                <div className="flex items-center gap-3 flex-1">
+                                    <span className="text-sm font-medium">{category.name}</span>
+                                </div>
 
-                        <div className="flex items-center gap-2">
-                            {category.isFeatured && (
-                                <span className="px-2 py-1 bg-red-100 text-red-600 text-xs font-medium rounded">
-                                    HOT
-                                </span>
-                            )}
-                            {category.children && category.children.length > 0 && (
-                                <ChevronRight className="h-4 w-4 text-gray-400" />
-                            )}
-                        </div>
-                    </button>
-                ))}
+                                <div className="flex items-center gap-2">
+                                    {category.isFeatured && (
+                                        <span className="px-2 py-1 bg-red-100 text-red-600 text-xs font-medium rounded">
+                                            HOT
+                                        </span>
+                                    )}
+                                    {category.children && category.children.length > 0 && (
+                                        <ChevronRight className="h-4 w-4 text-gray-400" />
+                                    )}
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                </div>
             </div>
         </div>
     );
