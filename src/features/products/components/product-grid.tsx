@@ -41,7 +41,7 @@ export default function ProductGrid() {
         {/* Новинки - горизонтальный скролл */}
         <div className="mb-16">
           <div className="text-center mb-8">
-            <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-4">Новинки1</h2>
+            <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-4">Новинки</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Откройте для себя последние поступления от ведущих мировых брендов
             </p>
