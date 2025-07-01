@@ -69,7 +69,8 @@ const shouldCache = (request) => {
     return false;
   }
 
-  return true;
+  // Дополнительная проверка для безопасности - только GET запросы
+  return request.method === "GET";
 };
 
 // Кэширование статических ресурсов
@@ -88,8 +89,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Дополнительная проверка для безопасности
+  // Дополнительная проверка для безопасности - только GET запросы
   if (request.method !== "GET") {
+    return;
+  }
+
+  // Дополнительная проверка для предотвращения кэширования неподдерживаемых запросов
+  if (request.method !== "GET" || request.mode === "navigate") {
     return;
   }
 
@@ -99,8 +105,8 @@ self.addEventListener("fetch", (event) => {
       caches.open(IMAGE_CACHE).then((cache) => {
         return fetch(request)
           .then((response) => {
-            // Кэшируем успешные ответы
-            if (response.status === 200) {
+            // Кэшируем успешные ответы только для GET запросов
+            if (response.status === 200 && request.method === "GET") {
               cache.put(request, response.clone());
             }
             return response;
