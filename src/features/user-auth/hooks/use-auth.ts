@@ -2,10 +2,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { authClient } from "@qco/web-auth/client";
 import type { LoginFormValues, RegisterFormValues } from "@qco/web-validators";
+import { useTRPC } from "~/trpc/react";
+import { useQuery } from "@tanstack/react-query";
 
 export function useAuth() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const trpc = useTRPC();
+
+  // Получение сессии через tRPC
+  const sessionQueryOptions = trpc.auth.getSession.queryOptions();
+  const { data: session, isLoading: isSessionLoading } = useQuery(sessionQueryOptions);
 
   // Вход в систему
   const signIn = async (data: LoginFormValues) => {
@@ -19,7 +26,7 @@ export function useAuth() {
           toast.success("Вход выполнен", {
             description: "Добро пожаловать в Eleganter!",
           });
-          
+
           // Проверяем, есть ли параметр redirect
           const redirectTo = searchParams.get("redirect");
           if (redirectTo) {
@@ -85,8 +92,11 @@ export function useAuth() {
   };
 
   return {
+    session,
+    isSessionLoading,
     signIn,
     signUp,
     signOut,
+    isAuthenticated: !!session?.user,
   };
 } 
