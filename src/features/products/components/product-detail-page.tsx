@@ -5,6 +5,7 @@ import ProductDetail from "./product-detail";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
+import Breadcrumbs from "@/components/breadcrumbs";
 
 interface ProductDetailPageProps {
     slug: string;
@@ -13,9 +14,41 @@ interface ProductDetailPageProps {
 export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
     const { product, isLoading, error } = useProductBySlug(slug);
 
+    // Создаем хлебную крошку для продукта
+    const getBreadcrumbItems = () => {
+        if (!product) {
+            return [
+                { label: "Главная", href: "/" },
+                { label: "Каталог", href: "/catalog" },
+                { label: "Загрузка...", href: `/products/${slug}` },
+            ];
+        }
+
+        const items = [
+            { label: "Главная", href: "/" },
+            { label: "Каталог", href: "/catalog" },
+        ];
+
+        // Добавляем категорию, если она есть
+        if (product.category) {
+            items.push({ label: product.category, href: `/catalog/${product.category.toLowerCase()}` });
+        }
+
+        // Добавляем бренд, если он есть
+        if (product.brand) {
+            items.push({ label: product.brand, href: `/brands/${product.brand.toLowerCase()}` });
+        }
+
+        // Добавляем название продукта как последний элемент
+        items.push({ label: product.name, href: `/products/${slug}` });
+
+        return items;
+    };
+
     if (isLoading) {
         return (
             <div className="container mx-auto px-4 py-8">
+                <Breadcrumbs items={getBreadcrumbItems()} />
                 <div className="grid lg:grid-cols-2 gap-12">
                     <div>
                         <Skeleton className="w-full h-96 rounded-lg" />
@@ -38,6 +71,7 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
     if (error) {
         return (
             <div className="container mx-auto px-4 py-8">
+                <Breadcrumbs items={getBreadcrumbItems()} />
                 <Alert variant="destructive">
                     <AlertCircle className="h-4 w-4" />
                     <AlertDescription>
@@ -51,6 +85,7 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
     if (!product) {
         return (
             <div className="container mx-auto px-4 py-8">
+                <Breadcrumbs items={getBreadcrumbItems()} />
                 <Alert>
                     <AlertCircle className="h-4 w-4" />
                     <AlertDescription>
@@ -63,6 +98,7 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
 
     return (
         <div className="container mx-auto px-4 py-8">
+            <Breadcrumbs items={getBreadcrumbItems()} />
             <ProductDetail product={product} />
         </div>
     );
