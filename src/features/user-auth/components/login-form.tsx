@@ -47,20 +47,13 @@ export function LoginForm() {
     setIsLoading(true)
     setAuthError(null) // Очищаем предыдущую ошибку
 
-    try {
-      await signIn(data)
-    } catch (error: any) {
-      // Обрабатываем ошибку аутентификации
-      if (error?.status === 403) {
-        setAuthError("Пожалуйста, подтвердите ваш email перед входом в систему")
-      } else {
-        setAuthError("Неверный email или пароль. Пожалуйста, проверьте введенные данные и попробуйте снова")
-      }
-      // Добавляем небольшую задержку перед сбросом состояния загрузки
-      await new Promise(resolve => setTimeout(resolve, 100))
-    } finally {
-      setIsLoading(false)
+    const result = await signIn(data)
+    if (!result.success && result.error) {
+      setAuthError(result.error)
     }
+
+    setIsLoading(false)
+
   }
 
   return (

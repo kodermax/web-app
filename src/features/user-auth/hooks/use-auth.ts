@@ -12,9 +12,9 @@ export function useAuth() {
   const { session, sessionLoading: isSessionLoading } = useSession();
 
   // Вход в систему
-  const signIn = async (data: LoginFormValues): Promise<void> => {
-    try {
-      await authClient.signIn.email({
+  const signIn = async (data: LoginFormValues): Promise<{ success: boolean; error?: string }> => {
+    return new Promise((resolve) => {
+      authClient.signIn.email({
         email: data.email,
         password: data.password,
         callbackURL: "/profile",
@@ -32,26 +32,38 @@ export function useAuth() {
           } else {
             router.push("/profile");
           }
+          resolve({ success: true });
         },
         onError: (ctx) => {
+          let errorMessage = "Неверный email или пароль. Пожалуйста, проверьте введенные данные и попробуйте снова.";
+
+          // Обработка различных типов ошибок
           if (ctx.error.status === 403) {
-            throw { status: 403, message: "Пожалуйста, подтвердите ваш email перед входом в систему" };
-          } else {
-            throw { status: 401, message: "Неверный email или пароль. Пожалуйста, проверьте введенные данные и попробуйте снова" };
+            errorMessage = "Пожалуйста, подтвердите ваш email перед входом в систему.";
+          } else if (ctx.error.status === 401) {
+            errorMessage = "Неверный email или пароль. Пожалуйста, проверьте введенные данные и попробуйте снова.";
+          } else if (ctx.error.status === 429) {
+            errorMessage = "Слишком много попыток входа. Пожалуйста, подождите несколько минут и попробуйте снова.";
+          } else if (ctx.error.status === 500) {
+            errorMessage = "Внутренняя ошибка сервера. Пожалуйста, попробуйте позже или обратитесь в службу поддержки.";
+          } else if (ctx.error.status === 503) {
+            errorMessage = "Сервис временно недоступен. Пожалуйста, попробуйте позже.";
+          } else if (ctx.error.message) {
+            errorMessage = ctx.error.message;
           }
+
+          resolve({ success: false, error: errorMessage });
         },
       });
-    } catch (error: any) {
-      throw error;
-    }
+    });
   };
 
   // Регистрация
-  const signUp = async (data: RegisterFormValues) => {
-    try {
+  const signUp = async (data: RegisterFormValues): Promise<{ success: boolean; error?: string }> => {
+    return new Promise((resolve) => {
       const fullName = data.lastName ? `${data.firstName} ${data.lastName}` : data.firstName;
 
-      await authClient.signUp.email({
+      authClient.signUp.email({
         email: data.email,
         password: data.password,
         name: fullName,
@@ -62,18 +74,40 @@ export function useAuth() {
             description: "Пожалуйста, проверьте вашу почту для подтверждения email.",
           });
           router.push("/auth/verify-request");
+          resolve({ success: true });
         },
         onError: (ctx) => {
-          toast.error("Ошибка регистрации", {
-            description: ctx.error.message || "Произошла ошибка при регистрации.",
-          });
+          let errorMessage = "Произошла ошибка при регистрации.";
+
+          // Обработка различных типов ошибок
+          if (ctx.error.status === 409) {
+            errorMessage = "Пользователь с таким email уже существует. Попробуйте войти в систему или используйте другой email.";
+          } else if (ctx.error.status === 400) {
+            if (ctx.error.message?.includes("email")) {
+              errorMessage = "Некорректный email адрес. Пожалуйста, проверьте правильность написания.";
+            } else if (ctx.error.message?.includes("password")) {
+              errorMessage = "Пароль не соответствует требованиям безопасности. Пароль должен содержать минимум 8 символов, включая буквы и цифры.";
+            } else if (ctx.error.message?.includes("name")) {
+              errorMessage = "Имя должно содержать минимум 2 символа и не превышать 50 символов.";
+            } else {
+              errorMessage = "Проверьте правильность введенных данных.";
+            }
+          } else if (ctx.error.status === 422) {
+            errorMessage = "Данные не прошли валидацию. Пожалуйста, проверьте правильность введенной информации.";
+          } else if (ctx.error.status === 429) {
+            errorMessage = "Слишком много попыток регистрации. Пожалуйста, подождите несколько минут и попробуйте снова.";
+          } else if (ctx.error.status === 500) {
+            errorMessage = "Внутренняя ошибка сервера. Пожалуйста, попробуйте позже или обратитесь в службу поддержки.";
+          } else if (ctx.error.status === 503) {
+            errorMessage = "Сервис временно недоступен. Пожалуйста, попробуйте позже.";
+          } else if (ctx.error.message) {
+            errorMessage = ctx.error.message;
+          }
+
+          resolve({ success: false, error: errorMessage });
         },
       });
-    } catch (error: any) {
-      toast.error("Ошибка регистрации", {
-        description: error.message || "Произошла ошибка при регистрации.",
-      });
-    }
+    });
   };
 
   // Выход из системы

@@ -9,13 +9,15 @@ import { Input } from "@/components/ui/input"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Eye, EyeOff, Loader2 } from "lucide-react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react"
 import { registerSchema, type RegisterFormValues } from "@qco/web-validators"
 import { useAuth } from "../hooks/use-auth"
 
 export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const { signUp } = useAuth()
 
   const form = useForm<RegisterFormValues>({
@@ -31,8 +33,18 @@ export function RegisterForm() {
 
   const onSubmit = async (data: RegisterFormValues) => {
     setIsLoading(true)
-    await signUp(data)
-    setIsLoading(false)
+    setError(null)
+
+    try {
+      const result = await signUp(data)
+      if (!result.success && result.error) {
+        setError(result.error)
+      }
+    } catch (err: any) {
+      setError(err.message || "Произошла ошибка при регистрации")
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -46,6 +58,14 @@ export function RegisterForm() {
           <CardContent className="px-4 sm:px-6 pb-6">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
+                {error && (
+                  <Alert variant="destructive">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertDescription className="text-sm">
+                      {error}
+                    </AlertDescription>
+                  </Alert>
+                )}
                 <FormField
                   control={form.control}
                   name="firstName"
