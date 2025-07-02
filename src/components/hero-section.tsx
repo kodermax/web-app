@@ -130,10 +130,10 @@ export default function HeroSection() {
             <div
               key={slide.id}
               className={`absolute inset-0 transition-transform duration-700 ease-in-out ${index === currentSlide
-                  ? "translate-x-0"
-                  : index < currentSlide
-                    ? "-translate-x-full"
-                    : "translate-x-full"
+                ? "translate-x-0"
+                : index < currentSlide
+                  ? "-translate-x-full"
+                  : "translate-x-full"
                 }`}
             >
               <div className="relative h-full flex items-center justify-center">
@@ -145,7 +145,6 @@ export default function HeroSection() {
                     className="object-cover"
                     priority={index === 0}
                   />
-                  <div className="absolute inset-0 bg-black/30" />
                 </div>
 
                 {/* Контент слайда */}
