@@ -10,6 +10,9 @@ import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { useFavorites } from "@/features/favorites/hooks/use-favorites"
 import { useCart } from "@/features/cart/hooks/use-cart"
+import { CartItemOptions } from "./cart-item-options"
+import { CartItemVariantInfo } from "./cart-item-variant-info"
+import { CartItemPrice } from "./cart-item-price"
 
 export default function CartPage() {
   const [promoCode, setPromoCode] = useState("")
@@ -96,6 +99,7 @@ export default function CartPage() {
                           {item.product?.name}
                         </Link>
                         <p className="text-sm text-muted-foreground">{item.product?.brand?.name}</p>
+                        <CartItemVariantInfo variant={item.variant} />
                       </div>
                       <div className="flex gap-2">
                         <Button
@@ -117,11 +121,11 @@ export default function CartPage() {
                       </div>
                     </div>
 
-                    <div className="flex gap-4 text-sm text-muted-foreground">
-                      {item.options?.map((option, index) => (
-                        <span key={index}>{option.name}: {option.value}</span>
-                      ))}
-                    </div>
+                    <CartItemOptions
+                      options={item.options}
+                      variant={item.variant}
+                      attributes={item.attributes}
+                    />
 
                     <div className="flex items-center justify-between">
                       <div className="flex items-center border rounded-lg">
@@ -146,14 +150,12 @@ export default function CartPage() {
                         </Button>
                       </div>
 
-                      <div className="text-right">
-                        <p className="font-semibold">
-                          {(typeof item.price === "string" ? Number.parseFloat(item.price) : item.price) * item.quantity} ₽
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {typeof item.price === "string" ? Number.parseFloat(item.price) : item.price} ₽ за шт.
-                        </p>
-                      </div>
+                      <CartItemPrice
+                        price={item.price}
+                        quantity={item.quantity}
+                        variant={item.variant}
+                        product={item.product}
+                      />
                     </div>
                   </div>
                 </div>

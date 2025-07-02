@@ -5,24 +5,50 @@
 ## Компоненты
 
 ### CartPage
-Основной компонент страницы корзины с полным функционалом:
-- Отображение товаров в корзине
-- Изменение количества товаров
-- Удаление товаров
-- Расчет стоимости
-- Переход к оформлению заказа
+Основной компонент страницы корзины. Отображает список товаров, их опции, цены и общую сумму заказа.
 
-```tsx
-import { CartPage } from "@/features/cart/components";
+### CartItemOptions
+Компонент для отображения опций товара в корзине.
 
-export default function Cart() {
-  return (
-    <div className="container mx-auto px-4 py-8">
-      <CartPage />
-    </div>
-  );
+**Особенности:**
+- Отображает опции из базы данных (цвет, размер и т.д.)
+- Показывает название варианта, если опций нет
+- Поддерживает fallback на атрибуты, если опции не найдены
+- Использует Badge компоненты для красивого отображения
+
+**Пропсы:**
+```typescript
+interface CartItemOptionsProps {
+  options?: { name: string; value: string }[];
+  variant?: {
+    id: string;
+    name: string;
+    sku: string;
+    price: number | string;
+    compareAtPrice: number | string | null;
+    stock: number;
+    isDefault: boolean;
+  } | null;
+  attributes?: Record<string, string> | null;
 }
 ```
+
+### CartItemVariantInfo
+Компонент для отображения информации о варианте товара.
+
+**Отображает:**
+- Название варианта
+- SKU варианта
+- Информацию о наличии
+
+### CartItemPrice
+Компонент для отображения цены товара с учетом вариантов и скидок.
+
+**Особенности:**
+- Учитывает цену варианта, если он есть
+- Показывает скидочную цену продукта
+- Отображает зачеркнутую цену для сравнения
+- Рассчитывает общую стоимость с учетом количества
 
 ### AddToCartButton
 Компонент для добавления товара в корзину:
@@ -154,5 +180,89 @@ const { toggleFavorite, isFavorite } = useFavorites();
 
 const handleToggleFavorite = (productId: string) => {
   toggleFavorite(productId);
+};
+```
+
+## Тестирование
+
+Компоненты протестированы с различными сценариями:
+
+- Товары с вариантами и опциями
+- Товары без вариантов
+- Товары с вариантами, но без опций
+
+## База данных
+
+### Таблицы
+- `product_variants` - варианты товаров
+- `product_attributes` - атрибуты товаров
+- `product_attribute_values` - значения атрибутов
+- `product_variant_attribute_values` - связи вариантов с атрибутами
+
+### Связи
+Варианты могут быть связаны с атрибутами через таблицу `product_variant_attribute_values`, что позволяет автоматически формировать опции для товаров в корзине.
+
+### Формирование опций
+
+API корзины автоматически формирует опции товаров из следующих источников:
+
+1. **Атрибуты товара в корзине** - если товар добавлен с атрибутами (цвет, размер)
+2. **Связи вариантов с атрибутами** - если вариант связан с атрибутами в базе данных
+3. **Название варианта** - если у варианта есть название, но нет других опций
+
+### Структура данных
+
+```typescript
+interface ServerCartItemWithDetails {
+  id: string;
+  quantity: number;
+  productId: string;
+  variantId?: string | null;
+  price: number | string;
+  attributes: Record<string, string> | null;
+  product: {
+    // ... информация о продукте
+  };
+  variant?: {
+    // ... информация о варианте
+  };
+  options: { name: string; value: string }[];
+}
+```
+
+## Примеры использования
+
+### Товар с вариантом и опциями
+```typescript
+const item = {
+  variant: {
+    id: "var1",
+    name: "Красная футболка M",
+    // ...
+  },
+  options: [
+    { name: "Цвет", value: "Красный" },
+    { name: "Размер", value: "M" }
+  ]
+};
+```
+
+### Товар без варианта
+```typescript
+const item = {
+  variant: null,
+  options: []
+};
+```
+
+### Товар с вариантом, но без опций
+```typescript
+const item = {
+  variant: {
+    id: "var2",
+    name: "Черная куртка L",
+    // ...
+  },
+  options: [] // Будет показано название варианта
 };
 ``` 
