@@ -24,7 +24,6 @@ export default function ProductDetail({ product }: ProductDetailProps) {
   const [selectedSize, setSelectedSize] = useState<string>("")
   const [selectedColor, setSelectedColor] = useState<string>("")
   const [selectedVariant, setSelectedVariant] = useState(product.variants.find(v => v.isDefault) || product.variants[0] || null)
-  const [quantity, setQuantity] = useState(1)
 
   // Автоматический выбор цвета и размера по умолчанию, если они единственные
   useEffect(() => {
@@ -268,29 +267,13 @@ export default function ProductDetail({ product }: ProductDetailProps) {
           </div>
         )}
 
-        {/* Количество и добавление в корзину */}
+        {/* Добавление в корзину */}
         <div className="space-y-4">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center border rounded-md">
-              <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-3 py-2 hover:bg-gray-100">
-                -
-              </button>
-              <span className="px-4 py-2 border-x">{quantity}</span>
-              <button onClick={() => setQuantity(quantity + 1)} className="px-3 py-2 hover:bg-gray-100">
-                +
-              </button>
-            </div>
-            <span className="text-sm text-muted-foreground">
-              {selectedVariant?.stock ? `${selectedVariant.stock} в наличии` : "Нет в наличии"}
-            </span>
-          </div>
-
           <div className="flex gap-3">
             <Button
               size="lg"
               className="flex-1"
               disabled={
-                !selectedVariant?.stock ||
                 isPending ||
                 (product.colors.length > 0 && !selectedColor) ||
                 (product.sizes.length > 0 && !selectedSize)
@@ -298,7 +281,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
               onClick={() => addToCart({
                 productId: product.id,
                 variantId: selectedVariant?.id,
-                quantity,
+                quantity: 1,
                 attributes: {
                   size: selectedSize,
                   color: selectedColor,
