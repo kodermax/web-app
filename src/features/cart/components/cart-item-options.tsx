@@ -17,8 +17,8 @@ interface CartItemOptionsProps {
 }
 
 export function CartItemOptions({ options, variant, attributes }: CartItemOptionsProps) {
-    // Если нет опций и нет варианта, не показываем ничего
-    if ((!options || options.length === 0) && !variant) {
+    // Если нет варианта, не показываем опции
+    if (!variant) {
         return null;
     }
 

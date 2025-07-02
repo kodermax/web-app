@@ -26,14 +26,6 @@ export function CartItemVariantInfo({ variant }: CartItemVariantInfoProps) {
                     {variant.name}
                 </Badge>
             )}
-            {variant.sku && (
-                <span className="text-xs">SKU: {variant.sku}</span>
-            )}
-            {variant.stock !== null && (
-                <span className="text-xs">
-                    В наличии: {variant.stock > 0 ? variant.stock : "Нет"}
-                </span>
-            )}
         </div>
     );
 } 
