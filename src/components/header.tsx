@@ -209,17 +209,18 @@ export default function Header() {
   }, [])
 
   return (
-    <header className="hidden md:block sticky top-0 z-[100] w-full bg-white">
+    <header className="block sticky top-0 z-[100] w-full bg-white">
       {/* Top Bar */}
       <div className="bg-black text-white text-xs">
-        <div className="container mx-auto px-4 py-2 flex flex-col md:flex-row justify-between items-center gap-2 md:gap-0">
+        <div className="container mx-auto px-4 py-2 flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-0">
           <div className="flex items-center gap-2">
             <MapPin className="h-3 w-3" />
             <span>Казань</span>
           </div>
-          <div className="text-center md:text-left text-xs">
-            Бесплатный звонок (по России и Казахстану):
-            <span className="block md:inline ml-0 md:ml-1">8 800 333 49 29 / круглосуточно</span>
+          <div className="text-center sm:text-left text-xs">
+            <span className="hidden sm:inline">Бесплатный звонок (по России и Казахстану): </span>
+            <span className="block sm:inline">8 800 333 49 29</span>
+            <span className="hidden sm:inline"> / круглосуточно</span>
           </div>
         </div>
       </div>
@@ -227,19 +228,19 @@ export default function Header() {
       <div className="container mx-auto px-0">
         {/* Main Categories - Level 1 */}
         <div className="flex items-center justify-between h-16 px-4 border-b">
-          <div className="flex items-center space-x-8">
-            <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+          <div className="flex items-center space-x-4 sm:space-x-8">
+            <Button variant="ghost" size="icon" className="sm:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
 
-            <nav className="hidden md:flex items-center space-x-8">
-              <Link href="/women" className="text-sm font-medium hover:text-primary transition-colors">
+            <nav className="hidden sm:flex items-center space-x-4 md:space-x-8">
+              <Link href="/women" className="text-xs md:text-sm font-medium hover:text-primary transition-colors">
                 ЖЕНСКОЕ
               </Link>
-              <Link href="/men" className="text-sm font-medium hover:text-primary transition-colors">
+              <Link href="/men" className="text-xs md:text-sm font-medium hover:text-primary transition-colors">
                 МУЖСКОЕ
               </Link>
-              <Link href="/kids" className="text-sm font-medium hover:text-primary transition-colors">
+              <Link href="/kids" className="text-xs md:text-sm font-medium hover:text-primary transition-colors">
                 ДЕТСКОЕ
               </Link>
             </nav>
@@ -253,7 +254,7 @@ export default function Header() {
               viewBox="0 0 203 45"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="h-10 w-auto"
+              className="h-8 sm:h-10 w-auto"
             >
               <path
                 d="M0 34.0186H17.0412V31.3913H2.65335V21.8882H15.4031V19.236H2.65335V3.6646H17.0412V1.00621H0V34.0186Z"
@@ -280,12 +281,12 @@ export default function Header() {
           </Link>
 
           {/* Right - Actions */}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1 sm:space-x-2">
             <Button variant="ghost" size="icon" onClick={() => setIsSearchOverlayOpen(true)}>
               <Search className="h-5 w-5" />
             </Button>
 
-            <div className="hidden md:flex items-center space-x-2">
+            <div className="flex items-center space-x-2">
               <Button variant="ghost" size="icon" asChild>
                 <Link href="/favorites">
                   <FavoritesCount />
@@ -308,7 +309,7 @@ export default function Header() {
         </div>
 
         {/* Secondary Navigation - Level 2 */}
-        <div className="hidden md:block border-b bg-white">
+        <div className="hidden lg:block border-b bg-white">
           <div className="container mx-auto px-4">
             <NavigationMenu>
               <NavigationMenuList className="space-x-8">
@@ -398,7 +399,7 @@ export default function Header() {
 
         {/* Mobile menu */}
         {isMenuOpen && isMounted && (
-          <div className="fixed inset-0 z-[120] md:hidden">
+          <div className="fixed inset-0 z-[120] sm:hidden">
             <div
               className="absolute inset-0 bg-black/50"
               onClick={() => setIsMenuOpen(false)}
@@ -439,16 +440,60 @@ export default function Header() {
                     fill="black"
                   />
                 </svg>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="h-8 w-8"
+                  aria-label="Закрыть меню"
+                >
+                  <X className="h-5 w-5" />
+                </Button>
               </div>
-              <div className="space-y-4">
-                {mainCategories.map((category) => (
-                  <MobileCategoryItem
-                    key={category.name}
-                    category={{ title: category.name, subcategories: [] }}
-                    isActive={false}
-                    onClick={() => { }}
-                  />
-                ))}
+              <div className="p-4 space-y-4">
+                {/* Основные ссылки */}
+                <div className="space-y-2">
+                  <Link href="/women" className="block p-3 text-sm font-medium hover:bg-gray-50 rounded-lg transition-colors">
+                    ЖЕНСКОЕ
+                  </Link>
+                  <Link href="/men" className="block p-3 text-sm font-medium hover:bg-gray-50 rounded-lg transition-colors">
+                    МУЖСКОЕ
+                  </Link>
+                  <Link href="/kids" className="block p-3 text-sm font-medium hover:bg-gray-50 rounded-lg transition-colors">
+                    ДЕТСКОЕ
+                  </Link>
+                </div>
+
+                <div className="border-t pt-4">
+                  <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">КАТЕГОРИИ</h3>
+                  <div className="space-y-2">
+                    {mainCategories.map((category) => (
+                      <Link
+                        key={category.name}
+                        href={category.href}
+                        className="block p-3 text-sm hover:bg-gray-50 rounded-lg transition-colors"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        {category.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border-t pt-4">
+                  <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">АККАУНТ</h3>
+                  <div className="space-y-2">
+                    <Link href="/profile" className="block p-3 text-sm hover:bg-gray-50 rounded-lg transition-colors" onClick={() => setIsMenuOpen(false)}>
+                      Профиль
+                    </Link>
+                    <Link href="/favorites" className="block p-3 text-sm hover:bg-gray-50 rounded-lg transition-colors" onClick={() => setIsMenuOpen(false)}>
+                      Избранное
+                    </Link>
+                    <Link href="/cart" className="block p-3 text-sm hover:bg-gray-50 rounded-lg transition-colors" onClick={() => setIsMenuOpen(false)}>
+                      Корзина
+                    </Link>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
