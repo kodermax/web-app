@@ -1,18 +1,14 @@
+'use client'
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { authClient } from "@qco/web-auth/client";
 import type { LoginFormValues, RegisterFormValues } from "@qco/web-validators";
-import { useTRPC } from "~/trpc/react";
-import { useQuery } from "@tanstack/react-query";
+import { useSession } from "./use-session";
 
 export function useAuth() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const trpc = useTRPC();
-
-  // Получение сессии через tRPC
-  const sessionQueryOptions = trpc.auth.getSession.queryOptions();
-  const { data: session, isLoading: isSessionLoading } = useQuery(sessionQueryOptions);
+  const { session, sessionLoading: isSessionLoading } = useSession();
 
   // Вход в систему
   const signIn = async (data: LoginFormValues) => {
@@ -76,19 +72,7 @@ export function useAuth() {
 
   // Выход из системы
   const signOut = async () => {
-    await authClient.signOut({
-      onSuccess: () => {
-        toast.success("Выход выполнен", {
-          description: "Вы успешно вышли из системы",
-        });
-        router.push("/");
-      },
-      onError: (ctx: any) => {
-        toast.error("Ошибка выхода", {
-          description: ctx.error.message || "Произошла ошибка при выходе из системы",
-        });
-      },
-    });
+    await authClient.signOut();
   };
 
   return {
