@@ -1,7 +1,7 @@
 'use client'
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import type { LoginFormValues, RegisterFormValues } from "@qco/web-validators";
+import type { LoginFormValues, RegisterFormValues, PasswordResetFormValues } from "@qco/web-validators";
 import { useSession } from "./use-session";
 import { authClient } from "@/lib/auth-client";
 
@@ -110,6 +110,50 @@ export function useAuth() {
     });
   };
 
+  // Сброс пароля
+  const resetPassword = async (data: PasswordResetFormValues): Promise<{ success: boolean; error?: string }> => {
+    return new Promise((resolve) => {
+      authClient.requestPasswordReset(
+        {
+          email: data.email,
+          redirectTo: "/auth/reset-password",
+        },
+        {
+          onSuccess: () => {
+            toast.success("Инструкции отправлены", {
+              description: "Проверьте вашу почту для сброса пароля",
+            });
+            resolve({ success: true });
+          },
+          onError: (ctx: any) => {
+            let errorMessage = "Не удалось отправить инструкции по сбросу пароля.";
+
+            // Обработка различных типов ошибок
+            if (ctx.error.status === 404) {
+              errorMessage = "Пользователь с таким email не найден. Проверьте правильность email адреса.";
+            } else if (ctx.error.status === 400) {
+              if (ctx.error.message?.includes("email")) {
+                errorMessage = "Некорректный email адрес. Пожалуйста, проверьте правильность написания.";
+              } else {
+                errorMessage = "Проверьте правильность введенных данных.";
+              }
+            } else if (ctx.error.status === 429) {
+              errorMessage = "Слишком много попыток сброса пароля. Пожалуйста, подождите несколько минут и попробуйте снова.";
+            } else if (ctx.error.status === 500) {
+              errorMessage = "Внутренняя ошибка сервера. Пожалуйста, попробуйте позже или обратитесь в службу поддержки.";
+            } else if (ctx.error.status === 503) {
+              errorMessage = "Сервис временно недоступен. Пожалуйста, попробуйте позже.";
+            } else if (ctx.error.message) {
+              errorMessage = ctx.error.message;
+            }
+
+            resolve({ success: false, error: errorMessage });
+          },
+        }
+      );
+    });
+  };
+
   // Выход из системы
   const signOut = async () => {
     try {
@@ -141,6 +185,7 @@ export function useAuth() {
     signIn,
     signUp,
     signOut,
+    resetPassword,
     isAuthenticated: !!session?.user,
   };
 } 
