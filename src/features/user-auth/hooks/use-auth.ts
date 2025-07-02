@@ -1,7 +1,7 @@
 'use client'
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import type { LoginFormValues, RegisterFormValues, PasswordResetFormValues } from "@qco/web-validators";
+import type { LoginFormValues, RegisterFormValues, PasswordResetFormValues, NewPasswordFormValues } from "@qco/web-validators";
 import { useSession } from "./use-session";
 import { authClient } from "@/lib/auth-client";
 
@@ -154,6 +154,54 @@ export function useAuth() {
     });
   };
 
+  // Сброс пароля с токеном
+  const resetPasswordWithToken = async (token: string, password: string): Promise<{ success: boolean; error?: string }> => {
+    return new Promise((resolve) => {
+      authClient.resetPassword(
+        {
+          token,
+          newPassword: password,
+        },
+        {
+          onSuccess: () => {
+            toast.success("Пароль обновлен", {
+              description: "Ваш пароль успешно изменен",
+            });
+            resolve({ success: true });
+          },
+          onError: (ctx: any) => {
+            let errorMessage = "Не удалось обновить пароль.";
+
+            // Обработка различных типов ошибок
+            if (ctx.error.status === 400) {
+              if (ctx.error.message?.includes("token")) {
+                errorMessage = "Недействительный или истекший токен. Запросите новую ссылку для сброса пароля.";
+              } else if (ctx.error.message?.includes("password")) {
+                errorMessage = "Пароль не соответствует требованиям безопасности. Пароль должен содержать минимум 8 символов, включая буквы и цифры.";
+              } else {
+                errorMessage = "Проверьте правильность введенных данных.";
+              }
+            } else if (ctx.error.status === 404) {
+              errorMessage = "Токен не найден или уже использован. Запросите новую ссылку для сброса пароля.";
+            } else if (ctx.error.status === 410) {
+              errorMessage = "Ссылка для сброса пароля истекла. Запросите новую ссылку.";
+            } else if (ctx.error.status === 429) {
+              errorMessage = "Слишком много попыток сброса пароля. Пожалуйста, подождите несколько минут и попробуйте снова.";
+            } else if (ctx.error.status === 500) {
+              errorMessage = "Внутренняя ошибка сервера. Пожалуйста, попробуйте позже или обратитесь в службу поддержки.";
+            } else if (ctx.error.status === 503) {
+              errorMessage = "Сервис временно недоступен. Пожалуйста, попробуйте позже.";
+            } else if (ctx.error.message) {
+              errorMessage = ctx.error.message;
+            }
+
+            resolve({ success: false, error: errorMessage });
+          },
+        }
+      );
+    });
+  };
+
   // Выход из системы
   const signOut = async () => {
     try {
@@ -186,6 +234,7 @@ export function useAuth() {
     signUp,
     signOut,
     resetPassword,
+    resetPasswordWithToken,
     isAuthenticated: !!session?.user,
   };
 } 
