@@ -63,18 +63,28 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
         // Проверяем цвет, если он выбран
         if (selectedColor) {
-          matchesColor = variant.attributes.some(attr =>
-            attr.option.toLowerCase() === 'color' &&
-            attr.value.toLowerCase() === selectedColor.toLowerCase()
-          );
+          matchesColor = variant.attributes.some(attr => {
+            const optionName = attr.option.toLowerCase();
+            const attrValue = attr.value.toLowerCase();
+            const selectedColorLower = selectedColor.toLowerCase();
+
+            // Универсальная проверка для цветов (любое название атрибута, связанное с цветом)
+            const isColorAttribute = optionName.includes('цвет') || optionName.includes('color');
+            return isColorAttribute && attrValue === selectedColorLower;
+          });
         }
 
         // Проверяем размер, если он выбран
         if (selectedSize) {
-          matchesSize = variant.attributes.some(attr =>
-            attr.option.toLowerCase() === 'size' &&
-            attr.value.toLowerCase() === selectedSize.toLowerCase()
-          );
+          matchesSize = variant.attributes.some(attr => {
+            const optionName = attr.option.toLowerCase();
+            const attrValue = attr.value.toLowerCase();
+            const selectedSizeLower = selectedSize.toLowerCase();
+
+            // Универсальная проверка для размеров (любое название атрибута, связанное с размером)
+            const isSizeAttribute = optionName.includes('размер') || optionName.includes('size');
+            return isSizeAttribute && attrValue === selectedSizeLower;
+          });
         }
 
         return matchesColor && matchesSize;
@@ -85,29 +95,35 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
     if (matchingVariant) {
       setSelectedVariant(matchingVariant);
+    } else if (selectedColor || selectedSize) {
+      // Если не нашли точное совпадение, но есть выбранные атрибуты,
+      // ищем вариант с частичным совпадением
+      const partialMatch = product.variants.find(variant => {
+        if (!variant.attributes) return false;
+
+        return variant.attributes.some(attr => {
+          const optionName = attr.option.toLowerCase();
+          const attrValue = attr.value.toLowerCase();
+
+          if (selectedColor) {
+            const isColorAttribute = optionName.includes('цвет') || optionName.includes('color');
+            return isColorAttribute && attrValue === selectedColor.toLowerCase();
+          }
+          if (selectedSize) {
+            const isSizeAttribute = optionName.includes('размер') || optionName.includes('size');
+            return isSizeAttribute && attrValue === selectedSize.toLowerCase();
+          }
+          return false;
+        });
+      });
+
+      if (partialMatch) {
+        setSelectedVariant(partialMatch);
+      }
     }
   }, [selectedColor, selectedSize, product.variants]);
 
-  // Автоматический выбор цвета и размера на основе выбранного варианта
-  useEffect(() => {
-    if (selectedVariant?.attributes) {
-      // Извлекаем цвет из атрибутов варианта
-      const colorAttr = selectedVariant.attributes.find(attr =>
-        attr.option.toLowerCase() === 'color'
-      );
-      if (colorAttr && !selectedColor) {
-        setSelectedColor(colorAttr.value);
-      }
 
-      // Извлекаем размер из атрибутов варианта
-      const sizeAttr = selectedVariant.attributes.find(attr =>
-        attr.option.toLowerCase() === 'size'
-      );
-      if (sizeAttr && !selectedSize) {
-        setSelectedSize(sizeAttr.value);
-      }
-    }
-  }, [selectedVariant, selectedColor, selectedSize]);
 
   // Используем цену из выбранного варианта или основную цену продукта
   const currentPrice = selectedVariant?.price || product.salePrice || product.basePrice || 0
@@ -122,26 +138,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
   // Получаем URL изображений для галереи
   const imageUrls = product.images.map(img => img.url)
 
-  const handleVariantSelect = (variant: any) => {
-    setSelectedVariant(variant)
 
-    // Обновляем выбранные цвет и размер на основе атрибутов варианта
-    if (variant.attributes) {
-      const colorAttr = variant.attributes.find((attr: any) =>
-        attr.option.toLowerCase() === 'color'
-      );
-      if (colorAttr) {
-        setSelectedColor(colorAttr.value);
-      }
-
-      const sizeAttr = variant.attributes.find((attr: any) =>
-        attr.option.toLowerCase() === 'size'
-      );
-      if (sizeAttr) {
-        setSelectedSize(sizeAttr.value);
-      }
-    }
-  }
 
   // Функция для получения объекта цвета по имени
   const getColorObject = (colorName: string) => {
@@ -205,6 +202,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                 </span>
               )}
             </div>
+
           </div>
         </div>
 
