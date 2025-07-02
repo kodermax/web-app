@@ -49,10 +49,12 @@ export function useAuth() {
   // Регистрация
   const signUp = async (data: RegisterFormValues) => {
     try {
+      const fullName = data.lastName ? `${data.firstName} ${data.lastName}` : data.firstName;
+
       await authClient.signUp.email({
         email: data.email,
         password: data.password,
-        name: `${data.firstName} ${data.lastName}`,
+        name: fullName,
         callbackURL: "/auth/verify-request",
       }, {
         onSuccess: () => {

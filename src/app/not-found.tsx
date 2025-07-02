@@ -3,13 +3,11 @@
 import Link from "next/link"
 import { Home, Search, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import Header from "@/components/header"
 import Footer from "@/components/footer"
 
 export default function NotFound() {
   return (
     <div className="min-h-screen">
-      <Header />
       <main className="container mx-auto px-4 py-16">
         <div className="text-center space-y-8 max-w-2xl mx-auto">
           <div className="space-y-4">
