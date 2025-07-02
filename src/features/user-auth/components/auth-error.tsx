@@ -2,18 +2,31 @@
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { AlertCircle } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
 
 interface AuthErrorProps {
     error: string | null
+    className?: string
 }
 
-export function AuthError({ error }: AuthErrorProps) {
-    if (!error) return null
-
+export function AuthError({ error, className = "" }: AuthErrorProps) {
     return (
-        <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{error}</AlertDescription>
-        </Alert>
+        <AnimatePresence>
+            {error && (
+                <motion.div
+                    initial={{ opacity: 0, y: -10, height: 0 }}
+                    animate={{ opacity: 1, y: 0, height: "auto" }}
+                    exit={{ opacity: 0, y: -10, height: 0 }}
+                    transition={{ duration: 0.2, ease: "easeOut" }}
+                >
+                    <Alert variant="destructive" className={className}>
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertDescription>
+                            {error}
+                        </AlertDescription>
+                    </Alert>
+                </motion.div>
+            )}
+        </AnimatePresence>
     )
 } 

@@ -1,9 +1,10 @@
 'use client'
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { authClient } from "@qco/web-auth/client";
 import type { LoginFormValues, RegisterFormValues } from "@qco/web-validators";
 import { useSession } from "./use-session";
+import { authClient } from "@/lib/auth-client";
+
 
 export function useAuth() {
   const router = useRouter();
@@ -11,13 +12,14 @@ export function useAuth() {
   const { session, sessionLoading: isSessionLoading } = useSession();
 
   // Вход в систему
-  const signIn = async (data: LoginFormValues) => {
-    await authClient.signIn.email(
-      {
+  const signIn = async (data: LoginFormValues): Promise<void> => {
+    try {
+      await authClient.signIn.email({
         email: data.email,
         password: data.password,
-      },
-      {
+        callbackURL: "/profile",
+        rememberMe: false,
+      }, {
         onSuccess: () => {
           toast.success("Вход выполнен", {
             description: "Добро пожаловать в Eleganter!",
@@ -31,48 +33,70 @@ export function useAuth() {
             router.push("/profile");
           }
         },
-        onError: (ctx: any) => {
+        onError: (ctx) => {
           if (ctx.error.status === 403) {
-            toast.error("Подтвердите email", {
-              description: "Пожалуйста, подтвердите свой адрес электронной почты перед входом.",
-            });
+            throw { status: 403, message: "Пожалуйста, подтвердите ваш email перед входом в систему" };
           } else {
-            toast.error("Ошибка входа", {
-              description: ctx.error.message || "Неверный email или пароль. Пожалуйста, попробуйте снова.",
-            });
+            throw { status: 401, message: "Неверный email или пароль. Пожалуйста, проверьте введенные данные и попробуйте снова" };
           }
         },
-      }
-    );
+      });
+    } catch (error: any) {
+      throw error;
+    }
   };
 
   // Регистрация
   const signUp = async (data: RegisterFormValues) => {
-    await authClient.signUp.email(
-      {
+    try {
+      await authClient.signUp.email({
         email: data.email,
         password: data.password,
         name: `${data.firstName} ${data.lastName}`,
-      },
-      {
+        callbackURL: "/auth/verify-request",
+      }, {
         onSuccess: () => {
           toast.success("Регистрация успешна", {
             description: "Пожалуйста, проверьте вашу почту для подтверждения email.",
           });
           router.push("/auth/verify-request");
         },
-        onError: (ctx: any) => {
+        onError: (ctx) => {
           toast.error("Ошибка регистрации", {
             description: ctx.error.message || "Произошла ошибка при регистрации.",
           });
         },
-      }
-    );
+      });
+    } catch (error: any) {
+      toast.error("Ошибка регистрации", {
+        description: error.message || "Произошла ошибка при регистрации.",
+      });
+    }
   };
 
   // Выход из системы
   const signOut = async () => {
-    await authClient.signOut();
+    try {
+      await authClient.signOut({
+        fetchOptions: {
+          onSuccess: () => {
+            toast.success("Выход выполнен", {
+              description: "Вы успешно вышли из системы.",
+            });
+            router.push("/auth/login");
+          },
+          onError: () => {
+            toast.error("Ошибка при выходе", {
+              description: "Произошла ошибка при выходе из системы.",
+            });
+          },
+        },
+      });
+    } catch (error) {
+      toast.error("Ошибка при выходе", {
+        description: "Произошла ошибка при выходе из системы.",
+      });
+    }
   };
 
   return {
