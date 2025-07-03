@@ -1,14 +1,19 @@
 import { useTRPC } from "@/trpc/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { CreateAddressInput } from "@qco/web-validators";
+import {
+  getAddressesInput,
+  createAddressInput,
+  updateAddressInput,
+  deleteAddressInput
+} from '@qco/web-validators/profile';
 
-export function useAddresses() {
+export function useAddresses(userId?: string) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
 
   // Получение адресов
-  const addressesQueryOptions = trpc.account.getAddresses.queryOptions(undefined, {
+  const addressesQueryOptions = trpc.profile.getAddresses.queryOptions({ userId }, {
     staleTime: 5 * 60 * 1000, // 5 минут
     gcTime: 10 * 60 * 1000, // 10 минут
   });
@@ -20,19 +25,16 @@ export function useAddresses() {
   } = useQuery(addressesQueryOptions);
 
   // Создание адреса
-  const createAddressMutationOptions = trpc.account.createAddress.mutationOptions({
-    onSuccess: (newAddress) => {
-      // Инвалидируем кэш адресов
+  const createAddressMutationOptions = trpc.profile.createAddress.mutationOptions({
+    onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: trpc.account.getAddresses.queryKey(),
+        queryKey: trpc.profile.getAddresses.queryKey(),
       });
-
       toast.success("Адрес добавлен", {
         description: "Новый адрес успешно сохранен",
       });
     },
     onError: (error: any) => {
-      console.error("Failed to create address:", error);
       toast.error("Ошибка", {
         description: error.message || "Не удалось добавить адрес",
       });
@@ -43,20 +45,38 @@ export function useAddresses() {
     createAddressMutationOptions,
   );
 
-  // Удаление адреса
-  const deleteAddressMutationOptions = trpc.account.deleteAddress.mutationOptions({
-    onSuccess: (result) => {
-      // Инвалидируем кэш адресов
+  // Обновление адреса
+  const updateAddressMutationOptions = trpc.profile.updateAddress.mutationOptions({
+    onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: trpc.account.getAddresses.queryKey(),
+        queryKey: trpc.profile.getAddresses.queryKey(),
       });
-
-      toast.success("Адрес удален", {
-        description: result.message,
+      toast.success("Адрес обновлен", {
+        description: "Адрес успешно изменен",
       });
     },
     onError: (error: any) => {
-      console.error("Failed to delete address:", error);
+      toast.error("Ошибка", {
+        description: error.message || "Не удалось обновить адрес",
+      });
+    },
+  });
+
+  const { mutate: updateAddress, isPending: isUpdating } = useMutation(
+    updateAddressMutationOptions,
+  );
+
+  // Удаление адреса
+  const deleteAddressMutationOptions = trpc.profile.deleteAddress.mutationOptions({
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: trpc.profile.getAddresses.queryKey(),
+      });
+      toast.success("Адрес удален", {
+        description: "Адрес успешно удален",
+      });
+    },
+    onError: (error: any) => {
       toast.error("Ошибка", {
         description: error.message || "Не удалось удалить адрес",
       });
@@ -73,6 +93,8 @@ export function useAddresses() {
     addressesError,
     createAddress,
     isCreating,
+    updateAddress,
+    isUpdating,
     deleteAddress,
     isDeleting,
   };

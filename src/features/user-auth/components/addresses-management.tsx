@@ -26,7 +26,7 @@ import {
     Edit,
     Star
 } from "lucide-react";
-import { addressFormSchema, type AddressFormValues } from "../schemas/address";
+import { createAddressInput, type AddressFormValues } from "../schemas/address";
 import { useAddresses } from "../hooks/use-addresses";
 import type { AccountAddress } from "@qco/web-validators";
 
@@ -37,14 +37,17 @@ export function AddressesManagement() {
         addressesError,
         createAddress,
         isCreating,
+        updateAddress,
+        isUpdating,
         deleteAddress,
         isDeleting
     } = useAddresses();
 
     const [isAddingNew, setIsAddingNew] = useState(false);
+    const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
 
     const form = useForm<AddressFormValues>({
-        resolver: zodResolver(addressFormSchema),
+        resolver: zodResolver(createAddressInput),
         defaultValues: {
             addressLine1: "",
             addressLine2: "",
@@ -57,13 +60,40 @@ export function AddressesManagement() {
     });
 
     function onSubmit(values: AddressFormValues) {
-        createAddress(values, {
-            onSuccess: () => {
-                form.reset();
-                setIsAddingNew(false);
-            },
-        });
+        if (editingAddressId) {
+            updateAddress({ id: editingAddressId, ...values }, {
+                onSuccess: () => {
+                    form.reset();
+                    setEditingAddressId(null);
+                },
+            });
+        } else {
+            createAddress(values, {
+                onSuccess: () => {
+                    form.reset();
+                    setIsAddingNew(false);
+                },
+            });
+        }
     }
+
+    const handleEditAddress = (address: AccountAddress) => {
+        setEditingAddressId(address.id);
+        form.reset({
+            addressLine1: address.addressLine1,
+            addressLine2: address.addressLine2 || "",
+            city: address.city,
+            postalCode: address.postalCode,
+            country: address.country,
+            isPrimary: address.isPrimary,
+            notes: address.notes || "",
+        });
+    };
+
+    const handleCancelEdit = () => {
+        setEditingAddressId(null);
+        form.reset();
+    };
 
     const handleDeleteAddress = (addressId: string) => {
         if (confirm("Вы уверены, что хотите удалить этот адрес?")) {
@@ -115,7 +145,7 @@ export function AddressesManagement() {
                         </div>
                         <Button
                             onClick={() => setIsAddingNew(true)}
-                            disabled={isAddingNew}
+                            disabled={isAddingNew || !!editingAddressId}
                         >
                             <Plus className="mr-2 h-4 w-4" />
                             Добавить адрес
@@ -124,11 +154,13 @@ export function AddressesManagement() {
                 </CardHeader>
 
                 <CardContent className="space-y-4">
-                    {/* Форма добавления нового адреса */}
-                    {isAddingNew && (
+                    {/* Форма добавления/редактирования адреса */}
+                    {(isAddingNew || editingAddressId) && (
                         <Card className="border-dashed">
                             <CardHeader>
-                                <CardTitle className="text-lg">Новый адрес</CardTitle>
+                                <CardTitle className="text-lg">
+                                    {editingAddressId ? "Редактировать адрес" : "Новый адрес"}
+                                </CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <Form {...form}>
@@ -246,14 +278,14 @@ export function AddressesManagement() {
                                         />
 
                                         <div className="flex gap-2">
-                                            <Button type="submit" disabled={isCreating}>
-                                                {isCreating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                                Сохранить адрес
+                                            <Button type="submit" disabled={isCreating || isUpdating}>
+                                                {(isCreating || isUpdating) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                                {editingAddressId ? "Сохранить изменения" : "Сохранить адрес"}
                                             </Button>
                                             <Button
                                                 type="button"
                                                 variant="outline"
-                                                onClick={() => {
+                                                onClick={editingAddressId ? handleCancelEdit : () => {
                                                     setIsAddingNew(false);
                                                     form.reset();
                                                 }}
@@ -303,7 +335,12 @@ export function AddressesManagement() {
                                             </div>
 
                                             <div className="flex gap-2">
-                                                <Button size="sm" variant="outline">
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() => handleEditAddress(address)}
+                                                    disabled={!!editingAddressId}
+                                                >
                                                     <Edit className="h-4 w-4" />
                                                 </Button>
                                                 <Button

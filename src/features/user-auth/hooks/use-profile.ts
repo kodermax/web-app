@@ -2,13 +2,14 @@ import { useTRPC } from "@/trpc/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { UpdateProfileInput, AccountProfile } from "@qco/web-validators";
+import { getProfileInput, updateProfileInput } from '@qco/web-validators/profile';
 
-export function useProfile() {
+export function useProfile(userId?: string) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
 
   // Получение профиля
-  const profileQueryOptions = trpc.account.getProfile.queryOptions(undefined, {
+  const profileQueryOptions = trpc.profile.getProfile.queryOptions({ userId }, {
     staleTime: 5 * 60 * 1000, // 5 минут
     gcTime: 10 * 60 * 1000, // 10 минут
   });
@@ -20,16 +21,16 @@ export function useProfile() {
   } = useQuery(profileQueryOptions);
 
   // Обновление профиля
-  const updateProfileMutationOptions = trpc.account.updateProfile.mutationOptions({
-    onSuccess: (updatedProfile: AccountProfile) => {
+  const updateProfileMutationOptions = trpc.profile.updateProfile.mutationOptions({
+    onSuccess: (updatedProfile: any) => {
       // Инвалидируем кэш профиля
       queryClient.invalidateQueries({
-        queryKey: trpc.account.getProfile.queryKey(),
+        queryKey: trpc.profile.getProfile.queryKey(),
       });
 
       // Обновляем данные в кэше
       queryClient.setQueryData(
-        trpc.account.getProfile.queryKey(),
+        trpc.profile.getProfile.queryKey({ userId }),
         updatedProfile,
       );
 
@@ -56,4 +57,18 @@ export function useProfile() {
     updateProfile,
     isUpdating,
   };
+}
+
+export function useUpdateProfile() {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: typeof updateProfileInput._type) =>
+      trpc.profile.updateProfile.mutate(data),
+    onSuccess: () => {
+      // Инвалидируем кэш профиля
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+    },
+  });
 } 
