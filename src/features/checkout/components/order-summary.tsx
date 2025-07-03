@@ -1,0 +1,107 @@
+"use client"
+
+import { Loader2 } from "lucide-react"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import Image from "next/image"
+import type { UseFormReturn } from "react-hook-form"
+
+interface OrderSummaryProps {
+    form: UseFormReturn<any>
+    cart: any
+    shippingMethods: Array<{
+        id: string
+        name: string
+        description: string
+        price: number
+        estimatedDelivery: string
+    }>
+    isCreatingOrder: boolean
+}
+
+export function OrderSummary({ form, cart, shippingMethods, isCreatingOrder }: OrderSummaryProps) {
+    // Вычисляем общую стоимость
+    const subtotal = cart?.items.reduce((sum: number, item: any) => {
+        const price = typeof item.price === "string" ? Number.parseFloat(item.price) : item.price
+        return sum + price * item.quantity
+    }, 0) || 0
+
+    const selectedShippingMethod = shippingMethods.find(m => m.id === form.watch("shippingMethod"))
+    const shippingCost = selectedShippingMethod?.price || 0
+    const total = subtotal + shippingCost
+
+    return (
+        <Card className="sticky top-4">
+            <CardHeader>
+                <CardTitle>Ваш заказ</CardTitle>
+                <CardDescription>Проверьте детали заказа</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {/* Order Items */}
+                <div className="space-y-3">
+                    {cart?.items.map((item: any) => (
+                        <div key={item.id} className="flex gap-3 items-start">
+                            <div className="relative w-12 h-16 bg-gray-100 rounded overflow-hidden flex-shrink-0">
+                                <Image
+                                    src={item.product?.mainImage || "/placeholder.svg?height=64&width=48"}
+                                    alt={item.product?.name || "Товар"}
+                                    fill
+                                    className="object-cover"
+                                />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <h4 className="font-medium text-sm truncate">{item.product?.name || "Товар"}</h4>
+                                {item.variant && (
+                                    <p className="text-xs text-muted-foreground">
+                                        Вариант: {item.variant.name}
+                                    </p>
+                                )}
+                                <p className="text-xs text-muted-foreground">Количество: {item.quantity}</p>
+                            </div>
+                            <span className="font-medium text-sm">
+                                {typeof item.price === "string" ? Number.parseFloat(item.price) : item.price} ₽
+                            </span>
+                        </div>
+                    ))}
+                </div>
+
+                <div className="border-t pt-4 space-y-2">
+                    <div className="flex justify-between text-sm">
+                        <span>Товары ({cart?.itemCount || 0} шт.)</span>
+                        <span>{subtotal} ₽</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                        <span>Доставка</span>
+                        <span>
+                            {shippingCost === 0 ? "Бесплатно" : `${shippingCost} ₽`}
+                        </span>
+                    </div>
+                </div>
+
+                <div className="border-t pt-4">
+                    <div className="flex justify-between font-bold text-lg">
+                        <span>Итого к оплате</span>
+                        <span>{total} ₽</span>
+                    </div>
+                </div>
+            </CardContent>
+            <CardFooter>
+                <Button
+                    type="submit"
+                    className="w-full"
+                    size="lg"
+                    disabled={isCreatingOrder}
+                >
+                    {isCreatingOrder ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Создание заказа...
+                        </>
+                    ) : (
+                        "Оформить заказ"
+                    )}
+                </Button>
+            </CardFooter>
+        </Card>
+    )
+} 
