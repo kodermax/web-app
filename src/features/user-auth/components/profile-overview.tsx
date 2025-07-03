@@ -7,25 +7,25 @@ export function ProfileOverview() {
   return (
     <Card className="border bg-card text-card-foreground shadow-sm">
       <CardHeader>
-        <CardTitle>Profile Overview</CardTitle>
-        <CardDescription>Manage your profile information and settings.</CardDescription>
+        <CardTitle>Обзор профиля</CardTitle>
+        <CardDescription>Управляйте информацией профиля и настройками.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         <div className="grid gap-2">
-          <Label htmlFor="name">Name</Label>
-          <Input id="name" defaultValue="John Doe" />
+          <Label htmlFor="name">Имя</Label>
+          <Input id="name" defaultValue="Иван Иванов" />
         </div>
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" defaultValue="john.doe@example.com" />
+          <Input id="email" defaultValue="ivan.ivanov@example.com" />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="bio">Bio</Label>
-          <Input id="bio" defaultValue="A short bio about yourself." />
+          <Label htmlFor="bio">О себе</Label>
+          <Input id="bio" defaultValue="Краткая информация о себе." />
         </div>
       </CardContent>
       <CardFooter className="flex justify-end">
-        <Button>Update Profile</Button>
+        <Button>Обновить профиль</Button>
       </CardFooter>
     </Card>
   )
