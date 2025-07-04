@@ -1,12 +1,7 @@
 import { useTRPC } from "@/trpc/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  getAddressesInput,
-  createAddressInput,
-  updateAddressInput,
-  deleteAddressInput
-} from '@qco/web-validators/profile';
+
 
 export function useAddresses(userId?: string) {
   const trpc = useTRPC();

@@ -1,0 +1,82 @@
+"use client"
+
+import React from "react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Separator } from "@/components/ui/separator"
+import { Settings, Bell, Shield, User } from "lucide-react"
+import { AccountSettingsForm } from "./account-settings-form"
+import { NotificationSettingsForm } from "./notification-settings-form"
+import { ChangePasswordForm } from "./change-password-form"
+
+export function SettingsPage() {
+    return (
+        <div className="space-y-6">
+            <div>
+                <h2 className="text-2xl font-bold mb-2">Настройки</h2>
+                <p className="text-muted-foreground">Управляйте настройками вашего аккаунта</p>
+            </div>
+
+            <Tabs defaultValue="account" className="space-y-6">
+                <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="account" className="flex items-center gap-2">
+                        <User className="h-4 w-4" />
+                        Аккаунт
+                    </TabsTrigger>
+                    <TabsTrigger value="notifications" className="flex items-center gap-2">
+                        <Bell className="h-4 w-4" />
+                        Уведомления
+                    </TabsTrigger>
+                    <TabsTrigger value="security" className="flex items-center gap-2">
+                        <Shield className="h-4 w-4" />
+                        Безопасность
+                    </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="account" className="space-y-6">
+                    <AccountSettingsForm />
+                </TabsContent>
+
+                <TabsContent value="notifications" className="space-y-6">
+                    <NotificationSettingsForm />
+                </TabsContent>
+
+                <TabsContent value="security" className="space-y-6">
+                    <ChangePasswordForm />
+
+                    <Separator />
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Дополнительная безопасность</CardTitle>
+                            <CardDescription>
+                                Дополнительные настройки для защиты вашего аккаунта
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="rounded-lg border p-4">
+                                <h4 className="font-medium mb-2">Двухфакторная аутентификация</h4>
+                                <p className="text-sm text-muted-foreground mb-3">
+                                    Добавьте дополнительный уровень защиты к вашему аккаунту
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    Функция будет доступна в ближайшее время
+                                </p>
+                            </div>
+
+                            <div className="rounded-lg border p-4">
+                                <h4 className="font-medium mb-2">Активные сессии</h4>
+                                <p className="text-sm text-muted-foreground mb-3">
+                                    Просматривайте и управляйте активными сессиями
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    Функция будет доступна в ближайшее время
+                                </p>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+            </Tabs>
+        </div>
+    )
+} 
