@@ -76,16 +76,16 @@ export default function ProductImageGallery({ images, productName }: ProductImag
               <Expand className="h-4 w-4" />
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-6xl max-h-[90vh] p-0 bg-transparent border-0 shadow-none">
+          <DialogContent className="max-w-none max-h-none w-screen h-screen p-0 bg-black/95 border-0 shadow-none z-[150]">
             <div className="relative w-full h-full flex items-center justify-center">
               {/* Кнопка закрытия */}
               <Button
                 size="icon"
                 variant="secondary"
-                className="absolute top-4 right-4 z-10 bg-black/50 hover:bg-black/70 text-white border-0"
+                className="absolute top-6 right-6 z-20 bg-black/50 hover:bg-black/70 text-white border-0"
                 onClick={() => setIsModalOpen(false)}
               >
-                <X className="h-4 w-4" />
+                <X className="h-6 w-6" />
               </Button>
 
               {/* Навигационные кнопки */}
@@ -94,24 +94,24 @@ export default function ProductImageGallery({ images, productName }: ProductImag
                   <Button
                     size="icon"
                     variant="secondary"
-                    className="absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-black/50 hover:bg-black/70 text-white border-0"
+                    className="absolute left-8 top-1/2 -translate-y-1/2 z-20 bg-black/50 hover:bg-black/70 text-white border-0"
                     onClick={prevImage}
                   >
-                    <ChevronLeft className="h-6 w-6" />
+                    <ChevronLeft className="h-10 w-10" />
                   </Button>
                   <Button
                     size="icon"
                     variant="secondary"
-                    className="absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-black/50 hover:bg-black/70 text-white border-0"
+                    className="absolute right-8 top-1/2 -translate-y-1/2 z-20 bg-black/50 hover:bg-black/70 text-white border-0"
                     onClick={nextImage}
                   >
-                    <ChevronRight className="h-6 w-6" />
+                    <ChevronRight className="h-10 w-10" />
                   </Button>
                 </>
               )}
 
               {/* Увеличенное изображение */}
-              <div className="relative w-full h-full flex items-center justify-center p-8">
+              <div className="relative w-3/4 h-3/4 flex items-center justify-center p-8">
                 <Image
                   src={images[currentImage] || "/placeholder.svg"}
                   alt={`${productName} - изображение ${currentImage + 1}`}
@@ -124,12 +124,12 @@ export default function ProductImageGallery({ images, productName }: ProductImag
 
               {/* Индикаторы в модальном окне */}
               {images.length > 1 && (
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+                <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3 z-20">
                   {images.map((_, index) => (
                     <button
                       key={index}
                       onClick={() => setCurrentImage(index)}
-                      className={`w-3 h-3 rounded-full transition-colors ${index === currentImage ? "bg-white" : "bg-white/50 hover:bg-white/75"
+                      className={`w-4 h-4 rounded-full transition-colors ${index === currentImage ? "bg-white" : "bg-white/50 hover:bg-white/75"
                         }`}
                     />
                   ))}
@@ -138,7 +138,7 @@ export default function ProductImageGallery({ images, productName }: ProductImag
 
               {/* Счетчик изображений */}
               {images.length > 1 && (
-                <div className="absolute top-4 left-4 z-10 text-white text-sm bg-black/50 px-2 py-1 rounded">
+                <div className="absolute top-6 left-6 z-20 text-white text-lg bg-black/50 px-3 py-2 rounded">
                   {currentImage + 1} / {images.length}
                 </div>
               )}
