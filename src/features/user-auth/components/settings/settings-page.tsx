@@ -4,9 +4,8 @@ import React from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Settings, Bell, Shield, User } from "lucide-react"
+import { Settings, Shield, User } from "lucide-react"
 import { AccountSettingsForm } from "./account-settings-form"
-import { NotificationSettingsForm } from "./notification-settings-form"
 import { ChangePasswordForm } from "./change-password-form"
 
 export function SettingsPage() {
@@ -18,14 +17,10 @@ export function SettingsPage() {
             </div>
 
             <Tabs defaultValue="account" className="space-y-6">
-                <TabsList className="grid w-full grid-cols-3">
+                <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="account" className="flex items-center gap-2">
                         <User className="h-4 w-4" />
                         Аккаунт
-                    </TabsTrigger>
-                    <TabsTrigger value="notifications" className="flex items-center gap-2">
-                        <Bell className="h-4 w-4" />
-                        Уведомления
                     </TabsTrigger>
                     <TabsTrigger value="security" className="flex items-center gap-2">
                         <Shield className="h-4 w-4" />
@@ -35,10 +30,6 @@ export function SettingsPage() {
 
                 <TabsContent value="account" className="space-y-6">
                     <AccountSettingsForm />
-                </TabsContent>
-
-                <TabsContent value="notifications" className="space-y-6">
-                    <NotificationSettingsForm />
                 </TabsContent>
 
                 <TabsContent value="security" className="space-y-6">

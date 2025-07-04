@@ -18,7 +18,6 @@ export function useAddresses(userId?: string) {
     isPending: addressesLoading,
     error: addressesError,
   } = useQuery(addressesQueryOptions);
-
   // Создание адреса
   const createAddressMutationOptions = trpc.profile.createAddress.mutationOptions({
     onSuccess: () => {

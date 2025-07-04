@@ -5,30 +5,24 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTRPC } from "@/trpc/react"
-import { updateAccountSettingsInput } from "@qco/web-validators/profile"
+import { updateProfileInput } from "@qco/web-validators/profile"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
+import { Input } from "@/components/ui/input"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Separator } from "@/components/ui/separator"
-import { Loader2, Save } from "lucide-react"
+import { Loader2, Save, User } from "lucide-react"
 
-type AccountSettingsFormValues = {
-    language: "ru" | "en"
-    currency: "RUB" | "USD" | "EUR"
-    timezone: string
-    privacyLevel: "public" | "private" | "friends"
-    twoFactorEnabled: boolean
+type ProfileFormValues = {
+    firstName: string
+    lastName: string
+    phone?: string
 }
 
 type FormData = {
-    language?: "ru" | "en"
-    currency?: "RUB" | "USD" | "EUR"
-    timezone?: string
-    privacyLevel?: "public" | "private" | "friends"
-    twoFactorEnabled?: boolean
+    firstName: string
+    lastName: string
+    phone?: string
 }
 
 const timezones = [
@@ -42,38 +36,40 @@ export function AccountSettingsForm() {
     const trpc = useTRPC()
     const queryClient = useQueryClient()
 
-    const { data: settings, isLoading } = useQuery(
-        trpc.profile.getAccountSettings.queryOptions({})
+    const { data: profile, isLoading } = useQuery(
+        trpc.profile.getProfile.queryOptions({})
     )
 
     const { mutate, isPending, error } = useMutation(
-        trpc.profile.updateAccountSettings.mutationOptions({
+        trpc.profile.updateProfile.mutationOptions({
             onSuccess: () => {
-                queryClient.invalidateQueries(trpc.profile.getAccountSettings.queryFilter())
+                queryClient.invalidateQueries(trpc.profile.getProfile.queryFilter())
             },
         })
     )
 
     const form = useForm<FormData>({
-        resolver: zodResolver(updateAccountSettingsInput),
+        resolver: zodResolver(updateProfileInput),
         defaultValues: {
-            language: "ru",
-            currency: "RUB",
-            timezone: "Europe/Moscow",
-            privacyLevel: "private",
-            twoFactorEnabled: false,
+            firstName: "",
+            lastName: "",
+            phone: "",
         },
     })
 
     // Обновляем значения формы когда данные загружены
     React.useEffect(() => {
-        if (settings) {
-            form.reset(settings)
+        if (profile) {
+            form.reset({
+                firstName: (profile as any).firstName || "",
+                lastName: (profile as any).lastName || "",
+                phone: (profile as any).phone || "",
+            })
         }
-    }, [settings, form])
+    }, [profile, form])
 
     const onSubmit = (data: FormData) => {
-        mutate(data as AccountSettingsFormValues)
+        mutate(data as ProfileFormValues)
     }
 
     if (isLoading) {
@@ -81,12 +77,12 @@ export function AccountSettingsForm() {
             <Card>
                 <CardHeader>
                     <CardTitle>Настройки аккаунта</CardTitle>
-                    <CardDescription>Управляйте основными настройками вашего аккаунта</CardDescription>
+                    <CardDescription>Управляйте основной информацией профиля</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="flex items-center space-x-2">
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Загрузка настроек...</span>
+                        <span>Загрузка профиля...</span>
                     </div>
                 </CardContent>
             </Card>
@@ -97,7 +93,7 @@ export function AccountSettingsForm() {
         <Card>
             <CardHeader>
                 <CardTitle>Настройки аккаунта</CardTitle>
-                <CardDescription>Управляйте основными настройками вашего аккаунта</CardDescription>
+                <CardDescription>Управляйте основной информацией профиля</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
@@ -111,23 +107,18 @@ export function AccountSettingsForm() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <FormField
                                 control={form.control}
-                                name="language"
+                                name="firstName"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Язык</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                            <FormControl>
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Выберите язык" />
-                                                </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                <SelectItem value="ru">Русский</SelectItem>
-                                                <SelectItem value="en">English</SelectItem>
-                                            </SelectContent>
-                                        </Select>
+                                        <FormLabel>Имя</FormLabel>
+                                        <FormControl>
+                                            <Input
+                                                placeholder="Введите ваше имя"
+                                                {...field}
+                                            />
+                                        </FormControl>
                                         <FormDescription>
-                                            Язык интерфейса сайта
+                                            Ваше имя для отображения в профиле
                                         </FormDescription>
                                         <FormMessage />
                                     </FormItem>
@@ -136,24 +127,18 @@ export function AccountSettingsForm() {
 
                             <FormField
                                 control={form.control}
-                                name="currency"
+                                name="lastName"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Валюта</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                            <FormControl>
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Выберите валюту" />
-                                                </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                <SelectItem value="RUB">Рубль (₽)</SelectItem>
-                                                <SelectItem value="USD">Доллар ($)</SelectItem>
-                                                <SelectItem value="EUR">Евро (€)</SelectItem>
-                                            </SelectContent>
-                                        </Select>
+                                        <FormLabel>Фамилия</FormLabel>
+                                        <FormControl>
+                                            <Input
+                                                placeholder="Введите вашу фамилию"
+                                                {...field}
+                                            />
+                                        </FormControl>
                                         <FormDescription>
-                                            Валюта для отображения цен
+                                            Ваша фамилия для отображения в профиле
                                         </FormDescription>
                                         <FormMessage />
                                     </FormItem>
@@ -163,77 +148,20 @@ export function AccountSettingsForm() {
 
                         <FormField
                             control={form.control}
-                            name="timezone"
+                            name="phone"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Часовой пояс</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                        <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Выберите часовой пояс" />
-                                            </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                            {timezones.map((tz) => (
-                                                <SelectItem key={tz.value} value={tz.value}>
-                                                    {tz.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <FormDescription>
-                                        Часовой пояс для корректного отображения времени
-                                    </FormDescription>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-
-                        <Separator />
-
-                        <FormField
-                            control={form.control}
-                            name="privacyLevel"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Уровень приватности</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                        <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Выберите уровень приватности" />
-                                            </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                            <SelectItem value="private">Приватный</SelectItem>
-                                            <SelectItem value="friends">Только друзья</SelectItem>
-                                            <SelectItem value="public">Публичный</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <FormDescription>
-                                        Кто может видеть ваш профиль и активность
-                                    </FormDescription>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-
-                        <FormField
-                            control={form.control}
-                            name="twoFactorEnabled"
-                            render={({ field }) => (
-                                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                                    <div className="space-y-0.5">
-                                        <FormLabel className="text-base">Двухфакторная аутентификация</FormLabel>
-                                        <FormDescription>
-                                            Дополнительная защита вашего аккаунта
-                                        </FormDescription>
-                                    </div>
+                                    <FormLabel>Номер телефона</FormLabel>
                                     <FormControl>
-                                        <Switch
-                                            checked={field.value}
-                                            onCheckedChange={field.onChange}
+                                        <Input
+                                            placeholder="+7 (999) 123-45-67"
+                                            {...field}
                                         />
                                     </FormControl>
+                                    <FormDescription>
+                                        Номер телефона для связи (необязательно)
+                                    </FormDescription>
+                                    <FormMessage />
                                 </FormItem>
                             )}
                         />
@@ -247,7 +175,7 @@ export function AccountSettingsForm() {
                             ) : (
                                 <>
                                     <Save className="mr-2 h-4 w-4" />
-                                    Сохранить настройки
+                                    Сохранить изменения
                                 </>
                             )}
                         </Button>

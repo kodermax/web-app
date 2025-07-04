@@ -28,7 +28,6 @@ import {
 } from "lucide-react";
 import { addressFormSchema, type AddressFormValues } from "../schemas/address";
 import { useAddresses } from "../hooks/use-addresses";
-import type { AccountAddress } from "@qco/web-validators";
 
 export function AddressesManagement() {
     const {
@@ -77,7 +76,7 @@ export function AddressesManagement() {
         }
     }
 
-    const handleEditAddress = (address: AccountAddress) => {
+    const handleEditAddress = (address: any) => {
         setEditingAddressId(address.id);
         form.reset({
             addressLine1: address.addressLine1,
@@ -302,7 +301,7 @@ export function AddressesManagement() {
                     {/* Список существующих адресов */}
                     <div className="space-y-4">
                         {addresses && addresses.length > 0 ? (
-                            addresses.map((address: AccountAddress) => (
+                            addresses.map((address) => (
                                 <Card key={address.id} className="relative">
                                     <CardContent className="pt-6">
                                         <div className="flex items-start justify-between">
