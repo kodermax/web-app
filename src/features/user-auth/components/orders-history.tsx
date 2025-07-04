@@ -8,89 +8,11 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-
-const orders = [
-  {
-    id: "ORD-2024-001",
-    date: "15 декабря 2024",
-    total: 89000,
-    status: "delivered",
-    statusText: "Доставлен",
-    items: [
-      {
-        id: "1",
-        name: "Элегантное черное платье",
-        brand: "CHANEL",
-        price: 89000,
-        image: "/placeholder.svg?height=80&width=80",
-        quantity: 1,
-      },
-    ],
-    trackingNumber: "RU123456789",
-  },
-  {
-    id: "ORD-2024-002",
-    date: "10 декабря 2024",
-    total: 156000,
-    status: "shipping",
-    statusText: "В пути",
-    items: [
-      {
-        id: "2",
-        name: "Кожаная сумка",
-        brand: "HERMÈS",
-        price: 156000,
-        image: "/placeholder.svg?height=80&width=80",
-        quantity: 1,
-      },
-    ],
-    trackingNumber: "RU987654321",
-    estimatedDelivery: "18 декабря 2024",
-  },
-  {
-    id: "ORD-2024-003",
-    date: "5 декабря 2024",
-    total: 70000,
-    status: "delivered",
-    statusText: "Доставлен",
-    items: [
-      {
-        id: "3",
-        name: "Шелковый шарф",
-        brand: "GUCCI",
-        price: 25000,
-        image: "/placeholder.svg?height=80&width=80",
-        quantity: 1,
-      },
-      {
-        id: "4",
-        name: "Золотые серьги",
-        brand: "TIFFANY & CO.",
-        price: 45000,
-        image: "/placeholder.svg?height=80&width=80",
-        quantity: 1,
-      },
-    ],
-    trackingNumber: "RU456789123",
-  },
-  {
-    id: "ORD-2024-004",
-    date: "1 декабря 2024",
-    total: 67000,
-    status: "processing",
-    statusText: "Обрабатывается",
-    items: [
-      {
-        id: "5",
-        name: "Классические туфли",
-        brand: "LOUBOUTIN",
-        price: 67000,
-        image: "/placeholder.svg?height=80&width=80",
-        quantity: 1,
-      },
-    ],
-  },
-]
+import { useTRPC } from "@/trpc/react"
+import { useQuery } from "@tanstack/react-query"
+import { OrdersFilterSchema, type AccountOrder } from "@qco/web-validators"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 
 const getStatusIcon = (status: string) => {
   switch (status) {
@@ -118,13 +40,45 @@ const getStatusColor = (status: string) => {
   }
 }
 
+const getStatusText = (status: string) => {
+  switch (status) {
+    case "processing":
+      return "Обрабатывается"
+    case "shipping":
+      return "В пути"
+    case "delivered":
+      return "Доставлен"
+    case "cancelled":
+      return "Отменен"
+    default:
+      return status
+  }
+}
+
+const formatDate = (date: Date) => {
+  return new Intl.DateTimeFormat("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(date))
+}
+
 export default function OrdersHistory() {
   const [selectedTab, setSelectedTab] = useState("all")
+  const trpc = useTRPC()
 
-  const filteredOrders = orders.filter((order) => {
-    if (selectedTab === "all") return true
-    return order.status === selectedTab
+  // Подготавливаем параметры для запроса
+  const filterParams = OrdersFilterSchema.parse({
+    status: selectedTab === "all" ? undefined : selectedTab,
+    sortBy: "date-desc",
+    limit: 20,
   })
+
+  // Получаем данные заказов через tRPC
+  const queryOptions = trpc.account.getOrders.queryOptions(filterParams)
+  const { data, isLoading, error } = useQuery(queryOptions)
+
+  const orders = data?.orders || []
 
   return (
     <div className="space-y-6">
@@ -142,7 +96,43 @@ export default function OrdersHistory() {
         </TabsList>
 
         <TabsContent value={selectedTab} className="space-y-4 mt-6">
-          {filteredOrders.length === 0 ? (
+          {isLoading ? (
+            // Skeleton loading state
+            ["a", "b", "c"].map((skeletonKey) => (
+              <Card key={`skeleton-${skeletonKey}`}>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-2">
+                      <Skeleton className="h-6 w-32" />
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                    <div className="text-right space-y-2">
+                      <Skeleton className="h-6 w-20" />
+                      <Skeleton className="h-5 w-16" />
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-4">
+                      <Skeleton className="w-16 h-16 rounded-md" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-4 w-3/4" />
+                        <Skeleton className="h-3 w-1/2" />
+                        <Skeleton className="h-3 w-1/3" />
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          ) : error ? (
+            <Alert variant="destructive">
+              <AlertDescription>
+                Ошибка при загрузке заказов. Пожалуйста, попробуйте позже.
+              </AlertDescription>
+            </Alert>
+          ) : orders.length === 0 ? (
             <Card>
               <CardContent className="text-center py-12">
                 <Package className="h-12 w-12 mx-auto text-gray-400 mb-4" />
@@ -150,18 +140,18 @@ export default function OrdersHistory() {
               </CardContent>
             </Card>
           ) : (
-            filteredOrders.map((order) => (
+            orders.map((order: AccountOrder) => (
               <Card key={order.id}>
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div>
-                      <CardTitle className="text-lg">{order.id}</CardTitle>
-                      <p className="text-sm text-muted-foreground">{order.date}</p>
+                      <CardTitle className="text-lg">{order.orderNumber}</CardTitle>
+                      <p className="text-sm text-muted-foreground">{formatDate(order.date)}</p>
                     </div>
                     <div className="text-right">
                       <Badge className={getStatusColor(order.status)}>
                         {getStatusIcon(order.status)}
-                        <span className="ml-1">{order.statusText}</span>
+                        <span className="ml-1">{getStatusText(order.status)}</span>
                       </Badge>
                       <p className="text-lg font-semibold mt-1">{order.total.toLocaleString("ru-RU")} ₽</p>
                     </div>
@@ -185,7 +175,6 @@ export default function OrdersHistory() {
                             <Link href={`/products/${item.id}`} className="font-medium hover:underline">
                               {item.name}
                             </Link>
-                            <p className="text-sm text-muted-foreground">{item.brand}</p>
                             <p className="text-sm">
                               {item.price.toLocaleString("ru-RU")} ₽ × {item.quantity}
                             </p>
@@ -200,11 +189,6 @@ export default function OrdersHistory() {
                         <div>
                           <p className="text-sm font-medium">Номер отслеживания</p>
                           <p className="text-sm text-muted-foreground">{order.trackingNumber}</p>
-                          {order.estimatedDelivery && (
-                            <p className="text-sm text-muted-foreground">
-                              Ожидаемая доставка: {order.estimatedDelivery}
-                            </p>
-                          )}
                         </div>
                         <div className="flex gap-2">
                           <Button variant="outline" size="sm">

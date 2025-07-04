@@ -6,13 +6,11 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import ProductCard from "@/features/products/components/product-card"
 import { useFavorites } from "@/features/favorites/hooks/use-favorites"
-import { useSession } from "@/features/user-auth/hooks/use-session"
 import Link from "next/link"
 
 export default function FavoritesPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const { favorites, isLoading, error, removeFromFavorites, clearFavorites, isLocal } = useFavorites()
-  const { isAuthenticated } = useSession()
 
   const removeFavorite = (productId: string) => {
     removeFromFavorites(productId)
