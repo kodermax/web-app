@@ -44,7 +44,11 @@ const fallbackSlides = [
   },
 ]
 
-export default function HeroSection() {
+interface HeroSectionProps {
+  categorySlug?: string; // Заменяем categoryId на categorySlug
+}
+
+export default function HeroSection({ categorySlug }: HeroSectionProps) {
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isAutoPlaying, setIsAutoPlaying] = useState(true)
 
@@ -55,6 +59,7 @@ export default function HeroSection() {
   const bannersQueryOptions = trpc.banners.getByPosition.queryOptions({
     position: "hero",
     section: "home",
+    categorySlug: categorySlug, // Передаем categorySlug если он есть
     limit: 10,
   });
 
