@@ -6,12 +6,12 @@ import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { User, ShoppingBag, Heart, MapPin, Settings, CreditCard, Bell } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { SignOutButton } from "./sign-out-button"
 import { useSession } from "../hooks/use-session"
+import { useProfileStats } from "../hooks/use-profile-stats"
 
-const menuItems = [
+const baseMenuItems = [
   {
     id: "overview",
     label: "Обзор",
@@ -23,14 +23,14 @@ const menuItems = [
     label: "Мои заказы",
     icon: ShoppingBag,
     href: "/profile/orders",
-    badge: 3,
+    badgeKey: "activeOrders",
   },
   {
     id: "favorites",
     label: "Избранное",
     icon: Heart,
     href: "/profile/favorites",
-    badge: 12,
+    badgeKey: "favorites",
   },
   {
     id: "addresses",
@@ -66,8 +66,15 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
   const pathname = usePathname()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const { session, sessionLoading } = useSession()
+  const { data: profileStats, isLoading: statsLoading } = useProfileStats()
 
-  if (sessionLoading) {
+  // Создаем динамические пункты меню с данными из API
+  const menuItems = baseMenuItems.map(item => ({
+    ...item,
+    badge: item.badgeKey && profileStats ? profileStats[item.badgeKey as keyof typeof profileStats] : undefined,
+  }))
+
+  if (sessionLoading || statsLoading) {
     return (
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
@@ -127,7 +134,7 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
                       <Icon className="h-4 w-4" />
                       <span>{item.label}</span>
                     </div>
-                    {item.badge && (
+                    {item.badge && item.badge > 0 && (
                       <span
                         className={`text-xs px-2 py-1 rounded-full ${isActive ? "bg-white text-black" : "bg-gray-200 text-gray-600"
                           }`}
