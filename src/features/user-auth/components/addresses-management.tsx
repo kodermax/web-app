@@ -19,6 +19,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
     Loader2,
     Plus,
     MapPin,
@@ -44,6 +55,7 @@ export function AddressesManagement() {
 
     const [isAddingNew, setIsAddingNew] = useState(false);
     const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
+    const [addressToDelete, setAddressToDelete] = useState<{ id: string; addressLine1: string } | null>(null);
 
     const form = useForm<AddressFormValues>({
         resolver: zodResolver(addressFormSchema),
@@ -94,10 +106,19 @@ export function AddressesManagement() {
         form.reset();
     };
 
-    const handleDeleteAddress = (addressId: string) => {
-        if (confirm("Вы уверены, что хотите удалить этот адрес?")) {
-            deleteAddress({ addressId });
+    const handleDeleteAddress = (address: { id: string; addressLine1: string }) => {
+        setAddressToDelete(address);
+    };
+
+    const confirmDelete = () => {
+        if (addressToDelete) {
+            deleteAddress({ addressId: addressToDelete.id });
+            setAddressToDelete(null);
         }
+    };
+
+    const cancelDelete = () => {
+        setAddressToDelete(null);
     };
 
     if (addressesLoading) {
@@ -345,7 +366,7 @@ export function AddressesManagement() {
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
-                                                    onClick={() => handleDeleteAddress(address.id)}
+                                                    onClick={() => handleDeleteAddress({ id: address.id, addressLine1: address.addressLine1 })}
                                                     disabled={isDeleting}
                                                 >
                                                     <Trash2 className="h-4 w-4" />
@@ -371,6 +392,28 @@ export function AddressesManagement() {
                     </div>
                 </CardContent>
             </Card>
+
+            {/* Модальное окно подтверждения удаления */}
+            <AlertDialog open={!!addressToDelete} onOpenChange={(open) => !open && setAddressToDelete(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Удалить адрес?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Вы уверены, что хотите удалить адрес "{addressToDelete?.addressLine1}"?
+                            Это действие нельзя отменить.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel onClick={cancelDelete}>Отмена</AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={confirmDelete}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                            Удалить
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 } 
