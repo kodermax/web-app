@@ -22,7 +22,8 @@ export const addressFormSchema = z.object({
     .max(100, "Название страны слишком длинное"),
   isPrimary: z
     .boolean()
-    .default(false),
+    .default(false)
+    .optional(),
   notes: z
     .string()
     .optional(),

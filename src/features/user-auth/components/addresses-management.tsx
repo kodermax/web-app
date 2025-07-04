@@ -26,7 +26,7 @@ import {
     Edit,
     Star
 } from "lucide-react";
-import { createAddressInput, type AddressFormValues } from "../schemas/address";
+import { addressFormSchema, type AddressFormValues } from "../schemas/address";
 import { useAddresses } from "../hooks/use-addresses";
 import type { AccountAddress } from "@qco/web-validators";
 
@@ -47,7 +47,7 @@ export function AddressesManagement() {
     const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
 
     const form = useForm<AddressFormValues>({
-        resolver: zodResolver(createAddressInput),
+        resolver: zodResolver(addressFormSchema),
         defaultValues: {
             addressLine1: "",
             addressLine2: "",
