@@ -12,17 +12,38 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from "@/components/ui/input"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Loader2, Save, User } from "lucide-react"
+import { CalendarIcon } from "lucide-react"
+import { format } from "date-fns"
+import { ru } from "date-fns/locale"
+import { Calendar } from "@/components/ui/calendar"
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
+import { cn } from "@/lib/utils"
 
 type ProfileFormValues = {
     firstName: string
     lastName: string
     phone?: string
+    dateOfBirth?: Date
+    gender?: string
 }
 
 type FormData = {
     firstName: string
     lastName: string
     phone?: string
+    dateOfBirth?: Date
+    gender?: string
 }
 
 const timezones = [
@@ -54,6 +75,8 @@ export function AccountSettingsForm() {
             firstName: "",
             lastName: "",
             phone: "",
+            dateOfBirth: undefined,
+            gender: undefined,
         },
     })
 
@@ -64,6 +87,8 @@ export function AccountSettingsForm() {
                 firstName: (profile as any).firstName || "",
                 lastName: (profile as any).lastName || "",
                 phone: (profile as any).phone || "",
+                dateOfBirth: (profile as any).dateOfBirth ? new Date((profile as any).dateOfBirth) : undefined,
+                gender: (profile as any).gender || undefined,
             })
         }
     }, [profile, form])
@@ -160,6 +185,77 @@ export function AccountSettingsForm() {
                                     </FormControl>
                                     <FormDescription>
                                         Номер телефона для связи (необязательно)
+                                    </FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+
+                        <FormField
+                            control={form.control}
+                            name="dateOfBirth"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-col">
+                                    <FormLabel>Дата рождения</FormLabel>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <FormControl>
+                                                <Button
+                                                    variant={"outline"}
+                                                    className={cn(
+                                                        "w-full pl-3 text-left font-normal",
+                                                        !field.value && "text-muted-foreground"
+                                                    )}
+                                                >
+                                                    {field.value ? (
+                                                        format(field.value, "PPP", { locale: ru })
+                                                    ) : (
+                                                        <span>Выберите дату</span>
+                                                    )}
+                                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                                </Button>
+                                            </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                            <Calendar
+                                                mode="single"
+                                                selected={field.value}
+                                                onSelect={field.onChange}
+                                                disabled={(date) =>
+                                                    date > new Date() || date < new Date("1900-01-01")
+                                                }
+                                                initialFocus
+                                            />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <FormDescription>
+                                        Дата рождения (необязательно)
+                                    </FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+
+                        <FormField
+                            control={form.control}
+                            name="gender"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Пол</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Выберите пол" />
+                                            </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            <SelectItem value="male">Мужской</SelectItem>
+                                            <SelectItem value="female">Женский</SelectItem>
+                                            <SelectItem value="other">Другой</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <FormDescription>
+                                        Пол (необязательно)
                                     </FormDescription>
                                     <FormMessage />
                                 </FormItem>

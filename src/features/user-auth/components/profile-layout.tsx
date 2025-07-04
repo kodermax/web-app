@@ -5,7 +5,7 @@ import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { User, ShoppingBag, Heart, MapPin, Settings, CreditCard, Bell } from "lucide-react"
+import { User, ShoppingBag, Heart, MapPin, Settings, Bell } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import { SignOutButton } from "./sign-out-button"
 import { useSession } from "../hooks/use-session"
@@ -37,12 +37,6 @@ const baseMenuItems = [
     label: "Адреса",
     icon: MapPin,
     href: "/profile/addresses",
-  },
-  {
-    id: "payment",
-    label: "Способы оплаты",
-    icon: CreditCard,
-    href: "/profile/payment",
   },
   {
     id: "notifications",
