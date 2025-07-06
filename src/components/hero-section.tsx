@@ -11,7 +11,8 @@ import { useQuery } from "@tanstack/react-query"
 const fallbackSlides = [
   {
     id: 1,
-    image: "/placeholder.svg?height=800&width=1200&text=Новая+коллекция+CHANEL",
+    desktopImage: "/placeholder.svg?height=800&width=1200&text=Новая+коллекция+CHANEL",
+    mobileImage: "/placeholder.svg?height=400&width=768&text=Новая+коллекция+CHANEL",
     title: "Новая коллекция CHANEL",
     subtitle: "ВЕСНА-ЛЕТО 2024",
     description: "Откройте для себя изысканные творения от легендарного французского дома моды",
@@ -22,7 +23,8 @@ const fallbackSlides = [
   },
   {
     id: 2,
-    image: "/placeholder.svg?height=800&width=1200&text=Эксклюзивные+сумки+HERMÈS",
+    desktopImage: "/placeholder.svg?height=800&width=1200&text=Эксклюзивные+сумки+HERMÈS",
+    mobileImage: "/placeholder.svg?height=400&width=768&text=Эксклюзивные+сумки+HERMÈS",
     title: "Эксклюзивные сумки HERMÈS",
     subtitle: "РУЧНАЯ РАБОТА",
     description: "Легендарные модели Birkin и Kelly от мастеров французского дома",
@@ -33,7 +35,8 @@ const fallbackSlides = [
   },
   {
     id: 3,
-    image: "/placeholder.svg?height=800&width=1200&text=Мужская+коллекция+GUCCI",
+    desktopImage: "/placeholder.svg?height=800&width=1200&text=Мужская+коллекция+GUCCI",
+    mobileImage: "/placeholder.svg?height=400&width=768&text=Мужская+коллекция+GUCCI",
     title: "Мужская коллекция GUCCI",
     subtitle: "ИТАЛЬЯНСКИЙ СТИЛЬ",
     description: "Современная элегантность и традиционное мастерство в каждой детали",
@@ -47,6 +50,21 @@ const fallbackSlides = [
 interface HeroSectionProps {
   categorySlug?: string; // Заменяем categoryId на categorySlug
 }
+
+// Функция для получения изображения по типу устройства
+const getImageByType = (files: any[], type: string) => {
+  const file = files.find((f: any) => f.type === type);
+  return file?.file?.url || null;
+};
+
+// Функция для получения лучшего изображения для устройства
+const getBestImage = (files: any[]) => {
+  // Приоритет: desktop -> mobile -> primary -> первое доступное
+  return getImageByType(files, "desktop") ||
+    getImageByType(files, "mobile") ||
+    getImageByType(files, "primary") ||
+    (files[0]?.file?.url || null);
+};
 
 export default function HeroSection({ categorySlug }: HeroSectionProps) {
   const [currentSlide, setCurrentSlide] = useState(0)
@@ -70,7 +88,8 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
   const slides = banners && Array.isArray(banners) && banners.length > 0
     ? banners.map((banner: any) => ({
       id: banner.id,
-      image: banner.files && banner.files.length > 0 ? banner.files[0].file.url : "/placeholder.svg",
+      desktopImage: getImageByType(banner.files, "desktop") || getBestImage(banner.files),
+      mobileImage: getImageByType(banner.files, "mobile") || getBestImage(banner.files),
       title: "",
       subtitle: banner.description,
       description: banner.description,
@@ -125,7 +144,6 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
     console.error("Ошибка загрузки баннеров:", error)
   }
 
-
   return (
     <section className="py-8">
       <div className="container mx-auto px-4">
@@ -143,12 +161,24 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
             >
               <div className="relative h-full flex items-center justify-center">
                 <div className="absolute inset-0 z-0">
+                  {/* Desktop изображение */}
                   <Image
-                    src={slide.image || "/placeholder.svg"}
+                    src={slide.desktopImage || "/placeholder.svg"}
                     alt={slide.title}
                     fill
-                    className="object-cover"
+                    className="object-contain hidden md:block"
                     priority={index === 0}
+                    sizes="(max-width: 768px) 0vw, 100vw"
+                  />
+
+                  {/* Mobile изображение */}
+                  <Image
+                    src={slide.mobileImage || slide.desktopImage || "/placeholder.svg"}
+                    alt={slide.title}
+                    fill
+                    className="object-contain md:hidden"
+                    priority={index === 0}
+                    sizes="100vw"
                   />
                 </div>
 
