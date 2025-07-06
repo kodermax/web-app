@@ -4,7 +4,7 @@ import type React from "react"
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Search, User, Menu, X, ChevronRight, Heart, ShoppingBag, MapPin } from "lucide-react"
+import { Search, User, ChevronRight, Heart, ShoppingBag, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { CategoryDropdown } from "@/features/categories/components/category-dropdown"
@@ -63,7 +63,6 @@ function MobileMenuItem({ icon, label, href, badge }: MobileMenuItemProps) {
 
 export default function Header() {
   const pathname = usePathname()
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isMounted, setIsMounted] = useState(false)
   const [isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false)
@@ -92,10 +91,6 @@ export default function Header() {
         {/* Main Categories - Level 1 */}
         <div className="flex items-center justify-between h-16 px-4 border-b">
           <div className="flex items-center space-x-8">
-            <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-              {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
-
             <nav className="hidden md:flex items-center space-x-8">
               <Link href="/" className="text-sm font-medium hover:text-primary transition-colors">
                 ЖЕНСКОЕ

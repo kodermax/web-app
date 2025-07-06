@@ -91,11 +91,29 @@ export function MobileCategoryNavigator({ isOpen, onClose }: MobileCategoryNavig
         }
     }, [isOpen]);
 
+    // Скрываем хедер при открытии каталога
+    useEffect(() => {
+        const header = document.querySelector('header');
+        if (header) {
+            if (isOpen) {
+                header.style.display = 'none';
+            } else {
+                header.style.display = '';
+            }
+        }
+
+        return () => {
+            if (header) {
+                header.style.display = '';
+            }
+        };
+    }, [isOpen]);
+
     if (!isOpen) return null;
 
     if (isLoading) {
         return (
-            <div className="fixed inset-0 z-50 bg-white md:hidden">
+            <div className="fixed inset-0 z-[99999] bg-white md:hidden" style={{ zIndex: 99999 }}>
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b">
                     <h1 className="text-lg font-semibold">Каталог</h1>
@@ -128,7 +146,7 @@ export function MobileCategoryNavigator({ isOpen, onClose }: MobileCategoryNavig
 
     if (error) {
         return (
-            <div className="fixed inset-0 z-50 bg-white md:hidden">
+            <div className="fixed inset-0 z-[99999] bg-white md:hidden" style={{ zIndex: 99999 }}>
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b">
                     <h1 className="text-lg font-semibold">Каталог</h1>
@@ -154,7 +172,7 @@ export function MobileCategoryNavigator({ isOpen, onClose }: MobileCategoryNavig
     const canGoBack = navigationHistory.length > 0;
 
     return (
-        <div className="fixed inset-0 z-50 bg-white md:hidden">
+        <div className="fixed inset-0 z-[99999] bg-white md:hidden" style={{ zIndex: 99999 }}>
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b">
                 <div className="flex items-center gap-3">
