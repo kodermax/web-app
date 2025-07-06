@@ -131,7 +131,7 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
     return (
       <section className="py-8">
         <div className="container mx-auto px-4">
-          <div className="relative aspect-[3/2] md:aspect-[16/9] overflow-hidden rounded-none md:rounded-lg bg-gray-200 animate-pulse flex items-center justify-center -mx-4 md:mx-0">
+          <div className="relative aspect-square md:aspect-[16/9] overflow-hidden rounded-none md:rounded-lg bg-gray-200 animate-pulse flex items-center justify-center -mx-4 md:mx-0">
             <div className="text-gray-500">Загрузка баннеров...</div>
           </div>
         </div>
@@ -147,7 +147,7 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
   return (
     <section className="py-8">
       <div className="container mx-auto px-4 md:px-4">
-        <div className="relative aspect-[3/2] md:aspect-[16/9] overflow-hidden rounded-none md:rounded-lg -mx-4 md:mx-0">
+        <div className="relative aspect-square md:aspect-[16/9] overflow-hidden rounded-none md:rounded-lg -mx-4 md:mx-0">
           {/* Слайды */}
           {slides.map((slide: any, index: number) => (
             <div
@@ -166,7 +166,7 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
                     src={slide.desktopImage || "/placeholder.svg"}
                     alt={slide.title}
                     fill
-                    className="object-cover object-center hidden md:block"
+                    className="object-contain object-center hidden md:block"
                     priority={index === 0}
                     sizes="(max-width: 768px) 0vw, 100vw"
                   />
@@ -176,7 +176,7 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
                     src={slide.mobileImage || slide.desktopImage || "/placeholder.svg"}
                     alt={slide.title}
                     fill
-                    className="object-cover object-center md:hidden"
+                    className="object-contain object-center md:hidden"
                     priority={index === 0}
                     sizes="100vw"
                   />
