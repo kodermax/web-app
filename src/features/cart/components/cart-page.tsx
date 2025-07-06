@@ -13,6 +13,7 @@ import { useCart } from "@/features/cart/hooks/use-cart"
 import { CartItemOptions } from "./cart-item-options"
 import { CartItemVariantInfo } from "./cart-item-variant-info"
 import { CartItemPrice } from "./cart-item-price"
+import { formatPrice } from "../utils/price-formatting"
 
 export default function CartPage() {
   const [promoCode, setPromoCode] = useState("")
@@ -173,17 +174,17 @@ export default function CartPage() {
             <CardContent className="space-y-4">
               <div className="flex justify-between">
                 <span>Товары ({itemCount})</span>
-                <span>{subtotal.toLocaleString("ru-RU")} ₽</span>
+                <span>{formatPrice(subtotal)}</span>
               </div>
 
               <div className="flex justify-between">
                 <span>Доставка</span>
-                <span>{shipping === 0 ? "Бесплатно" : `${shipping.toLocaleString("ru-RU")} ₽`}</span>
+                <span>{shipping === 0 ? "Бесплатно" : formatPrice(shipping)}</span>
               </div>
 
               {shipping > 0 && (
                 <p className="text-sm text-muted-foreground">
-                  Добавьте товаров на {(10000 - subtotal).toLocaleString("ru-RU")} ₽ для бесплатной доставки
+                  Добавьте товаров на {formatPrice(10000 - subtotal)} для бесплатной доставки
                 </p>
               )}
 
@@ -200,7 +201,7 @@ export default function CartPage() {
 
               <div className="flex justify-between font-semibold text-lg">
                 <span>К оплате</span>
-                <span>{total.toLocaleString("ru-RU")} ₽</span>
+                <span>{formatPrice(total)}</span>
               </div>
 
               <Button asChild size="lg" className="w-full">

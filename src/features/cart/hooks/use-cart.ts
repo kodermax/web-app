@@ -39,7 +39,7 @@ export function useCart() {
       queryClient.invalidateQueries({
         queryKey: trpc.cart.getCart.queryKey({ cartId, sessionId }),
       });
-      
+
       // Показываем уведомление об успехе
       toast.success("Товар успешно добавлен в корзину");
     },
@@ -97,7 +97,8 @@ export function useCart() {
   // Вычисление общей стоимости
   const subtotal = cart?.items?.reduce((sum, item) => {
     const price = typeof item.price === "string" ? Number.parseFloat(item.price) : item.price;
-    return sum + price * item.quantity;
+    const validPrice = isNaN(price) || price === null || price === undefined ? 0 : price;
+    return sum + validPrice * item.quantity;
   }, 0) || 0;
 
   // Вычисление количества товаров
@@ -163,10 +164,10 @@ export function useCartSafe() {
       shipping: 0,
       total: 0,
       itemCount: 0,
-      addToCart: () => {},
-      updateQuantity: () => {},
-      removeFromCart: () => {},
-      clearCart: () => {},
+      addToCart: () => { },
+      updateQuantity: () => { },
+      removeFromCart: () => { },
+      clearCart: () => { },
       isAddingItem: false,
       isUpdatingItem: false,
       isRemovingItem: false,

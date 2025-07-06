@@ -29,27 +29,31 @@ interface CartItemPriceProps {
 
 export function CartItemPrice({ price, quantity, variant, product }: CartItemPriceProps) {
     // Определяем актуальную цену
-    let actualPrice: number;
+    let actualPrice: number = 0;
     let comparePrice: number | null = null;
 
     if (variant) {
         // Если есть вариант, используем его цену
-        actualPrice = typeof variant.price === "string" ? Number.parseFloat(variant.price) : variant.price;
+        const variantPrice = typeof variant.price === "string" ? Number.parseFloat(variant.price) : variant.price;
+        actualPrice = isNaN(variantPrice) ? 0 : variantPrice;
+
         if (variant.compareAtPrice) {
-            comparePrice = typeof variant.compareAtPrice === "string"
+            const compareAtPrice = typeof variant.compareAtPrice === "string"
                 ? Number.parseFloat(variant.compareAtPrice)
                 : variant.compareAtPrice;
+            comparePrice = isNaN(compareAtPrice) ? null : compareAtPrice;
         }
     } else {
         // Если нет варианта, используем цену из корзины или продукта
-        actualPrice = typeof price === "string" ? Number.parseFloat(price) : price;
+        const basePrice = typeof price === "string" ? Number.parseFloat(price) : price;
+        actualPrice = isNaN(basePrice) ? 0 : basePrice;
 
         // Если есть скидочная цена продукта, используем её
         if (product?.salePrice) {
             const salePrice = typeof product.salePrice === "string"
                 ? Number.parseFloat(product.salePrice)
                 : product.salePrice;
-            if (salePrice < actualPrice) {
+            if (!isNaN(salePrice) && salePrice < actualPrice) {
                 comparePrice = actualPrice;
                 actualPrice = salePrice;
             }
@@ -58,17 +62,25 @@ export function CartItemPrice({ price, quantity, variant, product }: CartItemPri
 
     const totalPrice = actualPrice * quantity;
 
+    // Проверяем, что цены валидны перед форматированием
+    const formatPrice = (price: number): string => {
+        if (isNaN(price) || price === null || price === undefined) {
+            return "0 ₽";
+        }
+        return `${price.toLocaleString("ru-RU")} ₽`;
+    };
+
     return (
         <div className="text-right">
             <p className="font-semibold">
-                {totalPrice.toLocaleString("ru-RU")} ₽
+                {formatPrice(totalPrice)}
             </p>
             <p className="text-sm text-muted-foreground">
-                {actualPrice.toLocaleString("ru-RU")} ₽ за шт.
+                {formatPrice(actualPrice)} за шт.
             </p>
             {comparePrice && comparePrice > actualPrice && (
                 <p className="text-xs text-muted-foreground line-through">
-                    {comparePrice.toLocaleString("ru-RU")} ₽
+                    {formatPrice(comparePrice)}
                 </p>
             )}
         </div>
