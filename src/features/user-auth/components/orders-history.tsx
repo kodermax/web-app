@@ -175,6 +175,13 @@ export default function OrdersHistory() {
                             <Link href={`/products/${item.id}`} className="font-medium hover:underline">
                               {item.name}
                             </Link>
+                            {item.attributes && typeof item.attributes === "object" && (
+                              <div className="text-xs text-muted-foreground">
+                                {Object.entries(item.attributes)
+                                  .map(([key, value]) => `${key}: ${value}`)
+                                  .join(", ")}
+                              </div>
+                            )}
                             <p className="text-sm">
                               {item.price.toLocaleString("ru-RU")} ₽ × {item.quantity}
                             </p>

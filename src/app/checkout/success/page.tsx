@@ -54,7 +54,7 @@ function CheckoutSuccessContent() {
 
     // Получаем данные заказа
     const { data: order, isLoading, error } = useQuery({
-        ...trpc.orders.getOrder.queryOptions({ orderId: orderId! }),
+        ...trpc.orders.getOrder.queryOptions({ orderId: orderId as string }),
         enabled: !!orderId,
     });
 
@@ -170,7 +170,7 @@ function CheckoutSuccessContent() {
                                 <div className="space-y-4">
                                     <div className="flex justify-between items-center">
                                         <span className="text-gray-600">Номер заказа:</span>
-                                        <span className="font-medium">{order.id}</span>
+                                        <span className="font-medium">{order.orderNumber}</span>
                                     </div>
                                     <div className="flex justify-between items-center">
                                         <span className="text-gray-600">Дата заказа:</span>
