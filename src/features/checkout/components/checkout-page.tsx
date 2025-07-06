@@ -8,7 +8,7 @@ import { useTRPC } from "@/trpc/react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Form } from "@/components/ui/form"
 import { toast } from "sonner"
-import { getCartIdForApi, saveCartData } from "@/lib/cart-utils"
+import { getCartIdForApi, saveCartData, clearCartData } from "@/lib/cart-utils"
 
 // Импорты компонентов
 import { ContactInformationForm } from "./contact-information-form"
@@ -115,9 +115,23 @@ const CheckoutPage = () => {
         },
     ]
 
+    // Очистка корзины
+    const clearCartMutation = useMutation(trpc.cart.clearCart.mutationOptions())
+
     // Создание заказа
     const createOrderMutationOptions = trpc.orders.createOrder.mutationOptions({
-        onSuccess: (data) => {
+        onSuccess: async (data) => {
+            // Очищаем корзину после успешного создания заказа
+            if (cart?.id) {
+                try {
+                    await clearCartMutation.mutateAsync({ cartId: cart.id })
+                    // Очищаем данные корзины из localStorage и cookies
+                    clearCartData()
+                } catch (error) {
+                    console.error("Ошибка при очистке корзины:", error)
+                }
+            }
+
             toast.success("Заказ успешно создан!")
             window.location.href = `/checkout/success?orderId=${data.orderId}`
         },
