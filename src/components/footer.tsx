@@ -23,7 +23,7 @@ export default function Footer() {
       id: "shopping",
       title: "Покупки",
       links: [
-        { label: "Женщинам", href: "/women" },
+        { label: "Женщинам", href: "/" },
         { label: "Мужчинам", href: "/men" },
         { label: "Красота", href: "/beauty" },
         { label: "Аксессуары", href: "/accessories" },
@@ -85,20 +85,18 @@ export default function Footer() {
               >
                 <h3 className="font-semibold text-left">{section.title}</h3>
                 <ChevronDown
-                  className={`h-4 w-4 transition-transform md:hidden ${
-                    openSections.includes(section.id) ? "rotate-180" : ""
-                  }`}
+                  className={`h-4 w-4 transition-transform md:hidden ${openSections.includes(section.id) ? "rotate-180" : ""
+                    }`}
                 />
               </button>
 
               {/* Links - Hidden on mobile unless expanded */}
               <div
-                className={`space-y-2 text-sm overflow-hidden transition-all duration-300 ${
-                  openSections.includes(section.id) ||
-                  (isMounted && typeof window !== "undefined" && window.innerWidth >= 768)
+                className={`space-y-2 text-sm overflow-hidden transition-all duration-300 ${openSections.includes(section.id) ||
+                    (isMounted && typeof window !== "undefined" && window.innerWidth >= 768)
                     ? "max-h-96 opacity-100 pb-4 md:pb-0"
                     : "max-h-0 opacity-0 md:max-h-96 md:opacity-100"
-                }`}
+                  }`}
               >
                 {section.links.map((link) => (
                   <Link key={link.href} href={link.href} className="block text-gray-400 hover:text-white">

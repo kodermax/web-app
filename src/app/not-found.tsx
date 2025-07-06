@@ -40,7 +40,7 @@ export default function NotFound() {
           <div className="pt-8 border-t">
             <p className="text-sm text-muted-foreground mb-4">Популярные разделы:</p>
             <div className="flex flex-wrap gap-2 justify-center">
-              <Link href="/women" className="text-sm hover:underline">
+              <Link href="/" className="text-sm hover:underline">
                 Женщинам
               </Link>
               <span className="text-gray-300">•</span>

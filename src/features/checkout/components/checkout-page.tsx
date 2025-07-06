@@ -41,7 +41,7 @@ const checkoutFormSchema = z.object({
     deliveryInstructions: z.string().optional(),
 
     // Способ оплаты
-    paymentMethod: z.enum(["credit-card", "paypal", "apple-pay", "google-pay"], {
+    paymentMethod: z.enum(["cash-on-delivery", "card-on-delivery"], {
         required_error: "Выберите способ оплаты",
     }),
 
@@ -142,7 +142,7 @@ const CheckoutPage = () => {
             state: "",
             postalCode: "",
             shippingMethod: "",
-            paymentMethod: "credit-card",
+            paymentMethod: "cash-on-delivery",
             billingAddressSame: true,
             agreedToTerms: false,
             agreedToData: false,
@@ -151,17 +151,6 @@ const CheckoutPage = () => {
 
     // Обработчик отправки формы
     const onSubmit = (values: CheckoutFormValues) => {
-        // Дополнительная валидация для курьерской доставки
-        if (values.shippingMethod === "courier") {
-            if (!values.deliveryDate) {
-                toast.error("Выберите дату доставки")
-                return
-            }
-            if (!values.deliveryTimeSlot) {
-                toast.error("Выберите время доставки")
-                return
-            }
-        }
 
         if (!cart) {
             toast.error("Корзина пуста")
@@ -200,9 +189,9 @@ const CheckoutPage = () => {
             },
             paymentMethod: {
                 id: values.paymentMethod,
-                type: values.paymentMethod === "credit-card" ? "card" : "wallet",
-                name: values.paymentMethod === "credit-card" ? "Банковская карта" : "Электронный кошелек",
-                description: values.paymentMethod === "credit-card" ? "Visa, MasterCard, МИР" : "Электронная оплата",
+                type: values.paymentMethod === "cash-on-delivery" ? "cash" : "card",
+                name: values.paymentMethod === "cash-on-delivery" ? "Наличные курьеру" : "Банковской картой курьеру",
+                description: values.paymentMethod === "cash-on-delivery" ? "Оплата наличными при получении" : "Оплата картой при получении",
             },
             billingAddressSameAsShipping: values.billingAddressSame,
             billingAddress: values.billingAddressSame ? undefined : customerInfo,

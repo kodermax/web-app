@@ -97,7 +97,7 @@ export default function Header() {
             </Button>
 
             <nav className="hidden md:flex items-center space-x-8">
-              <Link href="/women" className="text-sm font-medium hover:text-primary transition-colors">
+              <Link href="/" className="text-sm font-medium hover:text-primary transition-colors">
                 ЖЕНСКОЕ
               </Link>
               <Link href="/men" className="text-sm font-medium hover:text-primary transition-colors">
@@ -179,8 +179,8 @@ export default function Header() {
           <div className="container mx-auto px-4 py-2">
             <div className="flex justify-between gap-2">
               <Link
-                href="/women"
-                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${pathname === "/women" ? "border-black" : "border-transparent"}`}
+                href="/"
+                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${pathname === "/" ? "border-black" : "border-transparent"}`}
               >
                 ЖЕНСКОЕ
               </Link>
