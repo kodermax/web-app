@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTRPC } from '@/trpc/react'
 import { categoryListInputV2, categoryIdInputV2, categorySlugInputV2 } from '@qco/web-validators'
+import { z } from 'zod'
 
 export function useCategories(options?: {
     limit?: number
@@ -53,6 +54,35 @@ export function useCategoryMenu() {
     const queryOptions = trpc.category.getMenu.queryOptions(undefined, {
         staleTime: 10 * 60 * 1000, // 10 minutes
     })
+
+    return useQuery(queryOptions)
+}
+
+export function useSubcategories(parentId: string) {
+    const trpc = useTRPC()
+    const queryOptions = trpc.category.list.queryOptions(
+        categoryListInputV2.parse({
+            parentId,
+            limit: 50,
+            offset: 0,
+            includeChildren: false,
+        }),
+        {
+            staleTime: 5 * 60 * 1000, // 5 minutes
+        }
+    )
+
+    return useQuery(queryOptions)
+}
+
+export function useCategoryIds(slugs: string[]) {
+    const trpc = useTRPC()
+    const queryOptions = trpc.category.getCategoryIds.queryOptions(
+        z.object({ slugs: z.array(z.string()) }).parse({ slugs }),
+        {
+            staleTime: 10 * 60 * 1000, // 10 minutes
+        }
+    )
 
     return useQuery(queryOptions)
 } 
