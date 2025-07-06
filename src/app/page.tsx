@@ -10,7 +10,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen">
       <main>
-        <HeroSection />
+        <HeroSection categorySlug="zhenschinam" />
         <CategoriesSection />
         <FeaturedBrands />
         <ProductGrid />
