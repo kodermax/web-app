@@ -1,6 +1,6 @@
 "use client"
 
-import { CreditCard } from "lucide-react"
+import { CreditCard, DollarSign } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
@@ -39,51 +39,27 @@ export function PaymentMethodForm({ form }: PaymentMethodFormProps) {
                                     className="space-y-4"
                                 >
                                     <div className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-                                        <RadioGroupItem value="credit-card" id="credit-card" className="mt-1" />
+                                        <RadioGroupItem value="cash-on-delivery" id="cash-on-delivery" className="mt-1" />
                                         <div className="flex-1">
                                             <div className="flex items-center gap-2 mb-1">
-                                                <CreditCard className="h-5 w-5" />
-                                                <Label htmlFor="credit-card" className="font-medium cursor-pointer">
-                                                    Банковская карта
+                                                <DollarSign className="h-5 w-5" />
+                                                <Label htmlFor="cash-on-delivery" className="font-medium cursor-pointer">
+                                                    Наличные курьеру
                                                 </Label>
                                             </div>
-                                            <p className="text-sm text-muted-foreground">Visa, MasterCard, МИР</p>
+                                            <p className="text-sm text-muted-foreground">Оплата наличными при получении заказа</p>
                                         </div>
                                     </div>
                                     <div className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-                                        <RadioGroupItem value="paypal" id="paypal" className="mt-1" />
+                                        <RadioGroupItem value="card-on-delivery" id="card-on-delivery" className="mt-1" />
                                         <div className="flex-1">
                                             <div className="flex items-center gap-2 mb-1">
                                                 <CreditCard className="h-5 w-5" />
-                                                <Label htmlFor="paypal" className="font-medium cursor-pointer">
-                                                    PayPal
+                                                <Label htmlFor="card-on-delivery" className="font-medium cursor-pointer">
+                                                    Банковской картой курьеру
                                                 </Label>
                                             </div>
-                                            <p className="text-sm text-muted-foreground">Оплата через PayPal</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-                                        <RadioGroupItem value="apple-pay" id="apple-pay" className="mt-1" />
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <CreditCard className="h-5 w-5" />
-                                                <Label htmlFor="apple-pay" className="font-medium cursor-pointer">
-                                                    Apple Pay
-                                                </Label>
-                                            </div>
-                                            <p className="text-sm text-muted-foreground">Оплата через Apple Pay</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-                                        <RadioGroupItem value="google-pay" id="google-pay" className="mt-1" />
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <CreditCard className="h-5 w-5" />
-                                                <Label htmlFor="google-pay" className="font-medium cursor-pointer">
-                                                    Google Pay
-                                                </Label>
-                                            </div>
-                                            <p className="text-sm text-muted-foreground">Оплата через Google Pay</p>
+                                            <p className="text-sm text-muted-foreground">Оплата картой при получении заказа</p>
                                         </div>
                                     </div>
                                 </RadioGroup>
