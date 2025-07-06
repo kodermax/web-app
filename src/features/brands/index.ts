@@ -15,6 +15,8 @@ export { BrandsHeader } from "./components/brands-header"
 export { BrandsPagination } from "./components/brands-pagination"
 export { FeaturedBrands } from "./components/featured-brands"
 export { BrandsByCategory } from "./components/brands-by-category"
+export { BrandsNavigation } from "./components/brands-navigation"
+export { BrandsPageHeader } from "./components/brands-page-header"
 
 // Pages
 export { BrandsListPage } from "./pages/brands-list-page"

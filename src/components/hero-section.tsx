@@ -131,7 +131,7 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
     return (
       <section className="py-8">
         <div className="container mx-auto px-4">
-          <div className="relative h-[40vh] md:h-[50vh] min-h-[300px] md:min-h-[400px] overflow-hidden rounded-lg bg-gray-200 animate-pulse flex items-center justify-center">
+          <div className="relative aspect-[16/9] md:aspect-[21/9] overflow-hidden rounded-none md:rounded-lg bg-gray-200 animate-pulse flex items-center justify-center -mx-4 md:mx-0">
             <div className="text-gray-500">Загрузка баннеров...</div>
           </div>
         </div>
@@ -146,8 +146,8 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
 
   return (
     <section className="py-8">
-      <div className="container mx-auto px-4">
-        <div className="relative h-[40vh] md:h-[50vh] min-h-[300px] md:min-h-[400px] overflow-hidden rounded-lg">
+      <div className="container mx-auto px-4 md:px-4">
+        <div className="relative aspect-[16/9] md:aspect-[21/9] overflow-hidden rounded-none md:rounded-lg -mx-4 md:mx-0">
           {/* Слайды */}
           {slides.map((slide: any, index: number) => (
             <div

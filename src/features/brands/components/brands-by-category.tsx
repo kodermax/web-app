@@ -14,6 +14,7 @@ interface BrandsByCategoryProps {
     className?: string
     customTitle?: string
     customDescription?: string
+    showHeader?: boolean
 }
 
 // Функция для получения заголовка и описания по slug категории
@@ -45,7 +46,8 @@ export function BrandsByCategory({
     showViewAll = true,
     className = "",
     customTitle,
-    customDescription
+    customDescription,
+    showHeader = true
 }: BrandsByCategoryProps) {
     const { brands, isLoading, error } = useBrandsByCategory({ categorySlug, limit })
 
@@ -71,11 +73,13 @@ export function BrandsByCategory({
     return (
         <section className={`py-16 bg-gray-50 ${className}`}>
             <div className="container mx-auto px-4">
-                <BrandsHeader
-                    title={title}
-                    description={description}
-                    isLoading={isLoading}
-                />
+                {showHeader && (
+                    <BrandsHeader
+                        title={title}
+                        description={description}
+                        isLoading={isLoading}
+                    />
+                )}
 
                 <BrandsGrid
                     brands={transformedBrands}
