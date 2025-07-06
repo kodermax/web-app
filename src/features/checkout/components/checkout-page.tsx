@@ -18,6 +18,7 @@ import { PaymentMethodForm } from "./payment-method-form"
 import { LegalAgreementsForm } from "./legal-agreements-form"
 import { OrderSummary } from "./order-summary"
 import { CheckoutStates } from "./checkout-states"
+import { CheckoutSkeleton } from "./checkout-skeleton"
 
 // Схема валидации для формы оформления заказа
 const checkoutFormSchema = z.object({
@@ -222,7 +223,7 @@ const CheckoutPage = () => {
     }
 
     if (isCartLoading) {
-        return <CheckoutStates type="loading" />
+        return <CheckoutSkeleton />
     }
 
     if (cartError) {

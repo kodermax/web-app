@@ -2,6 +2,7 @@
 
 import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { CheckoutSkeleton } from "./checkout-skeleton"
 
 interface CheckoutStatesProps {
     type: "no-cart" | "empty-cart" | "loading" | "error"
@@ -38,24 +39,19 @@ export function CheckoutStates({ type, errorMessage }: CheckoutStatesProps) {
 
     const state = states[type]
 
+    if (type === "loading") {
+        return <CheckoutSkeleton />
+    }
+
     return (
         <div className="container mx-auto py-8 px-4">
             <div className="max-w-2xl mx-auto text-center">
-                {type === "loading" ? (
-                    <>
-                        <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
-                        <p>{state.description}</p>
-                    </>
-                ) : (
-                    <>
-                        <h1 className="text-2xl font-bold mb-4">{state.title}</h1>
-                        <p className="text-muted-foreground mb-6">{state.description}</p>
-                        {state.action && (
-                            <Button onClick={state.actionHandler}>
-                                {state.action}
-                            </Button>
-                        )}
-                    </>
+                <h1 className="text-2xl font-bold mb-4">{state.title}</h1>
+                <p className="text-muted-foreground mb-6">{state.description}</p>
+                {state.action && (
+                    <Button onClick={state.actionHandler}>
+                        {state.action}
+                    </Button>
                 )}
             </div>
         </div>
