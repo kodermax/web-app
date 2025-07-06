@@ -1,0 +1,99 @@
+"use client"
+
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
+import { useBrandsByCategory } from "../hooks/use-brands-by-category"
+import { BrandsGrid } from "./brands-grid"
+import { BrandsHeader } from "./brands-header"
+import type { BrandListItem } from "../types"
+
+interface BrandsByCategoryProps {
+    categorySlug: string
+    limit?: number
+    showViewAll?: boolean
+    className?: string
+    customTitle?: string
+    customDescription?: string
+}
+
+// Функция для получения заголовка и описания по slug категории
+function getCategoryInfo(categorySlug: string) {
+    const categoryInfo = {
+        zhenschinam: {
+            title: "Бренды для женщин",
+            description: "Откройте для себя мир роскошных брендов и эксклюзивных коллекций для женщин"
+        },
+        muzhchinam: {
+            title: "Бренды для мужчин",
+            description: "Стильные и качественные бренды для современного мужчины"
+        },
+        detyam: {
+            title: "Бренды для детей",
+            description: "Лучшие бренды детской одежды и обуви для ваших малышей"
+        }
+    }
+
+    return categoryInfo[categorySlug as keyof typeof categoryInfo] || {
+        title: "Бренды",
+        description: "Откройте для себя мир качественных брендов"
+    }
+}
+
+export function BrandsByCategory({
+    categorySlug,
+    limit = 6,
+    showViewAll = true,
+    className = "",
+    customTitle,
+    customDescription
+}: BrandsByCategoryProps) {
+    const { brands, isLoading, error } = useBrandsByCategory({ categorySlug, limit })
+
+    if (error || (!isLoading && (!brands || brands.length === 0))) {
+        return null
+    }
+
+    // Получаем информацию о категории
+    const categoryInfo = getCategoryInfo(categorySlug)
+    const title = customTitle || categoryInfo.title
+    const description = customDescription || categoryInfo.description
+
+    // Преобразуем данные для совместимости с BrandListItem
+    const transformedBrands: BrandListItem[] = brands.map(brand => ({
+        id: brand.id,
+        name: brand.name,
+        slug: brand.slug,
+        logo: brand.logo,
+        country: brand.country,
+        isFeatured: brand.isFeatured
+    }))
+
+    return (
+        <section className={`py-16 bg-gray-50 ${className}`}>
+            <div className="container mx-auto px-4">
+                <BrandsHeader
+                    title={title}
+                    description={description}
+                    isLoading={isLoading}
+                />
+
+                <BrandsGrid
+                    brands={transformedBrands}
+                    isLoading={isLoading}
+                    error={error}
+                    className="grid-cols-2 sm:grid-cols-3 md:grid-cols-6"
+                />
+
+                {showViewAll && !isLoading && brands.length > 0 && (
+                    <div className="text-center mt-12">
+                        <Button asChild variant="outline">
+                            <Link href="/brands">
+                                Смотреть все бренды
+                            </Link>
+                        </Button>
+                    </div>
+                )}
+            </div>
+        </section>
+    )
+} 

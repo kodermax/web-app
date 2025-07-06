@@ -1,4 +1,4 @@
-import { FeaturedBrands } from "@/features/brands" // Исправлен импорт: именованный экспорт
+import { BrandsByCategory } from "@/features/brands"
 import BlogSection from "@/components/blog-section"
 import Footer from "@/components/footer"
 import ProductGridMen from "@/features/products/components/product-grid-men"
@@ -10,7 +10,7 @@ export default function MenPage() {
       <main>
         <HeroSection categorySlug="muzhchinam" />
         <ProductGridMen />
-        <FeaturedBrands />
+        <BrandsByCategory categorySlug="muzhchinam" />
         <BlogSection />
       </main>
       <Footer />

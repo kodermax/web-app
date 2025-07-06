@@ -4,7 +4,7 @@ import CategoriesSection from "@/components/categories-section"
 import ProductGrid from "@/features/products/components/product-grid"
 import Footer from "@/components/footer"
 import BlogSection from "@/components/blog-section"
-import { FeaturedBrands } from "@/features/brands"
+import { BrandsByCategory } from "@/features/brands"
 
 export default function HomePage() {
   return (
@@ -12,7 +12,7 @@ export default function HomePage() {
       <main>
         <HeroSection categorySlug="zhenschinam" />
         <CategoriesSection />
-        <FeaturedBrands />
+        <BrandsByCategory categorySlug="zhenschinam" />
         <ProductGrid />
         <BlogSection />
       </main>

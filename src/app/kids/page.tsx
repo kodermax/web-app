@@ -1,4 +1,4 @@
-import { FeaturedBrands } from "@/features/brands"
+import { BrandsByCategory } from "@/features/brands"
 import BlogSection from "@/components/blog-section"
 import Footer from "@/components/footer"
 import ProductGridKids from "@/features/products/components/product-grid-kids"
@@ -10,7 +10,7 @@ export default function KidsPage() {
       <main>
         <HeroSection categorySlug="detyam" />
         <ProductGridKids />
-        <FeaturedBrands />
+        <BrandsByCategory categorySlug="detyam" />
         <BlogSection />
       </main>
       <Footer />
