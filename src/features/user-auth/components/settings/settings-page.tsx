@@ -4,9 +4,10 @@ import React from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Settings, Shield, User } from "lucide-react"
+import { Settings, Shield, User, Truck } from "lucide-react"
 import { AccountSettingsForm } from "./account-settings-form"
 import { ChangePasswordForm } from "./change-password-form"
+import { DeliverySettingsList } from "@/features/delivery-settings/components/delivery-settings-list"
 
 export function SettingsPage() {
     return (
@@ -17,10 +18,14 @@ export function SettingsPage() {
             </div>
 
             <Tabs defaultValue="account" className="space-y-6">
-                <TabsList className="grid w-full grid-cols-2">
+                <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="account" className="flex items-center gap-2">
                         <User className="h-4 w-4" />
                         Аккаунт
+                    </TabsTrigger>
+                    <TabsTrigger value="delivery" className="flex items-center gap-2">
+                        <Truck className="h-4 w-4" />
+                        Доставка
                     </TabsTrigger>
                     <TabsTrigger value="security" className="flex items-center gap-2">
                         <Shield className="h-4 w-4" />
@@ -30,6 +35,10 @@ export function SettingsPage() {
 
                 <TabsContent value="account" className="space-y-6">
                     <AccountSettingsForm />
+                </TabsContent>
+
+                <TabsContent value="delivery" className="space-y-6">
+                    <DeliverySettingsList />
                 </TabsContent>
 
                 <TabsContent value="security" className="space-y-6">

@@ -1,6 +1,6 @@
 "use client"
 
-import { Truck, CalendarIcon, Clock } from "lucide-react"
+import { Truck, CalendarIcon, Clock, MapPin, Mail, Package } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Badge } from "@/components/ui/badge"
 import {
     FormControl,
     FormDescription,
@@ -22,21 +23,83 @@ import { format } from "date-fns"
 import { ru } from "date-fns/locale"
 import { cn } from "@/lib/utils"
 import type { UseFormReturn } from "react-hook-form"
+import { useTRPC } from "@/trpc/react"
+import { useState, useEffect } from "react"
 
-interface ShippingMethod {
-    id: string
-    name: string
-    description: string
-    price: number
-    estimatedDelivery: string
+const deliveryTypeIcons = {
+    pickup: MapPin,
+    courier: Truck,
+    post: Mail,
+    cdek: Package,
+    boxberry: Package,
+}
+
+const deliveryTypeLabels = {
+    pickup: "Самовывоз",
+    courier: "Курьерская доставка",
+    post: "Почта России",
+    cdek: "СДЭК",
+    boxberry: "Boxberry",
 }
 
 interface ShippingMethodFormProps {
     form: UseFormReturn<any>
-    shippingMethods: ShippingMethod[]
+    cartTotal: number
+    userRegion?: string
 }
 
-export function ShippingMethodForm({ form, shippingMethods }: ShippingMethodFormProps) {
+export function ShippingMethodForm({ form, cartTotal, userRegion }: ShippingMethodFormProps) {
+    const [selectedPickupPoint, setSelectedPickupPoint] = useState<string>("")
+    const trpc = useTRPC()
+
+    const { data: deliverySettings } = trpc.deliverySettings.getAll.useQuery()
+
+    // Получаем точки самовывоза для выбранного способа доставки
+    const selectedMethod = form.watch("shippingMethod")
+    const selectedSetting = deliverySettings?.find((setting: any) => setting.id === selectedMethod)
+
+    const { data: pickupPoints } = trpc.deliverySettings.getPickupPoints.useQuery(
+        { deliverySettingsId: selectedMethod },
+        { enabled: !!selectedMethod && selectedSetting?.deliveryType === "pickup" }
+    )
+
+    // Фильтруем доступные способы доставки
+    const availableMethods = deliverySettings?.filter((setting: any) => {
+        if (!setting.isActive) return false
+
+        // Проверяем минимальную сумму заказа
+        if (setting.minOrderAmount && cartTotal < parseFloat(setting.minOrderAmount)) {
+            return false
+        }
+
+        // Проверяем максимальную сумму заказа
+        if (setting.maxOrderAmount && cartTotal > parseFloat(setting.maxOrderAmount)) {
+            return false
+        }
+
+        // Проверяем регион доставки
+        if (setting.regions && setting.regions.length > 0 && userRegion) {
+            return setting.regions.includes(userRegion)
+        }
+
+        return true
+    }) || []
+
+    const calculateDeliveryCost = (setting: any) => {
+        const cost = parseFloat(setting.deliveryCost || "0")
+        const threshold = parseFloat(setting.freeDeliveryThreshold || "0")
+
+        if (threshold > 0 && cartTotal >= threshold) {
+            return 0
+        }
+
+        return cost
+    }
+
+    const formatCurrency = (amount: number) => {
+        return `${amount.toLocaleString("ru-RU")} ₽`
+    }
+
     return (
         <Card>
             <CardHeader>
@@ -54,33 +117,56 @@ export function ShippingMethodForm({ form, shippingMethods }: ShippingMethodForm
                         <FormItem>
                             <FormControl>
                                 <RadioGroup
-                                    onValueChange={field.onChange}
+                                    onValueChange={(value) => {
+                                        field.onChange(value)
+                                        setSelectedPickupPoint("")
+                                    }}
                                     value={field.value}
                                     className="space-y-4"
                                 >
-                                    {shippingMethods.map((method) => (
-                                        <div
-                                            key={method.id}
-                                            className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-gray-50 transition-colors"
-                                        >
-                                            <RadioGroupItem value={method.id} id={method.id} className="mt-1" />
-                                            <div className="flex-1">
-                                                <div className="flex items-center gap-2 mb-1">
-                                                    <Truck className="h-5 w-5" />
-                                                    <Label htmlFor={method.id} className="font-medium cursor-pointer">
-                                                        {method.name}
-                                                    </Label>
-                                                    <span className="ml-auto font-semibold">
-                                                        {method.price === 0 ? "Бесплатно" : `${method.price} ₽`}
-                                                    </span>
+                                    {availableMethods.map((setting: any) => {
+                                        const IconComponent = deliveryTypeIcons[setting.deliveryType as keyof typeof deliveryTypeIcons] || Truck
+                                        const deliveryCost = calculateDeliveryCost(setting)
+
+                                        return (
+                                            <div
+                                                key={setting.id}
+                                                className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-gray-50 transition-colors"
+                                            >
+                                                <RadioGroupItem value={setting.id} id={setting.id} className="mt-1" />
+                                                <div className="flex-1">
+                                                    <div className="flex items-center gap-2 mb-1">
+                                                        <IconComponent className="h-5 w-5" />
+                                                        <Label htmlFor={setting.id} className="font-medium cursor-pointer">
+                                                            {setting.name}
+                                                        </Label>
+                                                        <span className="ml-auto font-semibold">
+                                                            {deliveryCost === 0 ? "Бесплатно" : formatCurrency(deliveryCost)}
+                                                        </span>
+                                                    </div>
+                                                    <p className="text-sm text-muted-foreground">
+                                                        {deliveryTypeLabels[setting.deliveryType as keyof typeof deliveryTypeLabels]}
+                                                        {setting.description && ` • ${setting.description}`}
+                                                    </p>
+                                                    <div className="flex items-center gap-2 mt-1">
+                                                        <p className="text-xs text-muted-foreground">
+                                                            Срок доставки: {setting.estimatedDays ? `${setting.estimatedDays} дн.` : "Не указан"}
+                                                        </p>
+                                                        {setting.isDefault && (
+                                                            <Badge variant="outline" className="text-xs">
+                                                                По умолчанию
+                                                            </Badge>
+                                                        )}
+                                                    </div>
+                                                    {setting.freeDeliveryThreshold && cartTotal < parseFloat(setting.freeDeliveryThreshold) && (
+                                                        <p className="text-xs text-blue-600 mt-1">
+                                                            Бесплатная доставка от {formatCurrency(parseFloat(setting.freeDeliveryThreshold))}
+                                                        </p>
+                                                    )}
                                                 </div>
-                                                <p className="text-sm text-muted-foreground">{method.description}</p>
-                                                <p className="text-xs text-muted-foreground mt-1">
-                                                    Срок доставки: {method.estimatedDelivery}
-                                                </p>
                                             </div>
-                                        </div>
-                                    ))}
+                                        )
+                                    })}
                                 </RadioGroup>
                             </FormControl>
                             <FormMessage />
@@ -88,8 +174,78 @@ export function ShippingMethodForm({ form, shippingMethods }: ShippingMethodForm
                     )}
                 />
 
+                {/* Выбор точки самовывоза */}
+                {selectedSetting?.deliveryType === "pickup" && pickupPoints && pickupPoints.length > 0 && (
+                    <div className="space-y-4 pt-4 border-t">
+                        <FormField
+                            control={form.control}
+                            name="pickupPoint"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="flex items-center gap-2">
+                                        <MapPin className="h-4 w-4" />
+                                        Точка самовывоза
+                                    </FormLabel>
+                                    <Select onValueChange={field.onChange} value={field.value}>
+                                        <FormControl>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Выберите точку самовывоза" />
+                                            </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {pickupPoints.map((point: any) => (
+                                                <SelectItem key={point.id} value={point.id}>
+                                                    <div className="flex flex-col">
+                                                        <span className="font-medium">{point.name}</span>
+                                                        <span className="text-sm text-muted-foreground">
+                                                            {point.address}, {point.city}
+                                                        </span>
+                                                    </div>
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+
+                        {/* Информация о выбранной точке самовывоза */}
+                        {form.watch("pickupPoint") && (
+                            <div className="p-4 bg-gray-50 rounded-lg">
+                                {(() => {
+                                    const selectedPoint = pickupPoints.find((point: any) => point.id === form.watch("pickupPoint"))
+                                    if (!selectedPoint) return null
+
+                                    return (
+                                        <div className="space-y-2 text-sm">
+                                            <div className="flex items-center gap-2">
+                                                <MapPin className="h-4 w-4 text-muted-foreground" />
+                                                <span className="font-medium">{selectedPoint.name}</span>
+                                            </div>
+                                            <p className="text-muted-foreground">{selectedPoint.address}</p>
+                                            {selectedPoint.phone && (
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-medium">Телефон:</span>
+                                                    <span className="text-muted-foreground">{selectedPoint.phone}</span>
+                                                </div>
+                                            )}
+                                            {selectedPoint.workingHours && (
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-medium">Часы работы:</span>
+                                                    <span className="text-muted-foreground">{selectedPoint.workingHours}</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )
+                                })()}
+                            </div>
+                        )}
+                    </div>
+                )}
+
                 {/* Поля для даты и времени доставки (только для курьера) */}
-                {form.watch("shippingMethod") === "courier" && (
+                {selectedSetting?.deliveryType === "courier" && (
                     <div className="space-y-4 pt-4 border-t">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <FormField
@@ -185,6 +341,15 @@ export function ShippingMethodForm({ form, shippingMethods }: ShippingMethodForm
                                 </FormItem>
                             )}
                         />
+                    </div>
+                )}
+
+                {availableMethods.length === 0 && (
+                    <div className="text-center py-8">
+                        <Truck className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                        <p className="text-muted-foreground">
+                            Нет доступных способов доставки для вашего региона или суммы заказа
+                        </p>
                     </div>
                 )}
             </CardContent>
