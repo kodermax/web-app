@@ -24,8 +24,8 @@ export default function CategoryNavigation({
   const trpc = useTRPC()
   const [isOpen, setIsOpen] = useState(true)
 
-  // Получаем все категории
-  const categoriesQueryOptions = trpc.categories.getAll.queryOptions()
+  // Получаем категории с товарами
+  const categoriesQueryOptions = trpc.categories.getWithProducts.queryOptions()
   const { data: categories, isLoading } = useQuery(categoriesQueryOptions)
 
   if (isLoading) {
@@ -56,8 +56,8 @@ export default function CategoryNavigation({
               <Link
                 href={`/catalog/${category.slug}`}
                 className={`block px-2 py-1 rounded text-sm transition-colors ${activeCategory === category.slug
-                    ? "bg-primary text-primary-foreground"
-                    : "hover:bg-muted"
+                  ? "bg-primary text-primary-foreground"
+                  : "hover:bg-muted"
                   }`}
               >
                 {category.name}
@@ -71,8 +71,8 @@ export default function CategoryNavigation({
                       key={child.id}
                       href={`/catalog/${child.slug}`}
                       className={`block px-2 py-1 rounded text-sm transition-colors ${activeSubcategory === child.slug
-                          ? "bg-primary/20 text-primary"
-                          : "hover:bg-muted"
+                        ? "bg-primary/20 text-primary"
+                        : "hover:bg-muted"
                         }`}
                     >
                       {child.name}

@@ -1,13 +1,33 @@
+"use client"
+
 import Link from "next/link";
 import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
-import type { GetAllCategoriesResponse } from "@qco/web-validators";
+import { useCategoriesWithProducts } from "../hooks/use-categories-with-products";
+import { Skeleton } from "@/components/ui/skeleton";
 
-interface CatalogCategoriesProps {
-    categories: GetAllCategoriesResponse;
-}
+export function CatalogCategories() {
+    const { data: categories, isLoading } = useCategoriesWithProducts();
 
-export function CatalogCategories({ categories }: CatalogCategoriesProps) {
+    if (isLoading) {
+        return (
+            <div className="mb-8">
+                <h2 className="text-xl font-semibold mb-4">Категории</h2>
+                <div className="grid md:grid-cols-4 gap-4">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                        <Card key={i} className="hover:shadow-lg transition-shadow cursor-pointer">
+                            <CardContent className="p-4">
+                                <Skeleton className="relative aspect-square bg-gray-100 rounded-lg mb-3" />
+                                <Skeleton className="h-5 w-3/4 mb-2" />
+                                <Skeleton className="h-4 w-1/2" />
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            </div>
+        );
+    }
+
     if (!categories || categories.length === 0) {
         return null;
     }

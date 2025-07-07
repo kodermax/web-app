@@ -12,7 +12,7 @@ import {
 import { useCatalogData } from "@/features/catalog/hooks/use-catalog-data";
 
 export default function CatalogPage() {
-  const { categories, brands, banners, isLoading } = useCatalogData();
+  const { brands, banners, isLoading } = useCatalogData();
 
   if (isLoading) {
     return <CatalogLoading />;
@@ -24,7 +24,7 @@ export default function CatalogPage() {
         <CatalogHeader />
 
         <CatalogBanners banners={banners || []} />
-        <CatalogCategories categories={categories || []} />
+        <CatalogCategories />
         <CatalogBrands brands={brands || []} />
         <CatalogNewProducts />
       </main>

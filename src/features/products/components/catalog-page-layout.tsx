@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator"
 import { useCatalogTRPC } from "../hooks/use-catalog-trcp"
 import { useCategoryData } from "../hooks/use-category-data"
 import type { ViewMode, SortOption } from "../types/catalog"
-import CategoryNavigation from "./category-navigation"
+import { CategoryFilter } from "@/features/catalog/components"
 import ProductFiltersPanel from "./product-filters-panel"
 import ProductCard from "./product-card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -188,8 +188,7 @@ export default function CatalogPageLayout({ category, subcategory, subsubcategor
       <div className="grid lg:grid-cols-4 gap-8">
         {/* Боковая панель - только на десктопе */}
         <div className="hidden lg:block space-y-8">
-          <CategoryNavigation
-            categoryData={categoryData}
+          <CategoryFilter
             activeCategory={category}
             activeSubcategory={subcategory}
             activeSubsubcategory={subsubcategory}
@@ -224,8 +223,7 @@ export default function CatalogPageLayout({ category, subcategory, subsubcategor
             <SheetTitle>Фильтры и категории</SheetTitle>
           </SheetHeader>
           <div className="mt-6 space-y-6">
-            <CategoryNavigation
-              categoryData={categoryData}
+            <CategoryFilter
               activeCategory={category}
               activeSubcategory={subcategory}
               activeSubsubcategory={subsubcategory}

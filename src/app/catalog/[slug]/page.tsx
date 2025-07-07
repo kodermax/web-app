@@ -1,4 +1,3 @@
-
 import Footer from "@/components/footer"
 import CatalogPageLayout from "@/features/products/components/catalog-page-layout"
 import { Suspense } from "react"

@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { ChevronDown, X } from "lucide-react"
+import { useBrandsWithProducts } from "@/features/catalog/hooks/use-brands-with-products"
+import { Skeleton } from "@/components/ui/skeleton"
 import type { CatalogFilters } from "../types/catalog"
 
 interface ProductFiltersPanelProps {
@@ -16,19 +18,6 @@ interface ProductFiltersPanelProps {
   onFilterChange: (filterType: keyof CatalogFilters, value: any) => void
   onClearFilters: () => void
 }
-
-const brands = [
-  { id: "chanel", name: "CHANEL", count: 24 },
-  { id: "hermès", name: "HERMÈS", count: 18 },
-  { id: "gucci", name: "GUCCI", count: 32 },
-  { id: "christian louboutin", name: "CHRISTIAN LOUBOUTIN", count: 15 },
-  { id: "dior", name: "DIOR", count: 30 },
-  { id: "prada", name: "PRADA", count: 28 },
-  { id: "versace", name: "VERSACE", count: 22 },
-  { id: "burberry", name: "BURBERRY", count: 19 },
-  { id: "tiffany & co.", name: "TIFFANY & CO.", count: 12 },
-  { id: "rolex", name: "ROLEX", count: 8 },
-]
 
 const sizes = [
   "XS",
@@ -72,6 +61,7 @@ export default function ProductFiltersPanel({
   onClearFilters,
 }: ProductFiltersPanelProps) {
   const [openSections, setOpenSections] = useState<string[]>(["price", "brands", "sizes", "colors"])
+  const { data: brands, isLoading: brandsLoading } = useBrandsWithProducts()
 
   const toggleSection = (section: string) => {
     setOpenSections((prev) =>
@@ -107,8 +97,6 @@ export default function ProductFiltersPanel({
     onFilterChange("colors", newColors)
   }
 
-  // Моковые данные для демонстрации
-  const availableBrands = ["Nike", "Adidas", "Puma", "Reebok", "Under Armour"]
   const availableSizes = ["XS", "S", "M", "L", "XL", "XXL"]
   const availableColors = ["Красный", "Синий", "Зеленый", "Черный", "Белый"]
 
@@ -158,18 +146,35 @@ export default function ProductFiltersPanel({
           </Button>
         </CollapsibleTrigger>
         <CollapsibleContent className="space-y-3 pt-4">
-          {availableBrands.map((brand) => (
-            <div key={brand} className="flex items-center space-x-2">
-              <Checkbox
-                id={`brand-${brand}`}
-                checked={filters.brands.includes(brand)}
-                onCheckedChange={() => handleBrandToggle(brand)}
-              />
-              <Label htmlFor={`brand-${brand}`} className="text-sm cursor-pointer">
-                {brand}
-              </Label>
-            </div>
-          ))}
+          {brandsLoading ? (
+            // Skeleton для загрузки
+            Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="flex items-center space-x-2">
+                <Skeleton className="h-4 w-4" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            ))
+          ) : brands && brands.length > 0 ? (
+            brands.map((brand) => (
+              <div key={brand.id} className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`brand-${brand.id}`}
+                    checked={filters.brands.includes(brand.name)}
+                    onCheckedChange={() => handleBrandToggle(brand.name)}
+                  />
+                  <Label htmlFor={`brand-${brand.id}`} className="text-sm cursor-pointer">
+                    {brand.name}
+                  </Label>
+                </div>
+                <span className="text-xs text-muted-foreground">
+                  {brand.productsCount}
+                </span>
+              </div>
+            ))
+          ) : (
+            <p className="text-sm text-muted-foreground">Бренды не найдены</p>
+          )}
         </CollapsibleContent>
       </Collapsible>
 

@@ -6,10 +6,6 @@ import type { CatalogDataState } from "../types";
 export function useCatalogData(): CatalogDataState {
     const trpc = useTRPC();
 
-    // Получаем корневые категории
-    const categoriesQueryOptions = trpc.categories.getRoot.queryOptions();
-    const { data: categories, isLoading: categoriesLoading } = useQuery(categoriesQueryOptions);
-
     // Получаем избранные бренды
     const brandsQueryOptions = trpc.brands.getFeatured.queryOptions({ limit: 6 });
     const { data: brands, isLoading: brandsLoading } = useQuery(brandsQueryOptions);
@@ -23,10 +19,10 @@ export function useCatalogData(): CatalogDataState {
     );
     const { data: banners, isLoading: bannersLoading } = useQuery(bannersQueryOptions);
 
-    const isLoading = categoriesLoading || brandsLoading || bannersLoading;
+    const isLoading = brandsLoading || bannersLoading;
 
     return {
-        categories: categories || null,
+        categories: null, // Категории теперь обрабатываются отдельно через useCategoriesWithProducts
         brands: brands || null,
         banners: banners || null,
         isLoading,
