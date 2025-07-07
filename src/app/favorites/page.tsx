@@ -1,4 +1,3 @@
-
 import Footer from "@/components/footer"
 import FavoritesPage from "@/features/favorites/components/favorites-page"
 import Breadcrumbs from "@/components/breadcrumbs"
@@ -11,7 +10,7 @@ export default function Favorites() {
 
   return (
     <div className="min-h-screen">
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 md:py-8">
         <Breadcrumbs items={breadcrumbItems} />
         <FavoritesPage />
       </main>

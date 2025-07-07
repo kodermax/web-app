@@ -37,55 +37,57 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
       <Card className="overflow-hidden">
         <CardContent className="p-0">
           <div className="flex flex-col sm:flex-row">
-            <div className="relative w-full sm:w-48 h-64 sm:h-auto">
+            <div className="relative w-full sm:w-48 h-48 sm:h-auto">
               <Link href={`/products/${product.slug}`}>
                 <Image src={productImage || "/placeholder.svg"} alt={product.name} fill className="object-cover" />
               </Link>
 
               {/* Badges */}
-              <div className="absolute top-3 left-3 flex flex-col gap-2">
-                {product.isNew && <Badge className="bg-black text-white">Новинка</Badge>}
+              <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 sm:gap-2">
+                {product.isNew && <Badge className="bg-black text-white text-xs sm:text-sm">Новинка</Badge>}
                 {product.onSale && discountPercentage > 0 && (
-                  <Badge variant="destructive">-{discountPercentage}%</Badge>
+                  <Badge variant="destructive" className="text-xs sm:text-sm">-{discountPercentage}%</Badge>
                 )}
               </div>
             </div>
 
-            <div className="p-6 flex-1 flex flex-col">
+            <div className="p-4 sm:p-6 flex-1 flex flex-col">
               <div className="mb-2">
-                <div className="text-sm text-muted-foreground">{product.brand}</div>
+                <div className="text-xs sm:text-sm text-muted-foreground">{product.brand}</div>
                 <Link href={`/products/${product.slug}`}>
-                  <h3 className="font-medium text-lg hover:underline">{product.name}</h3>
+                  <h3 className="font-medium text-sm sm:text-lg hover:underline line-clamp-2">{product.name}</h3>
                 </Link>
               </div>
 
               {product.description && (
-                <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{product.description}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3">{product.description}</p>
               )}
 
-              <div className="flex items-center gap-2 mb-4">
-                <span className="font-semibold text-lg">
+              <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                <span className="font-semibold text-base sm:text-lg">
                   {currentPrice ? currentPrice.toLocaleString("ru-RU") : "0"} ₽
                 </span>
                 {product.salePrice && product.basePrice && (
-                  <span className="text-sm text-muted-foreground line-through">
+                  <span className="text-xs sm:text-sm text-muted-foreground line-through">
                     {product.basePrice.toLocaleString("ru-RU")} ₽
                   </span>
                 )}
               </div>
 
               <div className="flex items-center gap-2 mt-auto">
-                <Button size="sm" className="flex-1">
-                  <ShoppingBag className="h-4 w-4 mr-2" />В корзину
+                <Button size="sm" className="flex-1 sm:flex-none text-xs sm:text-sm">
+                  <ShoppingBag className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                  <span className="hidden sm:inline">В корзину</span>
+                  <span className="sm:hidden">Купить</span>
                 </Button>
                 <Button
                   size="icon"
                   variant="outline"
-                  className={`h-9 w-9 ${isInFavorites ? "bg-red-100 text-red-600 border-red-200" : ""} ${isLoading ? "opacity-50" : ""}`}
+                  className={`h-8 w-8 sm:h-9 sm:w-9 ${isInFavorites ? "bg-red-100 text-red-600 border-red-200" : ""} ${isLoading ? "opacity-50" : ""}`}
                   onClick={handleToggleFavorite}
                   disabled={isLoading}
                 >
-                  <Heart className={`h-4 w-4 ${isInFavorites ? "fill-current" : ""}`} />
+                  <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isInFavorites ? "fill-current" : ""}`} />
                 </Button>
               </div>
             </div>
@@ -109,40 +111,40 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
         </Link>
 
         {/* Badges */}
-        <div className="absolute top-3 left-3 flex flex-col gap-2">
-          {product.isNew && <Badge className="bg-black text-white">Новинка</Badge>}
-          {product.onSale && discountPercentage > 0 && <Badge variant="destructive">-{discountPercentage}%</Badge>}
+        <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 sm:gap-2">
+          {product.isNew && <Badge className="bg-black text-white text-xs sm:text-sm">Новинка</Badge>}
+          {product.onSale && discountPercentage > 0 && <Badge variant="destructive" className="text-xs sm:text-sm">-{discountPercentage}%</Badge>}
         </div>
 
         {/* Actions */}
-        <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1 sm:gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
           <Button
             size="icon"
             variant="secondary"
-            className={`h-8 w-8 ${isInFavorites ? "bg-red-100 text-red-600" : ""} ${isLoading ? "opacity-50" : ""}`}
+            className={`h-7 w-7 sm:h-8 sm:w-8 ${isInFavorites ? "bg-red-100 text-red-600" : ""} ${isLoading ? "opacity-50" : ""}`}
             onClick={handleToggleFavorite}
             disabled={isLoading}
           >
-            <Heart className={`h-4 w-4 ${isInFavorites ? "fill-current" : ""}`} />
+            <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isInFavorites ? "fill-current" : ""}`} />
           </Button>
-          <Button size="icon" variant="secondary" className="h-8 w-8">
-            <ShoppingBag className="h-4 w-4" />
+          <Button size="icon" variant="secondary" className="h-7 w-7 sm:h-8 sm:w-8">
+            <ShoppingBag className="h-3 w-3 sm:h-4 sm:w-4" />
           </Button>
         </div>
       </div>
 
-      <div className="mt-4 space-y-2">
-        <div className="text-sm text-muted-foreground">{product.brand}</div>
+      <div className="mt-3 sm:mt-4 space-y-1 sm:space-y-2">
+        <div className="text-xs sm:text-sm text-muted-foreground">{product.brand}</div>
         <Link href={`/products/${product.slug}`}>
-          <h3 className="font-medium leading-tight hover:underline">{product.name}</h3>
+          <h3 className="font-medium text-sm sm:text-base leading-tight hover:underline line-clamp-2">{product.name}</h3>
         </Link>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold">
+          <span className="font-semibold text-sm sm:text-base">
             {currentPrice ? currentPrice.toLocaleString("ru-RU") : "0"} ₽
           </span>
           {product.salePrice && product.basePrice && (
-            <span className="text-sm text-muted-foreground line-through">
+            <span className="text-xs sm:text-sm text-muted-foreground line-through">
               {product.basePrice.toLocaleString("ru-RU")} ₽
             </span>
           )}

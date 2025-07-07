@@ -22,19 +22,19 @@ export default function FavoritesPage() {
 
   if (isLoading) {
     return (
-      <div className="text-center py-16">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4" />
-        <p className="text-muted-foreground">Загрузка избранного...</p>
+      <div className="text-center py-8 sm:py-16">
+        <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-b-2 border-gray-900 mx-auto mb-3 sm:mb-4" />
+        <p className="text-sm sm:text-base text-muted-foreground">Загрузка избранного...</p>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="text-center py-16">
-        <Heart className="h-16 w-16 mx-auto text-gray-400 mb-6" />
-        <h1 className="font-playfair text-3xl font-bold mb-4">Ошибка загрузки</h1>
-        <p className="text-muted-foreground mb-8">
+      <div className="text-center py-8 sm:py-16">
+        <Heart className="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-gray-400 mb-4 sm:mb-6" />
+        <h1 className="font-playfair text-2xl sm:text-3xl font-bold mb-3 sm:mb-4">Ошибка загрузки</h1>
+        <p className="text-sm sm:text-base text-muted-foreground mb-6 sm:mb-8 px-4">
           Не удалось загрузить список избранного
         </p>
         <Button onClick={() => window.location.reload()} size="lg">
@@ -46,10 +46,10 @@ export default function FavoritesPage() {
 
   if (favorites.length === 0) {
     return (
-      <div className="text-center py-16">
-        <Heart className="h-16 w-16 mx-auto text-gray-400 mb-6" />
-        <h1 className="font-playfair text-3xl font-bold mb-4">Ваш список избранного пуст</h1>
-        <p className="text-muted-foreground mb-8">
+      <div className="text-center py-8 sm:py-16">
+        <Heart className="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-gray-400 mb-4 sm:mb-6" />
+        <h1 className="font-playfair text-2xl sm:text-3xl font-bold mb-3 sm:mb-4">Ваш список избранного пуст</h1>
+        <p className="text-sm sm:text-base text-muted-foreground mb-6 sm:mb-8 px-4">
           Добавляйте товары в избранное, чтобы не потерять понравившиеся вещи
         </p>
         <Button asChild size="lg">
@@ -60,22 +60,22 @@ export default function FavoritesPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Избранное</h1>
-          <p className="text-muted-foreground">{favorites.length} товар(ов) в избранном</p>
+    <div className="space-y-6 sm:space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-0">
+        <div className="space-y-2 sm:space-y-3">
+          <h1 className="font-playfair text-2xl sm:text-3xl md:text-4xl font-bold">Избранное</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">{favorites.length} товар(ов) в избранном</p>
 
           {/* Показываем предупреждение для гостей */}
           {isLocal && (
-            <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <div className="flex items-start gap-3">
-                <LogIn className="h-5 w-5 text-blue-600 mt-0.5" />
-                <div>
-                  <p className="text-sm text-blue-800 font-medium">
+            <div className="mt-3 sm:mt-4 p-3 sm:p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="flex items-start gap-2 sm:gap-3">
+                <LogIn className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm text-blue-800 font-medium">
                     Вы используете локальное избранное
                   </p>
-                  <p className="text-sm text-blue-700 mt-1">
+                  <p className="text-xs sm:text-sm text-blue-700 mt-1">
                     Войдите в аккаунт, чтобы синхронизировать избранное между устройствами
                   </p>
                   <Button asChild size="sm" className="mt-2">
@@ -87,8 +87,8 @@ export default function FavoritesPage() {
           )}
         </div>
 
-        <div className="flex items-center gap-4">
-          {/* View Mode */}
+        <div className="flex items-center gap-2 sm:gap-4">
+          {/* View Mode - скрываем на мобильных */}
           <div className="hidden md:flex border rounded-lg">
             <Button variant={viewMode === "grid" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("grid")}>
               <Grid className="h-4 w-4" />
@@ -98,7 +98,7 @@ export default function FavoritesPage() {
             </Button>
           </div>
 
-          <Button variant="outline" onClick={clearAllFavorites}>
+          <Button variant="outline" size="sm" className="sm:text-sm" onClick={clearAllFavorites}>
             Очистить все
           </Button>
         </div>
@@ -106,7 +106,7 @@ export default function FavoritesPage() {
 
       {/* Grid View */}
       {viewMode === "grid" && (
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
           {favorites.map((favorite) => (
             <div key={favorite.productId} className="relative group">
               <ProductCard
@@ -131,10 +131,10 @@ export default function FavoritesPage() {
               <Button
                 size="icon"
                 variant="secondary"
-                className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-red-100 text-red-600 hover:bg-red-200"
+                className="absolute top-2 right-2 sm:top-3 sm:right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-red-100 text-red-600 hover:bg-red-200 h-7 w-7 sm:h-8 sm:w-8"
                 onClick={() => removeFavorite(favorite.productId)}
               >
-                <Heart className="h-4 w-4 fill-current" />
+                <Heart className="h-3 w-3 sm:h-4 sm:w-4 fill-current" />
               </Button>
             </div>
           ))}
@@ -143,12 +143,12 @@ export default function FavoritesPage() {
 
       {/* List View */}
       {viewMode === "list" && (
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           {favorites.map((favorite) => (
             <Card key={favorite.productId}>
-              <CardContent className="p-6">
-                <div className="flex gap-6">
-                  <div className="relative w-32 h-40 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
+                  <div className="relative w-full sm:w-32 h-48 sm:h-40 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
                     <img
                       src={favorite.image || "/placeholder.svg"}
                       alt={favorite.name || "Товар"}
@@ -156,31 +156,35 @@ export default function FavoritesPage() {
                     />
                   </div>
 
-                  <div className="flex-1 space-y-4">
+                  <div className="flex-1 space-y-3 sm:space-y-4">
                     <div>
-                      <h3 className="font-medium text-lg">{favorite.name || "Товар"}</h3>
+                      <h3 className="font-medium text-base sm:text-lg">{favorite.name || "Товар"}</h3>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-xl">
+                      <span className="font-semibold text-lg sm:text-xl">
                         {favorite.price ? favorite.price.toLocaleString("ru-RU") : "0"} ₽
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-3">
-                      <Button size="sm">
-                        <ShoppingBag className="h-4 w-4 mr-2" />В корзину
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
+                      <Button size="sm" className="flex-1 sm:flex-none">
+                        <ShoppingBag className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                        <span className="text-xs sm:text-sm">В корзину</span>
                       </Button>
-                      <Button size="sm" variant="outline" asChild>
-                        <a href={`/products/${favorite.productId}`}>Подробнее</a>
+                      <Button size="sm" variant="outline" asChild className="flex-1 sm:flex-none">
+                        <a href={`/products/${favorite.productId}`}>
+                          <span className="text-xs sm:text-sm">Подробнее</span>
+                        </a>
                       </Button>
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={() => removeFavorite(favorite.productId)}
+                        className="flex-1 sm:flex-none"
                       >
-                        <X className="h-4 w-4 mr-2" />
-                        Удалить
+                        <X className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                        <span className="text-xs sm:text-sm">Удалить</span>
                       </Button>
                     </div>
                   </div>
