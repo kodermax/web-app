@@ -40,13 +40,31 @@ export default function Header() {
         <div className="flex items-center justify-between h-16 px-4 border-b">
           <div className="flex items-center space-x-8">
             <nav className="hidden md:flex items-center space-x-8">
-              <Link href="/" className="text-sm font-medium hover:text-primary transition-colors">
+              <Link
+                href="/"
+                className={`text-sm font-medium transition-colors ${pathname === "/" || (pathname.startsWith("/") && !pathname.startsWith("/men") && !pathname.startsWith("/kids"))
+                  ? "text-primary font-semibold underline underline-offset-4"
+                  : "hover:text-primary"
+                  }`}
+              >
                 ЖЕНСКОЕ
               </Link>
-              <Link href="/men" className="text-sm font-medium hover:text-primary transition-colors">
+              <Link
+                href="/men"
+                className={`text-sm font-medium transition-colors ${pathname === "/men" || pathname.startsWith("/men/")
+                  ? "text-primary font-semibold underline underline-offset-4"
+                  : "hover:text-primary"
+                  }`}
+              >
                 МУЖСКОЕ
               </Link>
-              <Link href="/kids" className="text-sm font-medium hover:text-primary transition-colors">
+              <Link
+                href="/kids"
+                className={`text-sm font-medium transition-colors ${pathname === "/kids" || pathname.startsWith("/kids/")
+                  ? "text-primary font-semibold underline underline-offset-4"
+                  : "hover:text-primary"
+                  }`}
+              >
                 ДЕТСКОЕ
               </Link>
             </nav>

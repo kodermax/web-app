@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useSubcategories, useCategoryIds } from "../hooks/use-categories"
 import {
     NavigationMenu,
@@ -12,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 // Статические категории
 const STATIC_CATEGORIES = [
-    { id: 'new', name: 'Новинки', slug: 'new', href: '/catalog/new', hasDropdown: false },
+    { id: 'new', name: 'Новинки', slug: 'new', href: '/catalog/new', hasDropdown: true },
     { id: 'brands', name: 'Бренды', slug: 'brands', href: '/brands', hasDropdown: false },
     { id: 'clothing', name: 'Одежда', slug: 'zhenskaya-odezhda', href: '/catalog/zhenskaya-odezhda', hasDropdown: true },
     { id: 'shoes', name: 'Обувь', slug: 'zhenskaya-obuv', href: '/catalog/zhenskaya-obuv', hasDropdown: true },
@@ -24,6 +25,29 @@ const STATIC_CATEGORIES = [
 const CATEGORIES_WITH_SUBCATEGORIES = ['zhenskaya-odezhda', 'zhenskaya-obuv', 'zhenskie-sumki', 'zhenskie-aksessuary']
 
 export function CategoryDropdown() {
+    const pathname = usePathname()
+
+    // Функция для определения динамической ссылки брендов
+    const getBrandsHref = () => {
+        if (pathname.includes('/men')) {
+            return '/men/brands'
+        }
+        if (pathname.includes('/kids')) {
+            return '/kids/brands'
+        }
+        return '/brands'
+    }
+
+    // Функция для определения динамической ссылки новинок
+    const getNewHref = () => {
+        if (pathname.includes('/men')) {
+            return '/men/new'
+        }
+        if (pathname.includes('/kids')) {
+            return '/kids/new'
+        }
+        return '/catalog/new'
+    }
     // Получаем ID категорий по slug'ам
     const { data: categoryIds, isLoading: isLoadingIds } = useCategoryIds(CATEGORIES_WITH_SUBCATEGORIES)
 
@@ -56,8 +80,17 @@ export function CategoryDropdown() {
                                 ) : (
                                     <NavigationMenuLink asChild>
                                         <Link
-                                            href={category.href}
-                                            className="text-sm font-medium transition-colors hover:text-primary"
+                                            href={
+                                                category.slug === 'brands' ? getBrandsHref() :
+                                                    category.slug === 'new' ? getNewHref() :
+                                                        category.href
+                                            }
+                                            className={`text-sm font-medium transition-colors ${(category.slug === 'brands' && (pathname === '/brands' || pathname === '/men/brands' || pathname === '/kids/brands')) ||
+                                                (category.slug === 'new' && (pathname === '/catalog/new' || pathname === '/men/new' || pathname === '/kids/new')) ||
+                                                (category.slug !== 'brands' && category.slug !== 'new' && pathname === category.href)
+                                                ? "text-primary font-semibold underline underline-offset-4"
+                                                : "hover:text-primary"
+                                                }`}
                                         >
                                             {category.name}
                                         </Link>
@@ -79,15 +112,34 @@ function CategoryWithDropdown({
     category: typeof STATIC_CATEGORIES[0]
     categoryId?: string
 }) {
+    const pathname = usePathname()
     const { data: subcategories, isLoading } = useSubcategories(categoryId || '')
 
-    // Если ID категории не найден, показываем только ссылку на основную категорию
-    if (!categoryId) {
+    // Статические подкатегории для "Новинки"
+    const getStaticSubcategories = () => {
+        if (category.slug === 'new') {
+            return [
+                { id: 'new-all', name: 'Все новинки', slug: 'new', href: '/catalog/new' },
+                { id: 'new-men', name: 'Новинки для мужчин', slug: 'men', href: '/men/new' },
+                { id: 'new-kids', name: 'Новинки для детей', slug: 'kids', href: '/kids/new' },
+            ]
+        }
+        return []
+    }
+
+    const staticSubcategories = getStaticSubcategories()
+    const hasStaticSubcategories = staticSubcategories.length > 0
+
+    // Если ID категории не найден и нет статических подкатегорий, показываем только ссылку на основную категорию
+    if (!categoryId && !hasStaticSubcategories) {
         return (
             <NavigationMenuLink asChild>
                 <Link
                     href={category.href}
-                    className="text-sm font-medium transition-colors hover:text-primary"
+                    className={`text-sm font-medium transition-colors ${pathname === category.href
+                        ? "text-primary font-semibold underline underline-offset-4"
+                        : "hover:text-primary"
+                        }`}
                 >
                     {category.name}
                 </Link>
@@ -118,7 +170,19 @@ function CategoryWithDropdown({
                                 </NavigationMenuLink>
                             </div>
                             <div className="space-y-1">
-                                {isLoading ? (
+                                {hasStaticSubcategories ? (
+                                    // Статические подкатегории для "Новинки" и "Бренды"
+                                    staticSubcategories.map((subcategory) => (
+                                        <NavigationMenuLink key={subcategory.id} asChild>
+                                            <Link
+                                                href={subcategory.href}
+                                                className="block text-sm text-foreground hover:text-primary transition-colors py-1"
+                                            >
+                                                {subcategory.name}
+                                            </Link>
+                                        </NavigationMenuLink>
+                                    ))
+                                ) : isLoading ? (
                                     // Скелетон для загрузки подкатегорий
                                     Array.from({ length: 6 }).map((_, i) => (
                                         <Skeleton key={i} className="h-4 w-32" />
