@@ -2,7 +2,7 @@
 import { Suspense } from "react"
 import Footer from "@/components/footer"
 import Breadcrumbs from "@/components/breadcrumbs"
-import { BrandsByCategory, BrandsNavigation, BrandsPageHeader } from "@/features/brands"
+import { BrandsByCategory } from "@/features/brands"
 
 export default function KidsBrandsPage() {
     const breadcrumbItems = [
@@ -15,13 +15,7 @@ export default function KidsBrandsPage() {
         <div className="min-h-screen">
             <main className="container mx-auto px-4 py-8">
                 <Breadcrumbs items={breadcrumbItems} />
-                <BrandsPageHeader
-                    title="Бренды для детей"
-                    description="Лучшие бренды детской одежды и обуви для ваших малышей"
-                />
-                <div className="mb-8">
-                    <BrandsNavigation />
-                </div>
+
                 <Suspense fallback={<div>Loading...</div>}>
                     <BrandsByCategory
                         categorySlug="detyam"

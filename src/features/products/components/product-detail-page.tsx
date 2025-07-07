@@ -47,17 +47,17 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
 
     if (isLoading) {
         return (
-            <div className="container mx-auto px-4 py-8">
+            <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
                 <Breadcrumbs items={getBreadcrumbItems()} />
-                <div className="grid lg:grid-cols-2 gap-12">
+                <div className="grid lg:grid-cols-2 gap-6 sm:gap-12">
                     <div>
-                        <Skeleton className="w-full h-96 rounded-lg" />
+                        <Skeleton className="w-full h-80 sm:h-96 rounded-lg" />
                     </div>
-                    <div className="space-y-6">
-                        <Skeleton className="h-8 w-3/4" />
-                        <Skeleton className="h-6 w-1/2" />
-                        <Skeleton className="h-12 w-1/3" />
-                        <div className="space-y-4">
+                    <div className="space-y-4 sm:space-y-6">
+                        <Skeleton className="h-6 sm:h-8 w-3/4" />
+                        <Skeleton className="h-4 sm:h-6 w-1/2" />
+                        <Skeleton className="h-8 sm:h-12 w-1/3" />
+                        <div className="space-y-3 sm:space-y-4">
                             <Skeleton className="h-10 w-full" />
                             <Skeleton className="h-10 w-full" />
                             <Skeleton className="h-10 w-full" />
@@ -70,7 +70,7 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
 
     if (error) {
         return (
-            <div className="container mx-auto px-4 py-8">
+            <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
                 <Breadcrumbs items={getBreadcrumbItems()} />
                 <Alert variant="destructive">
                     <AlertCircle className="h-4 w-4" />
@@ -84,7 +84,7 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
 
     if (!product) {
         return (
-            <div className="container mx-auto px-4 py-8">
+            <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
                 <Breadcrumbs items={getBreadcrumbItems()} />
                 <Alert>
                     <AlertCircle className="h-4 w-4" />
@@ -97,7 +97,7 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
     }
 
     return (
-        <div className="container mx-auto px-4 py-8">
+        <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
             <Breadcrumbs items={getBreadcrumbItems()} />
             <ProductDetail product={product} />
         </div>

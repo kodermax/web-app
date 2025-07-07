@@ -32,7 +32,7 @@ export default function ProductImageGallery({ images, productName }: ProductImag
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       {/* Основное изображение */}
       <div className="relative aspect-[4/5] bg-gray-100 rounded-lg overflow-hidden group">
         <Image
@@ -49,18 +49,18 @@ export default function ProductImageGallery({ images, productName }: ProductImag
             <Button
               size="icon"
               variant="secondary"
-              className="absolute left-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity h-8 w-8 sm:h-10 sm:w-10"
               onClick={prevImage}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-3 w-3 sm:h-4 sm:w-4" />
             </Button>
             <Button
               size="icon"
               variant="secondary"
-              className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity h-8 w-8 sm:h-10 sm:w-10"
               onClick={nextImage}
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4" />
             </Button>
           </>
         )}
@@ -71,9 +71,9 @@ export default function ProductImageGallery({ images, productName }: ProductImag
             <Button
               size="icon"
               variant="secondary"
-              className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute top-2 sm:top-4 right-2 sm:right-4 opacity-0 group-hover:opacity-100 transition-opacity h-8 w-8 sm:h-10 sm:w-10"
             >
-              <Expand className="h-4 w-4" />
+              <Expand className="h-3 w-3 sm:h-4 sm:w-4" />
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-none max-h-none w-screen h-screen p-0 bg-black/95 border-0 shadow-none z-[150]">
@@ -82,10 +82,10 @@ export default function ProductImageGallery({ images, productName }: ProductImag
               <Button
                 size="icon"
                 variant="secondary"
-                className="absolute top-6 right-6 z-20 bg-black/50 hover:bg-black/70 text-white border-0"
+                className="absolute top-4 sm:top-6 right-4 sm:right-6 z-20 bg-black/50 hover:bg-black/70 text-white border-0 h-10 w-10 sm:h-12 sm:w-12"
                 onClick={() => setIsModalOpen(false)}
               >
-                <X className="h-6 w-6" />
+                <X className="h-5 w-5 sm:h-6 sm:w-6" />
               </Button>
 
               {/* Навигационные кнопки */}
@@ -94,24 +94,24 @@ export default function ProductImageGallery({ images, productName }: ProductImag
                   <Button
                     size="icon"
                     variant="secondary"
-                    className="absolute left-8 top-1/2 -translate-y-1/2 z-20 bg-black/50 hover:bg-black/70 text-white border-0"
+                    className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 z-20 bg-black/50 hover:bg-black/70 text-white border-0 h-10 w-10 sm:h-12 sm:w-12"
                     onClick={prevImage}
                   >
-                    <ChevronLeft className="h-10 w-10" />
+                    <ChevronLeft className="h-6 w-6 sm:h-10 sm:w-10" />
                   </Button>
                   <Button
                     size="icon"
                     variant="secondary"
-                    className="absolute right-8 top-1/2 -translate-y-1/2 z-20 bg-black/50 hover:bg-black/70 text-white border-0"
+                    className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 z-20 bg-black/50 hover:bg-black/70 text-white border-0 h-10 w-10 sm:h-12 sm:w-12"
                     onClick={nextImage}
                   >
-                    <ChevronRight className="h-10 w-10" />
+                    <ChevronRight className="h-6 w-6 sm:h-10 sm:w-10" />
                   </Button>
                 </>
               )}
 
               {/* Увеличенное изображение */}
-              <div className="relative w-3/4 h-3/4 flex items-center justify-center p-8">
+              <div className="relative w-11/12 sm:w-3/4 h-3/4 flex items-center justify-center p-4 sm:p-8">
                 <Image
                   src={images[currentImage] || "/placeholder.svg"}
                   alt={`${productName} - изображение ${currentImage + 1}`}
@@ -124,12 +124,12 @@ export default function ProductImageGallery({ images, productName }: ProductImag
 
               {/* Индикаторы в модальном окне */}
               {images.length > 1 && (
-                <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3 z-20">
+                <div className="absolute bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 flex gap-2 sm:gap-3 z-20">
                   {images.map((_, index) => (
                     <button
                       key={index}
                       onClick={() => setCurrentImage(index)}
-                      className={`w-4 h-4 rounded-full transition-colors ${index === currentImage ? "bg-white" : "bg-white/50 hover:bg-white/75"
+                      className={`w-3 h-3 sm:w-4 sm:h-4 rounded-full transition-colors ${index === currentImage ? "bg-white" : "bg-white/50 hover:bg-white/75"
                         }`}
                     />
                   ))}
@@ -138,7 +138,7 @@ export default function ProductImageGallery({ images, productName }: ProductImag
 
               {/* Счетчик изображений */}
               {images.length > 1 && (
-                <div className="absolute top-6 left-6 z-20 text-white text-lg bg-black/50 px-3 py-2 rounded">
+                <div className="absolute top-4 sm:top-6 left-4 sm:left-6 z-20 text-white text-base sm:text-lg bg-black/50 px-2 sm:px-3 py-1 sm:py-2 rounded">
                   {currentImage + 1} / {images.length}
                 </div>
               )}
@@ -148,12 +148,12 @@ export default function ProductImageGallery({ images, productName }: ProductImag
 
         {/* Индикатор */}
         {images.length > 1 && (
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+          <div className="absolute bottom-2 sm:bottom-4 left-1/2 -translate-x-1/2 flex gap-1 sm:gap-2">
             {images.map((_, index) => (
               <button
                 key={index}
                 onClick={() => setCurrentImage(index)}
-                className={`w-2 h-2 rounded-full transition-colors ${index === currentImage ? "bg-white" : "bg-white/50"
+                className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full transition-colors ${index === currentImage ? "bg-white" : "bg-white/50"
                   }`}
               />
             ))}
@@ -163,7 +163,7 @@ export default function ProductImageGallery({ images, productName }: ProductImag
 
       {/* Миниатюры */}
       {images.length > 1 && (
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
           {images.map((image, index) => (
             <button
               key={index}

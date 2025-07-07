@@ -173,31 +173,31 @@ export default function ProductDetail({ product }: ProductDetailProps) {
   }
 
   return (
-    <div className="grid lg:grid-cols-2 gap-12">
+    <div className="grid lg:grid-cols-2 gap-6 sm:gap-12">
       {/* Галерея изображений */}
       <div>
         <ProductImageGallery images={imageUrls} productName={product.name} />
       </div>
 
       {/* Информация о товаре */}
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {/* Заголовок и цена */}
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           <div className="flex items-center gap-2">
-            {product.isNew && <Badge className="bg-black text-white">Новинка</Badge>}
-            {discountPercentage > 0 && <Badge variant="destructive">-{discountPercentage}%</Badge>}
+            {product.isNew && <Badge className="bg-black text-white text-xs sm:text-sm">Новинка</Badge>}
+            {discountPercentage > 0 && <Badge variant="destructive" className="text-xs sm:text-sm">-{discountPercentage}%</Badge>}
           </div>
 
           <div>
-            <p className="text-muted-foreground mb-2">{product.brand}</p>
-            <h1 className="font-playfair text-3xl font-bold mb-4">{product.name}</h1>
+            <p className="text-muted-foreground mb-1 sm:mb-2 text-sm sm:text-base">{product.brand}</p>
+            <h1 className="font-playfair text-xl sm:text-2xl lg:text-3xl font-bold mb-3 sm:mb-4 leading-tight">{product.name}</h1>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold">{currentPrice.toLocaleString("ru-RU")} ₽</span>
+              <span className="text-xl sm:text-2xl font-bold">{currentPrice.toLocaleString("ru-RU")} ₽</span>
               {selectedVariant?.compareAtPrice && (
-                <span className="text-lg text-muted-foreground line-through">
+                <span className="text-base sm:text-lg text-muted-foreground line-through">
                   {selectedVariant.compareAtPrice.toLocaleString("ru-RU")} ₽
                 </span>
               )}
@@ -211,8 +211,8 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
         {/* Выбор цвета */}
         {product.colors.length > 0 && (
-          <div className="space-y-3">
-            <h3 className="font-medium">Цвет: {selectedColor || "Выберите цвет"}</h3>
+          <div className="space-y-2 sm:space-y-3">
+            <h3 className="font-medium text-sm sm:text-base">Цвет: {selectedColor || "Выберите цвет"}</h3>
             <div className="flex gap-2">
               {product.colors.map((color) => {
                 const colorName = typeof color === 'string' ? color : color.name
@@ -222,7 +222,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                   <button
                     key={colorName}
                     onClick={() => setSelectedColor(colorName)}
-                    className={`w-8 h-8 rounded-full border-2 ${selectedColor === colorName ? "border-black" : "border-gray-300"}`}
+                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 ${selectedColor === colorName ? "border-black" : "border-gray-300"}`}
                     style={{ backgroundColor: colorHex }}
                     title={colorName}
                   />
@@ -234,12 +234,12 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
         {/* Выбор размера */}
         {product.sizes.length > 0 && (
-          <div className="space-y-3">
+          <div className="space-y-2 sm:space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-medium">Размер: {selectedSize || "Выберите размер"}</h3>
+              <h3 className="font-medium text-sm sm:text-base">Размер: {selectedSize || "Выберите размер"}</h3>
               <SizeGuide />
             </div>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
               {product.sizes.map((size) => {
                 const sizeName = typeof size === 'string' ? size : size.name
                 const sizeValue = typeof size === 'string' ? size : size.value
@@ -250,7 +250,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                     key={sizeValue}
                     onClick={() => setSelectedSize(sizeValue)}
                     disabled={!inStock}
-                    className={`py-2 px-4 border rounded-md text-sm font-medium transition-colors ${selectedSize === sizeValue
+                    className={`py-2 px-2 sm:px-4 border rounded-md text-xs sm:text-sm font-medium transition-colors ${selectedSize === sizeValue
                       ? "border-black bg-black text-white"
                       : inStock
                         ? "border-gray-300 hover:border-gray-400"
@@ -266,11 +266,11 @@ export default function ProductDetail({ product }: ProductDetailProps) {
         )}
 
         {/* Добавление в корзину */}
-        <div className="space-y-4">
-          <div className="flex gap-3">
+        <div className="space-y-3 sm:space-y-4">
+          <div className="flex gap-2 sm:gap-3">
             <Button
               size="lg"
-              className="flex-1"
+              className="flex-1 text-sm sm:text-base h-12 sm:h-14"
               disabled={
                 isPending ||
                 (product.colors.length > 0 && !selectedColor) ||
@@ -286,7 +286,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                 }
               })}
             >
-              {isPending ? <Loader2 className="animate-spin h-5 w-5" /> : "Добавить в корзину"}
+              {isPending ? <Loader2 className="animate-spin h-4 w-4 sm:h-5 sm:w-5" /> : "Добавить в корзину"}
             </Button>
             <FavoriteButton
               productId={product.id}
@@ -295,56 +295,57 @@ export default function ProductDetail({ product }: ProductDetailProps) {
               productImage={product.image || product.images[0]?.url}
               size="lg"
               variant="outline"
+              className="h-12 sm:h-14 w-12 sm:w-14 p-0"
             />
-            <Button size="lg" variant="outline">
-              <Share2 className="h-5 w-5" />
+            <Button size="lg" variant="outline" className="h-12 sm:h-14 w-12 sm:w-14 p-0">
+              <Share2 className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
           </div>
         </div>
 
         {/* Преимущества */}
-        <div className="space-y-3 pt-4">
-          <div className="flex items-center gap-3 text-sm">
-            <Truck className="h-5 w-5 text-muted-foreground" />
+        <div className="space-y-2 sm:space-y-3 pt-3 sm:pt-4">
+          <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+            <Truck className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground flex-shrink-0" />
             <span>Бесплатная доставка от 10 000 ₽</span>
           </div>
-          <div className="flex items-center gap-3 text-sm">
-            <RotateCcw className="h-5 w-5 text-muted-foreground" />
+          <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+            <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground flex-shrink-0" />
             <span>Возврат в течение 30 дней</span>
           </div>
-          <div className="flex items-center gap-3 text-sm">
-            <Shield className="h-5 w-5 text-muted-foreground" />
+          <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+            <Shield className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground flex-shrink-0" />
             <span>Гарантия подлинности</span>
           </div>
         </div>
       </div>
 
       {/* Подробная информация */}
-      <div className="lg:col-span-2 mt-12">
+      <div className="lg:col-span-2 mt-8 sm:mt-12">
         <Tabs defaultValue="description" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="description">Описание</TabsTrigger>
-            <TabsTrigger value="details">Характеристики</TabsTrigger>
-            <TabsTrigger value="reviews">Отзывы ({product.reviewCount || 0})</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3 h-10 sm:h-12">
+            <TabsTrigger value="description" className="text-xs sm:text-sm">Описание</TabsTrigger>
+            <TabsTrigger value="details" className="text-xs sm:text-sm">Характеристики</TabsTrigger>
+            <TabsTrigger value="reviews" className="text-xs sm:text-sm">Отзывы ({product.reviewCount || 0})</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="description" className="mt-6">
+          <TabsContent value="description" className="mt-4 sm:mt-6">
             <div className="prose max-w-none">
-              <p className="text-muted-foreground leading-relaxed">{product.description}</p>
+              <p className="text-muted-foreground leading-relaxed text-sm sm:text-base">{product.description}</p>
             </div>
           </TabsContent>
 
-          <TabsContent value="details" className="mt-6">
-            <div className="space-y-6">
+          <TabsContent value="details" className="mt-4 sm:mt-6">
+            <div className="space-y-4 sm:space-y-6">
               {/* Атрибуты продукта */}
               <ProductAttributes attributes={product.attributes} />
 
               {/* Дополнительные характеристики */}
               {product.details && product.details.length > 0 && (
-                <div className="space-y-3">
-                  <h3 className="font-medium">Дополнительная информация</h3>
+                <div className="space-y-2 sm:space-y-3">
+                  <h3 className="font-medium text-sm sm:text-base">Дополнительная информация</h3>
                   {product.details.map((detail, index) => (
-                    <div key={index} className="flex justify-between py-2 border-b border-gray-100 last:border-0">
+                    <div key={index} className="flex justify-between py-2 border-b border-gray-100 last:border-0 text-sm sm:text-base">
                       <span className="text-muted-foreground">{detail.split(":")[0]}:</span>
                       <span className="font-medium">{detail.split(":")[1]}</span>
                     </div>
@@ -353,12 +354,12 @@ export default function ProductDetail({ product }: ProductDetailProps) {
               )}
 
               {!product.attributes && (!product.details || product.details.length === 0) && (
-                <p className="text-muted-foreground">Характеристики не указаны</p>
+                <p className="text-muted-foreground text-sm sm:text-base">Характеристики не указаны</p>
               )}
             </div>
           </TabsContent>
 
-          <TabsContent value="reviews" className="mt-6">
+          <TabsContent value="reviews" className="mt-4 sm:mt-6">
             <ProductReviews productId={product.id} />
           </TabsContent>
         </Tabs>
@@ -366,7 +367,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
       {/* Связанные продукты */}
       {product.relatedProducts.length > 0 && (
-        <div className="lg:col-span-2 mt-12">
+        <div className="lg:col-span-2 mt-8 sm:mt-12">
           <RelatedProducts products={product.relatedProducts} />
         </div>
       )}

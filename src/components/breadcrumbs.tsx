@@ -12,11 +12,11 @@ interface BreadcrumbsProps {
 
 export default function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (
-    <nav className="container mx-auto px-4">
-      <div className="flex items-center space-x-2 text-sm text-muted-foreground mb-6 overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] mt-2.5 mt-2 mt-[7px] mt-1.5 mt-[3px] mt-px">
+    <nav className="container mx-auto px-3 sm:px-4">
+      <div className="flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm text-muted-foreground mb-4 sm:mb-6 overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] mt-2.5 mt-2 mt-[7px] mt-1.5 mt-[3px] mt-px">
         {items.map((item, index) => (
           <div key={item.href} className="flex items-center">
-            {index > 0 && <ChevronRight className="h-4 w-4 mx-2" />}
+            {index > 0 && <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4 mx-1 sm:mx-2" />}
             {index === items.length - 1 ? (
               <span className="text-foreground font-medium">{item.label}</span>
             ) : (

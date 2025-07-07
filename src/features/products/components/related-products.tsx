@@ -24,9 +24,9 @@ export default function RelatedProducts({ products, className }: RelatedProducts
     }
 
     return (
-        <div className={`space-y-6 ${className}`}>
-            <h2 className="text-2xl font-bold">Похожие товары</h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className={`space-y-4 sm:space-y-6 ${className}`}>
+            <h2 className="text-xl sm:text-2xl font-bold">Похожие товары</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
                 {products.map((product) => {
                     const currentPrice = product.salePrice || product.basePrice || 0
                     const discountPercentage = product.salePrice && product.basePrice
@@ -37,7 +37,7 @@ export default function RelatedProducts({ products, className }: RelatedProducts
                         <Link
                             key={product.id}
                             href={`/products/${product.slug}`}
-                            className="group block space-y-3"
+                            className="group block space-y-2 sm:space-y-3"
                         >
                             <div className="aspect-square relative overflow-hidden rounded-lg bg-gray-100">
                                 {product.image ? (
@@ -48,22 +48,22 @@ export default function RelatedProducts({ products, className }: RelatedProducts
                                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                                     />
                                 ) : (
-                                    <div className="flex items-center justify-center h-full text-gray-400">
+                                    <div className="flex items-center justify-center h-full text-gray-400 text-xs sm:text-sm">
                                         Нет фото
                                     </div>
                                 )}
                                 {discountPercentage > 0 && (
-                                    <Badge variant="destructive" className="absolute top-2 left-2">
+                                    <Badge variant="destructive" className="absolute top-1 sm:top-2 left-1 sm:left-2 text-xs">
                                         -{discountPercentage}%
                                     </Badge>
                                 )}
                             </div>
                             <div className="space-y-1">
-                                <h3 className="font-medium text-sm group-hover:text-blue-600 transition-colors">
+                                <h3 className="font-medium text-xs sm:text-sm group-hover:text-blue-600 transition-colors leading-tight">
                                     {product.name}
                                 </h3>
-                                <div className="flex items-center gap-2">
-                                    <span className="font-bold text-sm">
+                                <div className="flex items-center gap-1 sm:gap-2">
+                                    <span className="font-bold text-xs sm:text-sm">
                                         {currentPrice.toLocaleString("ru-RU")} ₽
                                     </span>
                                     {product.salePrice && product.basePrice && (

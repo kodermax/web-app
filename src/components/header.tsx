@@ -4,62 +4,10 @@ import type React from "react"
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Search, User, ChevronRight, Heart, ShoppingBag, MapPin } from "lucide-react"
+import { Search, User, Heart, ShoppingBag, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { CategoryDropdown } from "@/features/categories/components/category-dropdown"
 
-interface MobileCategoryItemProps {
-  category: { title: string; subcategories: any[] }
-  isActive: boolean
-  onClick: () => void
-}
-
-function MobileCategoryItem({ category, isActive, onClick }: MobileCategoryItemProps) {
-  const [isExpanded, setIsExpanded] = useState(false)
-
-  return (
-    <div className="space-y-1">
-      <button
-        onClick={() => {
-          onClick()
-          setIsExpanded(!isExpanded)
-        }}
-        className={`w-full flex items-center justify-between p-3 rounded-lg text-left transition-colors ${isActive ? "bg-gray-100 text-foreground" : "text-muted-foreground hover:bg-gray-50"
-          }`}
-      >
-        <span className="font-medium">{category.title}</span>
-        <ChevronRight className={`h-4 w-4 transition-transform ${isExpanded ? "rotate-90" : ""}`} />
-      </button>
-    </div>
-  )
-}
-
-interface MobileMenuItemProps {
-  icon?: React.ReactNode
-  label: string
-  href: string
-  badge?: string | number
-}
-
-function MobileMenuItem({ icon, label, href, badge }: MobileMenuItemProps) {
-  return (
-    <Link
-      href={href}
-      className="flex items-center justify-between p-3 rounded-lg text-muted-foreground hover:text-foreground hover:bg-gray-50 transition-colors"
-    >
-      <div className="flex items-center gap-3">
-        {icon}
-        <span className="font-medium">{label}</span>
-      </div>
-      {badge && (
-        <Badge variant="secondary" className="text-xs">
-          {badge}
-        </Badge>
-      )}
-    </Link>
-  )
-}
 
 export default function Header() {
   const pathname = usePathname()
