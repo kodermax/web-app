@@ -93,7 +93,14 @@ export function useAuth() {
               errorMessage = "Проверьте правильность введенных данных.";
             }
           } else if (ctx.error.status === 422) {
-            errorMessage = "Данные не прошли валидацию. Пожалуйста, проверьте правильность введенной информации.";
+            // Проверяем, связана ли ошибка с существующим email
+            if (ctx.error.message?.toLowerCase().includes("existing") ||
+              ctx.error.message?.toLowerCase().includes("already exists") ||
+              ctx.error.message?.toLowerCase().includes("duplicate")) {
+              errorMessage = "Пользователь с таким email уже существует. Попробуйте войти в систему или используйте другой email.";
+            } else {
+              errorMessage = "Данные не прошли валидацию. Пожалуйста, проверьте правильность введенной информации.";
+            }
           } else if (ctx.error.status === 429) {
             errorMessage = "Слишком много попыток регистрации. Пожалуйста, подождите несколько минут и попробуйте снова.";
           } else if (ctx.error.status === 500) {
