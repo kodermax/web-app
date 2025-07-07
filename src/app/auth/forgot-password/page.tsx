@@ -1,4 +1,5 @@
 import { ForgotPasswordForm } from "@/features/user-auth/components/forgot-password-form"
+import { Suspense } from "react"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 }
 
 export default function ForgotPasswordPage() {
-  return <ForgotPasswordForm />
+  return (
+    <Suspense fallback={<div>Загрузка...</div>}>
+      <ForgotPasswordForm />
+    </Suspense>
+  )
 }

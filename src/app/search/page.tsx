@@ -1,7 +1,7 @@
-
 import Footer from "@/components/footer"
 import SearchResultsPage from "@/features/products/components/search-results-page"
 import Breadcrumbs from "@/components/breadcrumbs"
+import { Suspense } from "react"
 import type { Metadata } from "next"
 import type { SearchFilters } from "@/features/products/components/search-results-page"
 
@@ -55,7 +55,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     <div className="min-h-screen">
       <main className="container mx-auto px-4 py-8">
         <Breadcrumbs items={breadcrumbItems} />
-        <SearchResultsPage searchQuery={query} filters={filters} />
+        <Suspense fallback={<div>Загрузка результатов поиска...</div>}>
+          <SearchResultsPage searchQuery={query} filters={filters} />
+        </Suspense>
       </main>
       <Footer />
     </div>
