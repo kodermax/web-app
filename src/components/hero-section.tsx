@@ -166,7 +166,7 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
                     src={slide.desktopImage || "/placeholder.svg"}
                     alt={slide.title}
                     fill
-                    className="object-contain object-center hidden md:block"
+                    className="object-cover object-center hidden md:block"
                     priority={index === 0}
                     sizes="(max-width: 768px) 0vw, 100vw"
                   />
@@ -176,7 +176,7 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
                     src={slide.mobileImage || slide.desktopImage || "/placeholder.svg"}
                     alt={slide.title}
                     fill
-                    className="object-contain object-center md:hidden"
+                    className="object-cover object-center md:hidden"
                     priority={index === 0}
                     sizes="100vw"
                   />
