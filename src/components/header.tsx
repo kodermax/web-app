@@ -11,13 +11,7 @@ import { CategoryDropdown } from "@/features/categories/components/category-drop
 
 export default function Header() {
   const pathname = usePathname()
-  const [isSearchOpen, setIsSearchOpen] = useState(false)
-  const [isMounted, setIsMounted] = useState(false)
   const [isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false)
-
-  useEffect(() => {
-    setIsMounted(true)
-  }, [])
 
   return (
     <header className="sticky top-0 z-[100] w-full bg-white">

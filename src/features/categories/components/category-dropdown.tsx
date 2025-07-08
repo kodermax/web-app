@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 // Статические категории
 const STATIC_CATEGORIES = [
-    { id: 'new', name: 'Новинки', slug: 'new', href: '/catalog/new', hasDropdown: true },
+    { id: 'new', name: 'Новинки', slug: 'new', href: '/catalog/new', hasDropdown: false },
     { id: 'brands', name: 'Бренды', slug: 'brands', href: '/brands', hasDropdown: false },
     { id: 'clothing', name: 'Одежда', slug: 'zhenskaya-odezhda', href: '/catalog/zhenskaya-odezhda', hasDropdown: true },
     { id: 'shoes', name: 'Обувь', slug: 'zhenskaya-obuv', href: '/catalog/zhenskaya-obuv', hasDropdown: true },
@@ -115,23 +115,8 @@ function CategoryWithDropdown({
     const pathname = usePathname()
     const { data: subcategories, isLoading } = useSubcategories(categoryId || '')
 
-    // Статические подкатегории для "Новинки"
-    const getStaticSubcategories = () => {
-        if (category.slug === 'new') {
-            return [
-                { id: 'new-all', name: 'Все новинки', slug: 'new', href: '/catalog/new' },
-                { id: 'new-men', name: 'Новинки для мужчин', slug: 'men', href: '/men/new' },
-                { id: 'new-kids', name: 'Новинки для детей', slug: 'kids', href: '/kids/new' },
-            ]
-        }
-        return []
-    }
-
-    const staticSubcategories = getStaticSubcategories()
-    const hasStaticSubcategories = staticSubcategories.length > 0
-
-    // Если ID категории не найден и нет статических подкатегорий, показываем только ссылку на основную категорию
-    if (!categoryId && !hasStaticSubcategories) {
+    // Если ID категории не найден, показываем только ссылку на основную категорию
+    if (!categoryId) {
         return (
             <NavigationMenuLink asChild>
                 <Link
@@ -170,19 +155,7 @@ function CategoryWithDropdown({
                                 </NavigationMenuLink>
                             </div>
                             <div className="space-y-1">
-                                {hasStaticSubcategories ? (
-                                    // Статические подкатегории для "Новинки" и "Бренды"
-                                    staticSubcategories.map((subcategory) => (
-                                        <NavigationMenuLink key={subcategory.id} asChild>
-                                            <Link
-                                                href={subcategory.href}
-                                                className="block text-sm text-foreground hover:text-primary transition-colors py-1"
-                                            >
-                                                {subcategory.name}
-                                            </Link>
-                                        </NavigationMenuLink>
-                                    ))
-                                ) : isLoading ? (
+                                {isLoading ? (
                                     // Скелетон для загрузки подкатегорий
                                     Array.from({ length: 6 }).map((_, i) => (
                                         <Skeleton key={i} className="h-4 w-32" />
