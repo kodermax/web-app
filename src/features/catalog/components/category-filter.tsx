@@ -89,8 +89,7 @@ export function CategoryFilter({
                                         ))
                                     ) : (
                                         childCategories.map((childCategory) => {
-                                            // Генерируем ссылку в формате /catalog/[parent-slug]-[child-slug]
-                                            const childUrl = `/catalog/${category.slug}-${childCategory.slug}`;
+                                            const childUrl = `/catalog/${childCategory.slug}`;
 
                                             // Проверяем, является ли эта подкатегория активной
                                             const isActiveSubcategory = activeSubcategory === childCategory.slug;
