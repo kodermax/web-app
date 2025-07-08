@@ -5,29 +5,44 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button"
 import Image from "next/image"
 import type { UseFormReturn } from "react-hook-form"
+import { useTRPC } from "@/trpc/react"
+import { useQuery } from "@tanstack/react-query"
 
 interface OrderSummaryProps {
     form: UseFormReturn<any>
     cart: any
-    shippingMethods: Array<{
-        id: string
-        name: string
-        description: string
-        price: number
-        estimatedDelivery: string
-    }>
     isCreatingOrder: boolean
 }
 
-export function OrderSummary({ form, cart, shippingMethods, isCreatingOrder }: OrderSummaryProps) {
+export function OrderSummary({ form, cart, isCreatingOrder }: OrderSummaryProps) {
+    const trpc = useTRPC()
+
+    // Получаем настройки доставки
+    const deliverySettingsQueryOptions = trpc.deliverySettings.getAll.queryOptions()
+    const { data: deliverySettings } = useQuery(deliverySettingsQueryOptions)
+
     // Вычисляем общую стоимость
     const subtotal = cart?.items.reduce((sum: number, item: any) => {
         const price = typeof item.price === "string" ? Number.parseFloat(item.price) : item.price
         return sum + price * item.quantity
     }, 0) || 0
 
-    const selectedShippingMethod = shippingMethods.find(m => m.id === form.watch("shippingMethod"))
-    const shippingCost = selectedShippingMethod?.price || 0
+    const selectedMethodId = form.watch("shippingMethod")
+    const selectedShippingMethod = deliverySettings?.find((setting: any) => setting.id === selectedMethodId)
+
+    const calculateDeliveryCost = (setting: any) => {
+        if (!setting) return 0
+        const cost = parseFloat(setting.deliveryCost || "0")
+        const threshold = parseFloat(setting.freeDeliveryThreshold || "0")
+
+        if (threshold > 0 && subtotal >= threshold) {
+            return 0
+        }
+
+        return cost
+    }
+
+    const shippingCost = calculateDeliveryCost(selectedShippingMethod)
     const total = subtotal + shippingCost
 
     return (

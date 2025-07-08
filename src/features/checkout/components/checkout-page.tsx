@@ -54,14 +54,7 @@ const checkoutFormSchema = z.object({
 
 type CheckoutFormValues = z.infer<typeof checkoutFormSchema>
 
-// Типы для способов доставки
-interface ShippingMethod {
-    id: string
-    name: string
-    description: string
-    price: number
-    estimatedDelivery: string
-}
+
 
 const CheckoutPage = () => {
     const trpc = useTRPC()
@@ -84,6 +77,10 @@ const CheckoutPage = () => {
         enabled: !!cartParams.cartId || !!cartParams.sessionId,
     })
 
+    // Получаем настройки доставки
+    const deliverySettingsQueryOptions = trpc.deliverySettings.getAll.queryOptions()
+    const { data: deliverySettings } = useQuery(deliverySettingsQueryOptions)
+
     // Сохраняем данные корзины после успешного запроса
     useEffect(() => {
         if (cart?.id) {
@@ -91,30 +88,7 @@ const CheckoutPage = () => {
         }
     }, [cart])
 
-    // Способы доставки
-    const shippingMethods: ShippingMethod[] = [
-        {
-            id: "courier",
-            name: "Курьерская доставка",
-            description: "Доставка по Москве и МО в течение 1-2 дней",
-            price: 500,
-            estimatedDelivery: "1-2 дня",
-        },
-        {
-            id: "cdek",
-            name: "СДЭК",
-            description: "Доставка в пункт выдачи или курьером по России",
-            price: 350,
-            estimatedDelivery: "3-5 дней",
-        },
-        {
-            id: "post",
-            name: "Почта России",
-            description: "Доставка почтой в любую точку России",
-            price: 250,
-            estimatedDelivery: "7-14 дней",
-        },
-    ]
+
 
     // Очистка корзины
     const clearCartMutation = useMutation(trpc.cart.clearCart.mutationOptions())
@@ -172,9 +146,7 @@ const CheckoutPage = () => {
             return
         }
 
-        const selectedShippingMethod = shippingMethods.find(m => m.id === values.shippingMethod)
-
-        if (!selectedShippingMethod) {
+        if (!values.shippingMethod) {
             toast.error("Выберите способ доставки")
             return
         }
@@ -192,15 +164,34 @@ const CheckoutPage = () => {
             postalCode: values.postalCode,
         }
 
+        // Получаем данные о выбранном способе доставки
+        const selectedShippingSetting = deliverySettings?.find((setting: any) => setting.id === values.shippingMethod)
+
+        if (!selectedShippingSetting) {
+            toast.error("Выбранный способ доставки недоступен")
+            return
+        }
+
+        // Рассчитываем стоимость доставки
+        const shippingCost = parseFloat(selectedShippingSetting.deliveryCost || "0")
+        const subtotal = cart.items.reduce((sum: number, item: any) => {
+            const price = typeof item.price === "string" ? Number.parseFloat(item.price) : item.price
+            return sum + price * item.quantity
+        }, 0)
+
+        // Проверяем бесплатную доставку
+        const threshold = parseFloat(selectedShippingSetting.freeDeliveryThreshold || "0")
+        const finalShippingCost = threshold > 0 && subtotal >= threshold ? 0 : shippingCost
+
         createOrder({
             cartId: cart.id,
             customerInfo,
             shippingMethod: {
-                id: selectedShippingMethod.id,
-                name: selectedShippingMethod.name,
-                description: selectedShippingMethod.description,
-                price: selectedShippingMethod.price,
-                estimatedDelivery: selectedShippingMethod.estimatedDelivery,
+                id: selectedShippingSetting.id,
+                name: selectedShippingSetting.name,
+                description: selectedShippingSetting.description || "",
+                price: finalShippingCost,
+                estimatedDelivery: selectedShippingSetting.estimatedDays ? `${selectedShippingSetting.estimatedDays} дн.` : "Не указан",
             },
             paymentMethod: {
                 id: values.paymentMethod,
@@ -241,7 +232,11 @@ const CheckoutPage = () => {
                         <div className="lg:col-span-2 space-y-6">
                             <ContactInformationForm form={form} />
                             <DeliveryAddressForm form={form} />
-                            <ShippingMethodForm form={form} shippingMethods={shippingMethods} />
+                            <ShippingMethodForm
+                                form={form}
+                                cartTotal={cart?.total || 0}
+                                userRegion={form.watch("state")}
+                            />
                             <PaymentMethodForm form={form} />
                             <LegalAgreementsForm form={form} />
                         </div>
@@ -251,7 +246,6 @@ const CheckoutPage = () => {
                             <OrderSummary
                                 form={form}
                                 cart={cart}
-                                shippingMethods={shippingMethods}
                                 isCreatingOrder={isCreatingOrder}
                             />
 

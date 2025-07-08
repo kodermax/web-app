@@ -24,6 +24,7 @@ import { ru } from "date-fns/locale"
 import { cn } from "@/lib/utils"
 import type { UseFormReturn } from "react-hook-form"
 import { useTRPC } from "@/trpc/react"
+import { useQuery } from "@tanstack/react-query"
 import { useState, useEffect } from "react"
 
 const deliveryTypeIcons = {
@@ -52,16 +53,19 @@ export function ShippingMethodForm({ form, cartTotal, userRegion }: ShippingMeth
     const [selectedPickupPoint, setSelectedPickupPoint] = useState<string>("")
     const trpc = useTRPC()
 
-    const { data: deliverySettings } = trpc.deliverySettings.getAll.useQuery()
+
+    const deliverySettingsQueryOptions = trpc.deliverySettings.getAll.queryOptions()
+    const { data: deliverySettings } = useQuery(deliverySettingsQueryOptions)
 
     // Получаем точки самовывоза для выбранного способа доставки
     const selectedMethod = form.watch("shippingMethod")
     const selectedSetting = deliverySettings?.find((setting: any) => setting.id === selectedMethod)
 
-    const { data: pickupPoints } = trpc.deliverySettings.getPickupPoints.useQuery(
+    const pickupPointsQueryOptions = trpc.deliverySettings.getPickupPoints.queryOptions(
         { deliverySettingsId: selectedMethod },
         { enabled: !!selectedMethod && selectedSetting?.deliveryType === "pickup" }
     )
+    const { data: pickupPoints } = useQuery(pickupPointsQueryOptions)
 
     // Фильтруем доступные способы доставки
     const availableMethods = deliverySettings?.filter((setting: any) => {
