@@ -8,7 +8,7 @@ export default function MenBrandsPage() {
     const breadcrumbItems = [
         { label: "Главная", href: "/" },
         { label: "Бренды", href: "/brands" },
-        { label: "Бренды для мужчин", href: "/brands/men" },
+        { label: "Бренды для мужчин", href: "/men/brands" },
     ]
 
     return (

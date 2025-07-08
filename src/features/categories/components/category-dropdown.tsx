@@ -11,43 +11,52 @@ import {
 } from "@/components/ui/navigation-menu"
 import { Skeleton } from "@/components/ui/skeleton"
 
-// Статические категории
-const STATIC_CATEGORIES = [
-    { id: 'new', name: 'Новинки', slug: 'new', href: '/catalog/new', hasDropdown: false },
-    { id: 'brands', name: 'Бренды', slug: 'brands', href: '/brands', hasDropdown: false },
-    { id: 'clothing', name: 'Одежда', slug: 'zhenskaya-odezhda', href: '/catalog/zhenskaya-odezhda', hasDropdown: true },
-    { id: 'shoes', name: 'Обувь', slug: 'zhenskaya-obuv', href: '/catalog/zhenskaya-obuv', hasDropdown: true },
-    { id: 'bags', name: 'Сумки', slug: 'zhenskie-sumki', href: '/catalog/zhenskie-sumki', hasDropdown: true },
-    { id: 'accessories', name: 'Аксессуары', slug: 'zhenskie-aksessuary', href: '/catalog/zhenskie-aksessuary', hasDropdown: true },
-]
+// Универсальные категории для женщин, мужчин и детей
+const CATEGORY_MAP = {
+    women: [
+        { id: 'new', name: 'Новинки', slug: 'new', href: '/women/new', hasDropdown: false },
+        { id: 'brands', name: 'Бренды', slug: 'brands', href: '/women/brands', hasDropdown: false },
+        { id: 'clothing', name: 'Одежда', slug: 'zhenskaya-odezhda', href: '/catalog/zhenskaya-odezhda', hasDropdown: true },
+        { id: 'shoes', name: 'Обувь', slug: 'zhenskaya-obuv', href: '/catalog/zhenskaya-obuv', hasDropdown: true },
+        { id: 'bags', name: 'Сумки', slug: 'zhenskie-sumki', href: '/catalog/zhenskie-sumki', hasDropdown: true },
+        { id: 'accessories', name: 'Аксессуары', slug: 'zhenskie-aksessuary', href: '/catalog/zhenskie-aksessuary', hasDropdown: true },
+    ],
+    men: [
+        { id: 'new', name: 'Новинки', slug: 'new', href: '/men/new', hasDropdown: false },
+        { id: 'brands', name: 'Бренды', slug: 'brands', href: '/men/brands', hasDropdown: false },
+        { id: 'clothing', name: 'Одежда', slug: 'muzhskaya-odezhda', href: '/catalog/muzhskaya-odezhda', hasDropdown: true },
+        { id: 'shoes', name: 'Обувь', slug: 'muzhskaya-obuv', href: '/catalog/muzhskaya-obuv', hasDropdown: true },
+        { id: 'bags', name: 'Сумки', slug: 'muzhskie-sumki', href: '/catalog/muzhskie-sumki', hasDropdown: true },
+        { id: 'accessories', name: 'Аксессуары', slug: 'muzhskie-aksessuary', href: '/catalog/muzhskie-aksessuary', hasDropdown: true },
+    ],
+    kids: [
+        { id: 'new', name: 'Новинки', slug: 'new', href: '/kids/new', hasDropdown: false },
+        { id: 'brands', name: 'Бренды', slug: 'brands', href: '/kids/brands', hasDropdown: false },
+        { id: 'clothing', name: 'Одежда', slug: 'detskaya-odezhda', href: '/catalog/detskaya-odezhda', hasDropdown: true },
+        { id: 'shoes', name: 'Обувь', slug: 'detskaya-obuv', href: '/catalog/detskaya-obuv', hasDropdown: true },
+        { id: 'bags', name: 'Сумки', slug: 'detskie-sumki', href: '/catalog/detskie-sumki', hasDropdown: true },
+        { id: 'accessories', name: 'Аксессуары', slug: 'detskie-aksessuary', href: '/catalog/detskie-aksessuary', hasDropdown: true },
+    ],
+}
 
-// Slug'ы категорий, для которых нужно загружать подкатегории
-const CATEGORIES_WITH_SUBCATEGORIES = ['zhenskaya-odezhda', 'zhenskaya-obuv', 'zhenskie-sumki', 'zhenskie-aksessuary']
+function getSectionByPath(pathname: string): 'women' | 'men' | 'kids' {
+    if (pathname.startsWith('/men')) return 'men'
+    if (pathname.startsWith('/kids')) return 'kids'
+    return 'women'
+}
+
+// Slug'ы категорий, для которых нужно загружать подкатегории (объединяем все варианты)
+const CATEGORIES_WITH_SUBCATEGORIES = [
+    'zhenskaya-odezhda', 'zhenskaya-obuv', 'zhenskie-sumki', 'zhenskie-aksessuary',
+    'muzhskaya-odezhda', 'muzhskaya-obuv', 'muzhskie-sumki', 'muzhskie-aksessuary',
+    'detskaya-odezhda', 'detskaya-obuv', 'detskie-sumki', 'detskie-aksessuary',
+]
 
 export function CategoryDropdown() {
     const pathname = usePathname()
+    const section = getSectionByPath(pathname)
+    const STATIC_CATEGORIES = CATEGORY_MAP[section]
 
-    // Функция для определения динамической ссылки брендов
-    const getBrandsHref = () => {
-        if (pathname.includes('/men')) {
-            return '/men/brands'
-        }
-        if (pathname.includes('/kids')) {
-            return '/kids/brands'
-        }
-        return '/brands'
-    }
-
-    // Функция для определения динамической ссылки новинок
-    const getNewHref = () => {
-        if (pathname.includes('/men')) {
-            return '/men/new'
-        }
-        if (pathname.includes('/kids')) {
-            return '/kids/new'
-        }
-        return '/catalog/new'
-    }
     // Получаем ID категорий по slug'ам
     const { data: categoryIds, isLoading: isLoadingIds } = useCategoryIds(CATEGORIES_WITH_SUBCATEGORIES)
 
@@ -80,14 +89,8 @@ export function CategoryDropdown() {
                                 ) : (
                                     <NavigationMenuLink asChild>
                                         <Link
-                                            href={
-                                                category.slug === 'brands' ? getBrandsHref() :
-                                                    category.slug === 'new' ? getNewHref() :
-                                                        category.href
-                                            }
-                                            className={`text-sm font-medium transition-colors ${(category.slug === 'brands' && (pathname === '/brands' || pathname === '/men/brands' || pathname === '/kids/brands')) ||
-                                                (category.slug === 'new' && (pathname === '/catalog/new' || pathname === '/men/new' || pathname === '/kids/new')) ||
-                                                (category.slug !== 'brands' && category.slug !== 'new' && pathname === category.href)
+                                            href={category.href}
+                                            className={`text-sm font-medium transition-colors ${pathname === category.href
                                                 ? "text-primary font-semibold underline underline-offset-4"
                                                 : "hover:text-primary"
                                                 }`}
@@ -109,7 +112,7 @@ function CategoryWithDropdown({
     category,
     categoryId
 }: {
-    category: typeof STATIC_CATEGORIES[0]
+    category: typeof CATEGORY_MAP['women'][0]
     categoryId?: string
 }) {
     const pathname = usePathname()

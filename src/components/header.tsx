@@ -8,7 +8,6 @@ import { Search, User, Heart, ShoppingBag, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CategoryDropdown } from "@/features/categories/components/category-dropdown"
 
-
 export default function Header() {
   const pathname = usePathname()
   const [isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false)
@@ -36,16 +35,16 @@ export default function Header() {
             <nav className="hidden md:flex items-center space-x-8">
               <Link
                 href="/"
-                className={`text-sm font-medium transition-colors ${pathname === "/" || (pathname.startsWith("/") && !pathname.startsWith("/men") && !pathname.startsWith("/kids"))
-                  ? "text-primary font-semibold underline underline-offset-4"
-                  : "hover:text-primary"
+                className={`text-sm font-medium transition-colors ${pathname === "/" || pathname === "/women/new" || pathname === "/women/brands" || pathname.startsWith("/women/")
+                    ? "text-primary font-semibold underline underline-offset-4"
+                    : "hover:text-primary"
                   }`}
               >
                 ЖЕНСКОЕ
               </Link>
               <Link
                 href="/men"
-                className={`text-sm font-medium transition-colors ${pathname === "/men" || pathname.startsWith("/men/")
+                className={`text-sm font-medium transition-colors ${pathname === "/men" || pathname === "/men/brands" || pathname === "/men/new" || pathname.startsWith("/men/")
                   ? "text-primary font-semibold underline underline-offset-4"
                   : "hover:text-primary"
                   }`}
@@ -135,19 +134,24 @@ export default function Header() {
             <div className="flex justify-between gap-2">
               <Link
                 href="/"
-                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${pathname === "/" ? "border-black" : "border-transparent"}`}
+                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${pathname === "/" || pathname === "/women/new" || pathname === "/women/brands" || pathname.startsWith("/women/")
+                    ? "border-black" : "border-transparent"
+                  }`}
               >
                 ЖЕНСКОЕ
               </Link>
               <Link
                 href="/men"
-                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${pathname === "/men" ? "border-black" : "border-transparent"}`}
+                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${pathname === "/men" || pathname === "/men/brands" || pathname === "/men/new" || pathname.startsWith("/men/")
+                  ? "border-black" : "border-transparent"
+                  }`}
               >
                 МУЖСКОЕ
               </Link>
               <Link
                 href="/kids"
-                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${pathname === "/kids" ? "border-black" : "border-transparent"}`}
+                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${pathname === "/kids" ? "border-black" : "border-transparent"
+                  }`}
               >
                 ДЕТСКОЕ
               </Link>

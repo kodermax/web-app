@@ -8,7 +8,7 @@ export default function KidsBrandsPage() {
     const breadcrumbItems = [
         { label: "Главная", href: "/" },
         { label: "Бренды", href: "/brands" },
-        { label: "Бренды для детей", href: "/brands/kids" },
+        { label: "Бренды для детей", href: "/kids/brands" },
     ]
 
     return (

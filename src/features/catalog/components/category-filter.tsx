@@ -45,6 +45,9 @@ export function CategoryFilter({
         );
     }
 
+    // Фильтруем только корневые категории для отображения
+    const rootCategories = categories.filter(cat => !cat.parentId);
+
     return (
         <div className="space-y-4">
             <Collapsible open={isOpen} onOpenChange={setIsOpen}>
@@ -55,13 +58,13 @@ export function CategoryFilter({
                     </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-2 pt-2">
-                    {categories.map((category) => (
+                    {rootCategories.map((category) => (
                         <div key={category.id} className="space-y-1">
                             <Link
                                 href={`/catalog/${category.slug}`}
                                 className={`flex items-center justify-between px-2 py-1 rounded text-sm transition-colors ${activeCategory === category.slug
-                                        ? "bg-primary text-primary-foreground"
-                                        : "hover:bg-muted"
+                                    ? "bg-primary text-primary-foreground"
+                                    : "hover:bg-muted"
                                     }`}
                             >
                                 <span>{category.name}</span>
@@ -71,7 +74,7 @@ export function CategoryFilter({
                             </Link>
 
                             {/* Показываем подкатегории только для активной категории */}
-                            {activeCategory === category.slug && category.children?.length > 0 && (
+                            {activeCategory === category.slug && category.children && category.children.length > 0 && (
                                 <div className="ml-4 space-y-1">
                                     {category.children.map((childId) => {
                                         const childCategory = categories.find((c) => c.id === childId);
@@ -82,8 +85,8 @@ export function CategoryFilter({
                                                 key={childCategory.id}
                                                 href={`/catalog/${childCategory.slug}`}
                                                 className={`flex items-center justify-between px-2 py-1 rounded text-sm transition-colors ${activeSubcategory === childCategory.slug
-                                                        ? "bg-primary/20 text-primary"
-                                                        : "hover:bg-muted"
+                                                    ? "bg-primary/20 text-primary"
+                                                    : "hover:bg-muted"
                                                     }`}
                                             >
                                                 <span>{childCategory.name}</span>
