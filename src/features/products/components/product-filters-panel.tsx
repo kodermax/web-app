@@ -2,12 +2,13 @@
 
 import { useState } from "react"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Slider } from "@/components/ui/slider"
+import { RangeSlider } from "@/components/ui/range-slider"
 import { Switch } from "@/components/ui/switch"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+import { Input } from "@/components/ui/input"
 import { ChevronDown, X } from "lucide-react"
 import { useBrandsWithProducts } from "@/features/catalog/hooks/use-brands-with-products"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -70,7 +71,26 @@ export default function ProductFiltersPanel({
   }
 
   const handlePriceChange = (value: number[]) => {
-    onFilterChange("priceRange", value as [number, number])
+    // Убеждаемся, что у нас есть два значения для диапазона
+    if (value.length === 2) {
+      onFilterChange("priceRange", value as [number, number])
+    }
+  }
+
+  const handleMinPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseInt(e.target.value) || 0
+    const maxPrice = filters.priceRange[1]
+    if (value <= maxPrice) {
+      onFilterChange("priceRange", [value, maxPrice])
+    }
+  }
+
+  const handleMaxPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseInt(e.target.value) || 500000
+    const minPrice = filters.priceRange[0]
+    if (value >= minPrice) {
+      onFilterChange("priceRange", [minPrice, value])
+    }
   }
 
   const handleBrandToggle = (brand: string) => {
@@ -119,17 +139,48 @@ export default function ProductFiltersPanel({
         </CollapsibleTrigger>
         <CollapsibleContent className="space-y-4 pt-4">
           <div className="space-y-4">
-            <Slider
+            <RangeSlider
               value={filters.priceRange}
               onValueChange={handlePriceChange}
               max={500000}
               min={0}
               step={1000}
               className="w-full"
+              minStepsBetweenThumbs={1}
             />
-            <div className="flex justify-between text-sm text-muted-foreground">
-              <span>{filters.priceRange[0].toLocaleString("ru-RU")} ₽</span>
-              <span>{filters.priceRange[1].toLocaleString("ru-RU")} ₽</span>
+            <div className="flex items-center gap-2">
+              <div className="flex-1">
+                <Label htmlFor="min-price" className="text-xs text-muted-foreground">
+                  От
+                </Label>
+                <Input
+                  id="min-price"
+                  type="number"
+                  value={filters.priceRange[0]}
+                  onChange={handleMinPriceChange}
+                  min={0}
+                  max={filters.priceRange[1]}
+                  step={1000}
+                  className="h-8 text-sm"
+                  placeholder="0"
+                />
+              </div>
+              <div className="flex-1">
+                <Label htmlFor="max-price" className="text-xs text-muted-foreground">
+                  До
+                </Label>
+                <Input
+                  id="max-price"
+                  type="number"
+                  value={filters.priceRange[1]}
+                  onChange={handleMaxPriceChange}
+                  min={filters.priceRange[0]}
+                  max={500000}
+                  step={1000}
+                  className="h-8 text-sm"
+                  placeholder="500000"
+                />
+              </div>
             </div>
           </div>
         </CollapsibleContent>
