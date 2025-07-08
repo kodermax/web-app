@@ -16,7 +16,7 @@ export function CategoryBreadcrumbs({ categorySlug, subcategorySlug }: CategoryB
             { label: "Главная", href: "/" },
             { label: "Каталог", href: "/catalog" },
             { label: "Загрузка...", href: `/catalog/${categorySlug}` },
-            ...(subcategorySlug ? [{ label: "Загрузка...", href: `/catalog/${categorySlug}/${subcategorySlug}` }] : []),
+            ...(subcategorySlug ? [{ label: "Загрузка...", href: `/catalog/${categorySlug}-${subcategorySlug}` }] : []),
         ]
         return <Breadcrumbs items={breadcrumbItems} />
     }
@@ -25,7 +25,7 @@ export function CategoryBreadcrumbs({ categorySlug, subcategorySlug }: CategoryB
         { label: "Главная", href: "/" },
         { label: "Каталог", href: "/catalog" },
         { label: categoryData.name, href: `/catalog/${categorySlug}` },
-        ...(subcategorySlug ? [{ label: subcategorySlug, href: `/catalog/${categorySlug}/${subcategorySlug}` }] : []),
+        ...(subcategorySlug ? [{ label: subcategorySlug, href: `/catalog/${categorySlug}-${subcategorySlug}` }] : []),
     ]
 
     return <Breadcrumbs items={breadcrumbItems} />

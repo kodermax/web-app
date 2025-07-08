@@ -80,11 +80,17 @@ export function CategoryFilter({
                                         const childCategory = categories.find((c) => c.id === childId);
                                         if (!childCategory) return null;
 
+                                        // Генерируем ссылку в формате /catalog/[parent-slug]-[child-slug]
+                                        const childUrl = `/catalog/${category.slug}-${childCategory.slug}`;
+
+                                        // Проверяем, является ли эта подкатегория активной
+                                        const isActiveSubcategory = activeSubcategory === childCategory.slug;
+
                                         return (
                                             <Link
                                                 key={childCategory.id}
-                                                href={`/catalog/${childCategory.slug}`}
-                                                className={`flex items-center justify-between px-2 py-1 rounded text-sm transition-colors ${activeSubcategory === childCategory.slug
+                                                href={childUrl}
+                                                className={`flex items-center justify-between px-2 py-1 rounded text-sm transition-colors ${isActiveSubcategory
                                                     ? "bg-primary/20 text-primary"
                                                     : "hover:bg-muted"
                                                     }`}

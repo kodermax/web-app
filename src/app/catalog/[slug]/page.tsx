@@ -13,14 +13,32 @@ interface CategoryPageProps {
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params
 
+  // Разбираем slug для определения категории и подкатегории
+  // Формат может быть: "zhenshchinam" или "zhenshchinam-odezhda"
+  const slugParts = slug.split('-')
+  let category = slugParts[0]
+  let subcategory: string | undefined
+
+  // Если есть несколько частей, то это может быть подкатегория
+  if (slugParts.length > 1) {
+    // Проверяем, является ли первая часть известной категорией
+    const knownCategories = ['zhenshchinam', 'muzhchinam', 'detyam', 'aksessuary', 'krasota']
+    if (knownCategories.includes(category)) {
+      subcategory = slugParts.slice(1).join('-')
+    } else {
+      // Если первая часть не известная категория, то весь slug - это категория
+      category = slug
+    }
+  }
+
   return (
     <div className="min-h-screen">
       <main className="container mx-auto px-4 py-8">
         <Suspense fallback={<BreadcrumbsSkeleton />}>
-          <CategoryBreadcrumbs categorySlug={slug} />
+          <CategoryBreadcrumbs categorySlug={category} subcategorySlug={subcategory} />
         </Suspense>
         <Suspense fallback={<CategoryPageSkeleton />}>
-          <CatalogPageLayout category={slug} />
+          <CatalogPageLayout category={category} subcategory={subcategory} />
         </Suspense>
       </main>
       <Footer />
