@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCategoriesWithProducts } from "../hooks/use-categories-with-products";
+import { useCategoryChildren } from "../hooks/use-category-children";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { ChevronRight } from "lucide-react";
@@ -22,6 +23,11 @@ export function CategoryFilter({
 }: CategoryFilterProps) {
     const { data: categories, isLoading } = useCategoriesWithProducts();
     const [isOpen, setIsOpen] = useState(true);
+
+    // Получаем дочерние категории для активной категории
+    const { data: childCategories, isLoading: isChildrenLoading } = useCategoryChildren(
+        activeCategory || ""
+    );
 
     if (isLoading) {
         return (
@@ -74,34 +80,38 @@ export function CategoryFilter({
                             </Link>
 
                             {/* Показываем подкатегории только для активной категории */}
-                            {activeCategory === category.slug && category.children && category.children.length > 0 && (
+                            {activeCategory === category.slug && childCategories && childCategories.length > 0 && (
                                 <div className="ml-4 space-y-1">
-                                    {category.children.map((childId) => {
-                                        const childCategory = categories.find((c) => c.id === childId);
-                                        if (!childCategory) return null;
+                                    {isChildrenLoading ? (
+                                        // Показываем скелетон во время загрузки дочерних категорий
+                                        Array.from({ length: 3 }).map((_, i) => (
+                                            <div key={i} className="h-4 bg-gray-200 rounded animate-pulse" />
+                                        ))
+                                    ) : (
+                                        childCategories.map((childCategory) => {
+                                            // Генерируем ссылку в формате /catalog/[parent-slug]-[child-slug]
+                                            const childUrl = `/catalog/${category.slug}-${childCategory.slug}`;
 
-                                        // Генерируем ссылку в формате /catalog/[parent-slug]-[child-slug]
-                                        const childUrl = `/catalog/${category.slug}-${childCategory.slug}`;
+                                            // Проверяем, является ли эта подкатегория активной
+                                            const isActiveSubcategory = activeSubcategory === childCategory.slug;
 
-                                        // Проверяем, является ли эта подкатегория активной
-                                        const isActiveSubcategory = activeSubcategory === childCategory.slug;
-
-                                        return (
-                                            <Link
-                                                key={childCategory.id}
-                                                href={childUrl}
-                                                className={`flex items-center justify-between px-2 py-1 rounded text-sm transition-colors ${isActiveSubcategory
-                                                    ? "bg-primary/20 text-primary"
-                                                    : "hover:bg-muted"
-                                                    }`}
-                                            >
-                                                <span>{childCategory.name}</span>
-                                                <Badge variant="secondary" className="text-xs">
-                                                    {childCategory.productsCount || 0}
-                                                </Badge>
-                                            </Link>
-                                        );
-                                    })}
+                                            return (
+                                                <Link
+                                                    key={childCategory.id}
+                                                    href={childUrl}
+                                                    className={`flex items-center justify-between px-2 py-1 rounded text-sm transition-colors ${isActiveSubcategory
+                                                        ? "bg-primary/20 text-primary"
+                                                        : "hover:bg-muted"
+                                                        }`}
+                                                >
+                                                    <span>{childCategory.name}</span>
+                                                    <Badge variant="secondary" className="text-xs">
+                                                        {childCategory.productsCount || 0}
+                                                    </Badge>
+                                                </Link>
+                                            );
+                                        })
+                                    )}
                                 </div>
                             )}
                         </div>
