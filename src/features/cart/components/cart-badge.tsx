@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@qco/ui/components/badge";
 import { useCartCountSafe } from "../hooks";
 
 interface CartBadgeProps {

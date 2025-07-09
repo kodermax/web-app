@@ -8,7 +8,7 @@ import {
   ToastProvider,
   ToastTitle,
   ToastViewport,
-} from "@/components/ui/toast"
+} from "@qco/ui/components/toast"
 
 export function Toaster() {
   const { toasts } = useToast()

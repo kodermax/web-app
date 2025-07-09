@@ -1,14 +1,14 @@
 "use client"
 
-import { Card, CardContent } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Card, CardContent } from "@qco/ui/components/card"
+import { Checkbox } from "@qco/ui/components/checkbox"
 import {
     FormControl,
     FormField,
     FormItem,
     FormLabel,
     FormMessage,
-} from "@/components/ui/form"
+} from "@qco/ui/components/form"
 import type { UseFormReturn } from "react-hook-form"
 
 interface LegalAgreementsFormProps {

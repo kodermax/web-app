@@ -1,7 +1,7 @@
 "use client"
 
 import { Loader2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@qco/ui/components/button"
 import { CheckoutSkeleton } from "./checkout-skeleton"
 
 interface CheckoutStatesProps {

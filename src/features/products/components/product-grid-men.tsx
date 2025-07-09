@@ -3,7 +3,7 @@
 import { useState, useRef } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
-import { Button } from "@/components/ui/button"
+import { Button } from "@qco/ui/components/button"
 import ProductCard from "./product-card"
 import { ProductGridSkeleton, ProductRowSkeleton, ProductSkeleton } from "./product-skeleton"
 import { useTRPC } from "@/trpc/react"

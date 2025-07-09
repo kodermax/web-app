@@ -3,8 +3,8 @@
 import React, { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@qco/ui/components/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card";
 import {
     Form,
     FormControl,
@@ -13,11 +13,11 @@ import {
     FormItem,
     FormLabel,
     FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
+} from "@qco/ui/components/form";
+import { Input } from "@qco/ui/components/input";
+import { Textarea } from "@qco/ui/components/textarea";
+import { Checkbox } from "@qco/ui/components/checkbox";
+import { Badge } from "@qco/ui/components/badge";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -28,7 +28,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+} from "@qco/ui/components/alert-dialog";
 import {
     Loader2,
     Plus,

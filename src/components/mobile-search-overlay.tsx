@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import { Search, X, Clock, TrendingUp } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Button } from "@qco/ui/components/button"
+import { Input } from "@qco/ui/components/input"
 
 interface MobileSearchOverlayProps {
   isOpen: boolean

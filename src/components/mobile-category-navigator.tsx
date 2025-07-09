@@ -1,9 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
 import { X, ChevronRight, ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@qco/ui/components/button";
 import { useCategoryTree } from "@/hooks/use-category-tree";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@qco/ui/components/skeleton";
 
 interface CategoryTree {
     id: string;

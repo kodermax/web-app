@@ -4,7 +4,7 @@ import type React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Search, User, Heart, ShoppingBag, MapPin } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@qco/ui/components/button"
 import { CategoryDropdown } from "@/features/categories/components/category-dropdown"
 import { CartBadge } from "@/features/cart/components"
 

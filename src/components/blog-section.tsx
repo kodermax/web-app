@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/react";
 import BlogPostCard from "./blog-post-card"
-import { Button } from "@/components/ui/button"
+import { Button } from "@qco/ui/components/button"
 import Link from "next/link"
 import type { RouterOutputs } from "@qco/web-api";
 

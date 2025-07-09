@@ -1,8 +1,8 @@
 "use client"
 
 import { Grid, List, SlidersHorizontal } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Button } from "@qco/ui/components/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@qco/ui/components/select"
 import type { ViewMode, SortOption } from "../types/catalog"
 
 interface CatalogHeaderProps {

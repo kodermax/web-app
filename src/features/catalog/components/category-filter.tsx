@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useCategoriesWithChildren } from "../hooks/use-categories-with-children";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@qco/ui/components/badge";
 import { ChevronRight, ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@qco/ui/components/button";
 import { useState, useEffect } from "react";
 
 interface CategoryFilterProps {

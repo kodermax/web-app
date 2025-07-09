@@ -8,8 +8,8 @@ import {
     NavigationMenuLink,
     NavigationMenuList,
     NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu"
-import { Skeleton } from "@/components/ui/skeleton"
+} from "@qco/ui/components/navigation-menu"
+import { Skeleton } from "@qco/ui/components/skeleton"
 
 // Функция для получения статических категорий с учетом раздела
 function getStaticCategories(section: 'women' | 'men' | 'kids') {

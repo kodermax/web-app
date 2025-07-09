@@ -1,16 +1,16 @@
 "use client"
 
 import { Truck, CalendarIcon, Clock, MapPin, Mail, Package } from "lucide-react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { Calendar } from "@/components/ui/calendar"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card"
+import { Button } from "@qco/ui/components/button"
+import { Input } from "@qco/ui/components/input"
+import { Label } from "@qco/ui/components/label"
+import { RadioGroup, RadioGroupItem } from "@qco/ui/components/radio-group"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@qco/ui/components/select"
+import { Textarea } from "@qco/ui/components/textarea"
+import { Calendar } from "@qco/ui/components/calendar"
+import { Popover, PopoverContent, PopoverTrigger } from "@qco/ui/components/popover"
+import { Badge } from "@qco/ui/components/badge"
 import {
     FormControl,
     FormDescription,
@@ -18,7 +18,7 @@ import {
     FormItem,
     FormLabel,
     FormMessage,
-} from "@/components/ui/form"
+} from "@qco/ui/components/form"
 import { format } from "date-fns"
 import { ru } from "date-fns/locale"
 import { cn } from "@/lib/utils"

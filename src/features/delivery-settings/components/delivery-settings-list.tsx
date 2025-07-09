@@ -1,16 +1,16 @@
 "use client"
 
 import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Switch } from "@/components/ui/switch"
+import { Button } from "@qco/ui/components/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card"
+import { Badge } from "@qco/ui/components/badge"
+import { Switch } from "@qco/ui/components/switch"
 import { Edit, Trash2, Plus, MapPin, Truck, Mail, Package } from "lucide-react"
 import { useTRPC } from "@/trpc/react"
 import { toast } from "sonner"
 import { DeliverySettingsForm } from "./delivery-settings-form"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@qco/ui/components/dialog"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@qco/ui/components/alert-dialog"
 
 const deliveryTypeIcons = {
     pickup: MapPin,

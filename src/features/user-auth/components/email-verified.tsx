@@ -1,8 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@qco/ui/components/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card"
 import { CheckCircle, ArrowRight, Mail } from "lucide-react"
 
 export function EmailVerified() {

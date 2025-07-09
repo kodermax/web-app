@@ -3,8 +3,8 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@qco/ui/components/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card"
 import { Loader2, CheckCircle } from "lucide-react"
 import {
     Form,
@@ -14,7 +14,7 @@ import {
     FormItem,
     FormLabel,
     FormMessage,
-} from "@/components/ui/form"
+} from "@qco/ui/components/form"
 import { changePasswordSchema, type ChangePasswordFormValues } from "@qco/web-validators"
 import { useTRPC } from "../../../trpc/react"
 import { useMutation } from "@tanstack/react-query"

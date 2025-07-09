@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Facebook, Instagram, Twitter, Youtube, ChevronDown } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@qco/ui/components/button"
 
 export default function Footer() {
   const [openSections, setOpenSections] = useState<string[]>([])

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@qco/ui/components/card";
 import { useCategoriesWithProducts } from "../hooks/use-categories-with-products";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@qco/ui/components/skeleton";
 
 export function CatalogCategories() {
     const { data: categories, isLoading } = useCategoriesWithProducts();

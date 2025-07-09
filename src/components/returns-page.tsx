@@ -1,7 +1,7 @@
 import { RotateCcw, Clock, CheckCircle, AlertCircle, Package, CreditCard } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
+import { Card, CardContent, CardHeader, CardTitle } from "@qco/ui/components/card"
+import { Badge } from "@qco/ui/components/badge"
+import { Separator } from "@qco/ui/components/separator"
 
 const returnSteps = [
   {

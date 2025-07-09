@@ -2,9 +2,9 @@
 
 import { useState } from "react"
 import { Grid, List, SlidersHorizontal } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { Button } from "@qco/ui/components/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@qco/ui/components/select"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@qco/ui/components/sheet"
 import ProductCard from "./product-card"
 import ProductFilters from "./product-filters"
 import { useCatalogTRPC } from "../hooks/use-catalog-trcp"

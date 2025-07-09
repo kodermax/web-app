@@ -1,6 +1,6 @@
 "use client"
 
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@qco/ui/components/skeleton"
 import { BrandCard } from "./brand-card"
 import type { BrandListItem } from "../types"
 

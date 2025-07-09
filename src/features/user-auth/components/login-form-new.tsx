@@ -5,10 +5,10 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@qco/ui/components/button"
+import { Input } from "@qco/ui/components/input"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card"
+import { Alert, AlertDescription } from "@qco/ui/components/alert"
 import { Loader2 } from "lucide-react"
 import {
     Form,
@@ -18,7 +18,7 @@ import {
     FormItem,
     FormLabel,
     FormMessage,
-} from "@/components/ui/form"
+} from "@qco/ui/components/form"
 import { loginSchema, type LoginFormValues } from "@qco/web-validators"
 import { useAuth } from "../hooks/use-auth"
 import { PasswordInput } from "./password-input"

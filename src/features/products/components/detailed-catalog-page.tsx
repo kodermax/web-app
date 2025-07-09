@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@qco/ui/components/sheet"
 import { useCatalogTRPC } from "../hooks/use-catalog-trcp"
 import type { ViewMode } from "../types/catalog"
 import CatalogHeader from "./catalog-header"
@@ -9,8 +9,8 @@ import ActiveFilters from "./active-filters"
 import CatalogFiltersSidebar from "./catalog-filters-sidebar"
 import CategorySidebar from "./category-sidebar"
 import ProductCard from "./product-card"
-import { Separator } from "@/components/ui/separator"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Separator } from "@qco/ui/components/separator"
+import { Skeleton } from "@qco/ui/components/skeleton"
 
 interface DetailedCatalogPageProps {
   category?: string

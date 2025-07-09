@@ -3,8 +3,8 @@
 import { useState } from "react"
 import Image from "next/image"
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
+import { Button } from "@qco/ui/components/button"
+import { Dialog, DialogContent, DialogTrigger } from "@qco/ui/components/dialog"
 
 interface ProductImageGalleryProps {
   images: string[]

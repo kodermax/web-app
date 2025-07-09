@@ -2,18 +2,18 @@
 
 import { useState } from "react"
 import { Grid, List, SlidersHorizontal } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
+import { Button } from "@qco/ui/components/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@qco/ui/components/select"
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@qco/ui/components/sheet"
+import { Badge } from "@qco/ui/components/badge"
+import { Separator } from "@qco/ui/components/separator"
 import { useCatalogTRPC } from "../hooks/use-catalog-trcp"
 import { useCategoryData } from "../hooks/use-category-data"
 import type { ViewMode, SortOption } from "../types/catalog"
 import { CategoryFilter } from "@/features/catalog/components"
 import ProductFiltersPanel from "./product-filters-panel"
 import ProductCard from "./product-card"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@qco/ui/components/skeleton"
 
 interface CatalogPageLayoutProps {
   category?: string

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { Home, Search, ArrowLeft } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@qco/ui/components/button"
 import Footer from "@/components/footer"
 
 export default function NotFound() {

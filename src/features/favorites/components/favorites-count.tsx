@@ -1,7 +1,7 @@
 "use client"
 
 import { Heart } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@qco/ui/components/badge"
 import { useFavoritesCount } from "@/features/favorites/hooks/use-favorites-count"
 
 interface FavoritesCountProps {

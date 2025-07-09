@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@qco/ui/components/button";
 import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { useCart } from "@/features/cart/hooks/use-cart";
 import { cn } from "@/lib/utils";

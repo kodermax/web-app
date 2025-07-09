@@ -1,7 +1,7 @@
 import { Truck, CreditCard, Shield, Clock, MapPin, Phone } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardHeader, CardTitle } from "@qco/ui/components/card"
+import { Separator } from "@qco/ui/components/separator"
+import { Badge } from "@qco/ui/components/badge"
 
 const deliveryOptions = [
   {

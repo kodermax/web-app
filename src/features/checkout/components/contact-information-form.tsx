@@ -1,15 +1,15 @@
 "use client"
 
 import { User, Phone, Mail } from "lucide-react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card"
+import { Input } from "@qco/ui/components/input"
 import {
     FormControl,
     FormField,
     FormItem,
     FormLabel,
     FormMessage,
-} from "@/components/ui/form"
+} from "@qco/ui/components/form"
 import type { UseFormReturn } from "react-hook-form"
 
 interface ContactInformationFormProps {

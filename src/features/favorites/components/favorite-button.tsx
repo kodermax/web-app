@@ -1,7 +1,7 @@
 "use client"
 
 import { Heart } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@qco/ui/components/button"
 import { useFavorites } from "@/features/favorites/hooks/use-favorites"
 import { cn } from "@/lib/utils"
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Alert, AlertDescription } from "@qco/ui/components/alert"
 import { AlertCircle } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 

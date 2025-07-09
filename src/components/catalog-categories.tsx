@@ -2,8 +2,8 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent } from "@qco/ui/components/card"
+import { Badge } from "@qco/ui/components/badge"
 
 interface CategoryItem {
   id: string

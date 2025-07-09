@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
+import { Button } from "@qco/ui/components/button"
 import { useFeaturedBrands } from "../hooks/use-featured-brands"
 import { BrandsGrid } from "./brands-grid"
 import { BrandsHeader } from "./brands-header"

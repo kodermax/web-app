@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@qco/ui/components/button";
 import { LogOut } from "lucide-react";
 import { useAuth } from "../hooks/use-auth";
 

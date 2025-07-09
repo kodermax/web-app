@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Image from "next/image"
-import { Button } from "@/components/ui/button"
+import { Button } from "@qco/ui/components/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useTRPC } from "@/trpc/react"
 import { useQuery } from "@tanstack/react-query"

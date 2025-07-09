@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/react";
 import BlogPostCard from "@/components/blog-post-card";
-import { Button } from "@/components/ui/button";
+import { Button } from "@qco/ui/components/button";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { BlogPost } from "@/types/blog";

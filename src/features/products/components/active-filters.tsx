@@ -1,7 +1,7 @@
 "use client"
 
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Badge } from "@qco/ui/components/badge"
+import { Button } from "@qco/ui/components/button"
 import { X } from "lucide-react"
 import type { CatalogFilters } from "../types/catalog"
 

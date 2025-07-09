@@ -1,8 +1,8 @@
 "use client"
 
 import { Loader2 } from "lucide-react"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@qco/ui/components/card"
+import { Button } from "@qco/ui/components/button"
 import Image from "next/image"
 import type { UseFormReturn } from "react-hook-form"
 import { useTRPC } from "@/trpc/react"

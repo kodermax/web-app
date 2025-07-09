@@ -2,8 +2,8 @@
 
 import { useProductBySlug } from "../hooks/use-product-by-slug";
 import ProductDetail from "./product-detail";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Skeleton } from "@qco/ui/components/skeleton";
+import { Alert, AlertDescription } from "@qco/ui/components/alert";
 import { AlertCircle } from "lucide-react";
 import Breadcrumbs from "@/components/breadcrumbs";
 

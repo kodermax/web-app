@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import { Ruler, User, Shirt, Footprints } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Card, CardContent, CardHeader, CardTitle } from "@qco/ui/components/card"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@qco/ui/components/tabs"
 
 const womenClothingSizes = [
   { size: "XS", bust: "80-84", waist: "60-64", hips: "86-90", international: "32-34" },

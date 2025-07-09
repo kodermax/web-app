@@ -1,12 +1,12 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Slider } from "@/components/ui/slider"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
-import { Label } from "@/components/ui/label"
-import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
+import { Checkbox } from "@qco/ui/components/checkbox"
+import { Slider } from "@qco/ui/components/slider"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@qco/ui/components/collapsible"
+import { Label } from "@qco/ui/components/label"
+import { Button } from "@qco/ui/components/button"
+import { Separator } from "@qco/ui/components/separator"
 import { ChevronDown } from "lucide-react"
 
 interface ProductFiltersProps {

@@ -4,7 +4,7 @@ import { Manrope } from "next/font/google"
 import "./globals.css"
 import MobileBottomNav from "@/components/mobile-bottom-nav"
 import { TRPCReactProvider } from "@/trpc/react"
-import { Toaster } from "@/components/ui/sonner"
+import { Toaster } from "@qco/ui/components/sonner"
 import PWAProvider from "@/components/pwa/pwa-provider"
 import Header from "@/components/header"
 

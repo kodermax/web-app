@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@qco/ui/components/card";
 import Image from "next/image";
 import { AddToCartButton } from "@/features/cart/components";
 

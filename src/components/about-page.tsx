@@ -1,6 +1,6 @@
 import Image from "next/image"
 import { Award, Users, Globe, Heart } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card, CardContent } from "@qco/ui/components/card"
 
 const stats = [
   { label: "Лет на рынке", value: "167", icon: Award },

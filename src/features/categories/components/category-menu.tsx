@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { useCategoryMenu } from "../hooks/use-categories"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@qco/ui/components/skeleton"
 
 export function CategoryMenu() {
     const { data: categories, isLoading, error } = useCategoryMenu()

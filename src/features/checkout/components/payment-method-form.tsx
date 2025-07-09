@@ -1,15 +1,15 @@
 "use client"
 
 import { CreditCard, DollarSign } from "lucide-react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Label } from "@/components/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card"
+import { Label } from "@qco/ui/components/label"
+import { RadioGroup, RadioGroupItem } from "@qco/ui/components/radio-group"
 import {
     FormControl,
     FormField,
     FormItem,
     FormMessage,
-} from "@/components/ui/form"
+} from "@qco/ui/components/form"
 import type { UseFormReturn } from "react-hook-form"
 
 interface PaymentMethodFormProps {

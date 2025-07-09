@@ -2,10 +2,10 @@
 
 import { useState } from "react"
 import { Star, ThumbsUp, ThumbsDown } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Separator } from "@/components/ui/separator"
+import { Button } from "@qco/ui/components/button"
+import { Textarea } from "@qco/ui/components/textarea"
+import { Avatar, AvatarFallback } from "@qco/ui/components/avatar"
+import { Separator } from "@qco/ui/components/separator"
 
 const sampleReviews = [
   {

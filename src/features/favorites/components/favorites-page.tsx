@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import { Heart, ShoppingBag, X, Grid, List, LogIn } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@qco/ui/components/button"
+import { Card, CardContent } from "@qco/ui/components/card"
 import ProductCard from "@/features/products/components/product-card"
 import { useFavorites } from "@/features/favorites/hooks/use-favorites"
 import Link from "next/link"

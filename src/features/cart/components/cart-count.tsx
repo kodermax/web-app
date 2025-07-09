@@ -1,7 +1,7 @@
 "use client";
 
 import { ShoppingBag } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@qco/ui/components/badge";
 import { useCartCount } from "@/features/cart/hooks/use-cart-count";
 import { cn } from "@/lib/utils";
 

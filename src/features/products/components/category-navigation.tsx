@@ -4,8 +4,8 @@ import { useTRPC } from "@/trpc/react"
 import { useQuery } from "@tanstack/react-query"
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { Button } from "@qco/ui/components/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@qco/ui/components/collapsible"
 import { useState } from "react"
 
 interface CategoryNavigationProps {

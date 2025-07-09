@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@qco/ui/components/skeleton"
 
 function ProductSkeleton() {
   return (

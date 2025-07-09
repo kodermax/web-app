@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { useTRPC } from "@/trpc/react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { Form } from "@/components/ui/form"
+import { Form } from "@qco/ui/components/form"
 import { toast } from "sonner"
 import { getCartIdForApi, saveCartData, clearCartData } from "@/lib/cart-utils"
 

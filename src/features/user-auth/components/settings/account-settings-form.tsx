@@ -6,28 +6,28 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTRPC } from "@/trpc/react"
 import { updateProfileInput } from "@qco/web-validators/profile"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@qco/ui/components/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card"
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@qco/ui/components/form"
+import { Input } from "@qco/ui/components/input"
+import { Alert, AlertDescription } from "@qco/ui/components/alert"
 import { Loader2, Save, User } from "lucide-react"
 import { CalendarIcon } from "lucide-react"
 import { format } from "date-fns"
 import { ru } from "date-fns/locale"
-import { Calendar } from "@/components/ui/calendar"
+import { Calendar } from "@qco/ui/components/calendar"
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
-} from "@/components/ui/popover"
+} from "@qco/ui/components/popover"
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select"
+} from "@qco/ui/components/select"
 import { cn } from "@/lib/utils"
 
 type ProfileFormValues = {

@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
+import { Input } from "@qco/ui/components/input"
+import { Button } from "@qco/ui/components/button"
 import { cn } from "@/lib/utils"
 
 interface PasswordInputProps extends React.InputHTMLAttributes<HTMLInputElement> {

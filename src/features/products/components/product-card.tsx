@@ -3,10 +3,10 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Heart, ShoppingBag } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Button } from "@qco/ui/components/button"
+import { Badge } from "@qco/ui/components/badge"
 import { useFavorites } from "@/features/favorites/hooks/use-favorites"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card, CardContent } from "@qco/ui/components/card"
 import type { ProductItem } from "@qco/web-validators"
 
 interface ProductCardProps {

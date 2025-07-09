@@ -2,10 +2,10 @@
 
 import { useState } from "react"
 import { Search, ChevronDown, ChevronRight, MessageCircle, Phone, Mail } from "lucide-react"
-import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { Input } from "@qco/ui/components/input"
+import { Card, CardContent, CardHeader, CardTitle } from "@qco/ui/components/card"
+import { Button } from "@qco/ui/components/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@qco/ui/components/collapsible"
 
 const faqCategories = [
   {

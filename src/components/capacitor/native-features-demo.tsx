@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import { useCapacitor } from '@/hooks/use-capacitor'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
+import { Button } from '@qco/ui/components/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@qco/ui/components/card'
+import { Badge } from '@qco/ui/components/badge'
 import {
     Smartphone,
     Camera,

@@ -1,9 +1,9 @@
 "use client"
 
 import React from "react"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@qco/ui/components/tabs"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card"
+import { Separator } from "@qco/ui/components/separator"
 import { Settings, Shield, User, Truck } from "lucide-react"
 import { AccountSettingsForm } from "./account-settings-form"
 import { ChangePasswordForm } from "./change-password-form"

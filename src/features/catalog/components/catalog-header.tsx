@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "@qco/ui/components/button";
 import { Search, Filter } from "lucide-react";
 
 export function CatalogHeader() {

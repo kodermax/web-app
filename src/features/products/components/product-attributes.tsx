@@ -1,6 +1,6 @@
 "use client"
 
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@qco/ui/components/badge"
 
 interface ProductAttributesProps {
     attributes: Record<string, string>
