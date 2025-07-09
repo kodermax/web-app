@@ -22,7 +22,6 @@ const nextConfig = {
         search: "",
       },
     ],
-    unoptimized: true,
     formats: ["image/webp", "image/avif"],
   },
   experimental: {

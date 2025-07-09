@@ -85,4 +85,16 @@ export function useCategoryIds(slugs: string[]) {
     )
 
     return useQuery(queryOptions)
+}
+
+export function useChildrenByParentSlug(parentSlug: string) {
+    const trpc = useTRPC()
+    const queryOptions = trpc.category.getChildrenByParentSlug.queryOptions(
+        z.object({ parentSlug: z.string() }).parse({ parentSlug }),
+        {
+            staleTime: 5 * 60 * 1000, // 5 minutes
+        }
+    )
+
+    return useQuery(queryOptions)
 } 

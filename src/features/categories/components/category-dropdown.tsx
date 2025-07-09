@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useSubcategories, useCategoryIds } from "../hooks/use-categories"
+import { useSubcategories, useChildrenByParentSlug } from "../hooks/use-categories"
 import {
     NavigationMenu,
     NavigationMenuContent,
@@ -11,32 +11,20 @@ import {
 } from "@/components/ui/navigation-menu"
 import { Skeleton } from "@/components/ui/skeleton"
 
-// Универсальные категории для женщин, мужчин и детей
-const CATEGORY_MAP = {
-    women: [
-        { id: 'new', name: 'Новинки', slug: 'new', href: '/women/new', hasDropdown: false },
-        { id: 'brands', name: 'Бренды', slug: 'brands', href: '/women/brands', hasDropdown: false },
-        { id: 'clothing', name: 'Одежда', slug: 'zhenskaya-odezhda', href: '/catalog/zhenskaya-odezhda', hasDropdown: true },
-        { id: 'shoes', name: 'Обувь', slug: 'zhenskaya-obuv', href: '/catalog/zhenskaya-obuv', hasDropdown: true },
-        { id: 'bags', name: 'Сумки', slug: 'zhenskie-sumki', href: '/catalog/zhenskie-sumki', hasDropdown: true },
-        { id: 'accessories', name: 'Аксессуары', slug: 'zhenskie-aksessuary', href: '/catalog/zhenskie-aksessuary', hasDropdown: true },
-    ],
-    men: [
-        { id: 'new', name: 'Новинки', slug: 'new', href: '/men/new', hasDropdown: false },
-        { id: 'brands', name: 'Бренды', slug: 'brands', href: '/men/brands', hasDropdown: false },
-        { id: 'clothing', name: 'Одежда', slug: 'muzhskaya-odezhda', href: '/catalog/muzhskaya-odezhda', hasDropdown: true },
-        { id: 'shoes', name: 'Обувь', slug: 'muzhskaya-obuv', href: '/catalog/muzhskaya-obuv', hasDropdown: true },
-        { id: 'bags', name: 'Сумки', slug: 'muzhskie-sumki', href: '/catalog/muzhskie-sumki', hasDropdown: true },
-        { id: 'accessories', name: 'Аксессуары', slug: 'muzhskie-aksessuary', href: '/catalog/muzhskie-aksessuary', hasDropdown: true },
-    ],
-    kids: [
-        { id: 'new', name: 'Новинки', slug: 'new', href: '/kids/new', hasDropdown: false },
-        { id: 'brands', name: 'Бренды', slug: 'brands', href: '/kids/brands', hasDropdown: false },
-        { id: 'clothing', name: 'Одежда', slug: 'detskaya-odezhda', href: '/catalog/detskaya-odezhda', hasDropdown: true },
-        { id: 'shoes', name: 'Обувь', slug: 'detskaya-obuv', href: '/catalog/detskaya-obuv', hasDropdown: true },
-        { id: 'bags', name: 'Сумки', slug: 'detskie-sumki', href: '/catalog/detskie-sumki', hasDropdown: true },
-        { id: 'accessories', name: 'Аксессуары', slug: 'detskie-aksessuary', href: '/catalog/detskie-aksessuary', hasDropdown: true },
-    ],
+// Функция для получения статических категорий с учетом раздела
+function getStaticCategories(section: 'women' | 'men' | 'kids') {
+    const basePath = section === 'women' ? '/women' : section === 'men' ? '/men' : '/kids'
+    return [
+        { id: 'new', name: 'Новинки', slug: 'new', href: `${basePath}/new`, hasDropdown: false },
+        { id: 'brands', name: 'Бренды', slug: 'brands', href: `${basePath}/brands`, hasDropdown: false },
+    ]
+}
+
+// Маппинг родительских категорий для каждого раздела
+const PARENT_CATEGORY_MAP = {
+    women: 'zhenschinam',
+    men: 'muzhchinam',
+    kids: 'detyam',
 }
 
 function getSectionByPath(pathname: string): 'women' | 'men' | 'kids' {
@@ -45,22 +33,15 @@ function getSectionByPath(pathname: string): 'women' | 'men' | 'kids' {
     return 'women'
 }
 
-// Slug'ы категорий, для которых нужно загружать подкатегории (объединяем все варианты)
-const CATEGORIES_WITH_SUBCATEGORIES = [
-    'zhenskaya-odezhda', 'zhenskaya-obuv', 'zhenskie-sumki', 'zhenskie-aksessuary',
-    'muzhskaya-odezhda', 'muzhskaya-obuv', 'muzhskie-sumki', 'muzhskie-aksessuary',
-    'detskaya-odezhda', 'detskaya-obuv', 'detskie-sumki', 'detskie-aksessuary',
-]
-
 export function CategoryDropdown() {
     const pathname = usePathname()
     const section = getSectionByPath(pathname)
-    const STATIC_CATEGORIES = CATEGORY_MAP[section]
+    const parentCategorySlug = PARENT_CATEGORY_MAP[section]
 
-    // Получаем ID категорий по slug'ам
-    const { data: categoryIds, isLoading: isLoadingIds } = useCategoryIds(CATEGORIES_WITH_SUBCATEGORIES)
+    // Получаем динамические подкатегории из базы данных
+    const { data: dynamicCategories, isLoading: isLoadingDynamic } = useChildrenByParentSlug(parentCategorySlug)
 
-    if (isLoadingIds) {
+    if (isLoadingDynamic) {
         return (
             <div className="hidden md:block border-b bg-white">
                 <div className="container mx-auto px-4">
@@ -74,17 +55,32 @@ export function CategoryDropdown() {
         )
     }
 
+    // Получаем статические категории для текущего раздела
+    const staticCategories = getStaticCategories(section)
+
+    // Объединяем статические и динамические категории
+    const allCategories = [
+        ...staticCategories,
+        ...(dynamicCategories?.map(cat => ({
+            id: cat.id,
+            name: cat.name,
+            slug: cat.slug,
+            href: cat.href,
+            hasDropdown: true,
+        })) || [])
+    ]
+
     return (
         <div className="hidden md:block border-b bg-white">
             <div className="container mx-auto px-4">
                 <NavigationMenu>
                     <NavigationMenuList className="space-x-8">
-                        {STATIC_CATEGORIES.map((category) => (
+                        {allCategories.map((category) => (
                             <NavigationMenuItem key={category.id}>
                                 {category.hasDropdown ? (
                                     <CategoryWithDropdown
                                         category={category}
-                                        categoryId={categoryIds?.[category.slug]}
+                                        categoryId={category.id}
                                     />
                                 ) : (
                                     <NavigationMenuLink asChild>
@@ -112,28 +108,16 @@ function CategoryWithDropdown({
     category,
     categoryId
 }: {
-    category: typeof CATEGORY_MAP['women'][0]
-    categoryId?: string
-}) {
-    const pathname = usePathname()
-    const { data: subcategories, isLoading } = useSubcategories(categoryId || '')
-
-    // Если ID категории не найден, показываем только ссылку на основную категорию
-    if (!categoryId) {
-        return (
-            <NavigationMenuLink asChild>
-                <Link
-                    href={category.href}
-                    className={`text-sm font-medium transition-colors ${pathname === category.href
-                        ? "text-primary font-semibold underline underline-offset-4"
-                        : "hover:text-primary"
-                        }`}
-                >
-                    {category.name}
-                </Link>
-            </NavigationMenuLink>
-        )
+    category: {
+        id: string
+        name: string
+        slug: string
+        href: string
+        hasDropdown: boolean
     }
+    categoryId: string
+}) {
+    const { data: subcategories, isLoading } = useSubcategories(categoryId)
 
     return (
         <>
@@ -150,7 +134,7 @@ function CategoryWithDropdown({
                             <div className="mb-3">
                                 <NavigationMenuLink asChild>
                                     <Link
-                                        href={category.href}
+                                        href={`/catalog/${category.slug}`}
                                         className="block text-sm text-muted-foreground hover:text-foreground transition-colors py-1"
                                     >
                                         Все категории
@@ -167,7 +151,7 @@ function CategoryWithDropdown({
                                     subcategories?.map((subcategory) => (
                                         <NavigationMenuLink key={subcategory.id} asChild>
                                             <Link
-                                                href={`${category.href}/${subcategory.slug}`}
+                                                href={`/catalog/${subcategory.slug}`}
                                                 className="block text-sm text-foreground hover:text-primary transition-colors py-1"
                                             >
                                                 {subcategory.name}
