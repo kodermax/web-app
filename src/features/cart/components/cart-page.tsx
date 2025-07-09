@@ -203,10 +203,6 @@ export default function CartPage() {
                   <ArrowRight className="h-4 w-4 ml-2" />
                 </Link>
               </Button>
-
-              <Button asChild variant="outline" className="w-full">
-                <Link href="/catalog">Продолжить покупки</Link>
-              </Button>
             </CardContent>
           </Card>
         </div>

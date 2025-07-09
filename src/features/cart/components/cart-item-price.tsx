@@ -29,44 +29,74 @@ interface CartItemPriceProps {
 }
 
 export function CartItemPrice({ price, quantity, variant, product }: CartItemPriceProps) {
-    // Определяем актуальную цену
+    // Определяем актуальную цену с правильным приоритетом
     let actualPrice: number = 0;
     let comparePrice: number | null = null;
 
     if (variant) {
         // Если есть вариант, используем его цену с приоритетом salePrice
-        let variantPrice: number;
+        const variantSalePrice = typeof variant.salePrice === "string" ? Number.parseFloat(variant.salePrice) : variant.salePrice;
+        const variantPrice = typeof variant.price === "string" ? Number.parseFloat(variant.price) : variant.price;
 
-        if (variant.salePrice) {
-            const salePrice = typeof variant.salePrice === "string" ? Number.parseFloat(variant.salePrice) : variant.salePrice;
-            variantPrice = isNaN(salePrice) ? 0 : salePrice;
+        if (variantSalePrice && variantSalePrice > 0) {
+            actualPrice = variantSalePrice;
+            // Если есть compareAtPrice, используем его как старую цену
+            if (variant.compareAtPrice) {
+                const compareAtPrice = typeof variant.compareAtPrice === "string"
+                    ? Number.parseFloat(variant.compareAtPrice)
+                    : variant.compareAtPrice;
+                comparePrice = isNaN(compareAtPrice) ? null : compareAtPrice;
+            } else if (variantPrice && variantPrice > variantSalePrice) {
+                // Если нет compareAtPrice, но есть обычная цена выше salePrice, используем её как старую цену
+                comparePrice = variantPrice;
+            }
+        } else if (variantPrice && variantPrice > 0) {
+            actualPrice = variantPrice;
+            // Если есть compareAtPrice, используем его как старую цену
+            if (variant.compareAtPrice) {
+                const compareAtPrice = typeof variant.compareAtPrice === "string"
+                    ? Number.parseFloat(variant.compareAtPrice)
+                    : variant.compareAtPrice;
+                comparePrice = isNaN(compareAtPrice) ? null : compareAtPrice;
+            }
         } else {
-            const price = typeof variant.price === "string" ? Number.parseFloat(variant.price) : variant.price;
-            variantPrice = isNaN(price) ? 0 : price;
-        }
+            // Если у варианта нет цены, используем цену продукта
+            const productSalePrice = typeof product?.salePrice === "string"
+                ? Number.parseFloat(product.salePrice)
+                : product?.salePrice;
+            const productBasePrice = typeof product?.basePrice === "string"
+                ? Number.parseFloat(product.basePrice)
+                : product?.basePrice;
 
-        actualPrice = variantPrice;
-
-        if (variant.compareAtPrice) {
-            const compareAtPrice = typeof variant.compareAtPrice === "string"
-                ? Number.parseFloat(variant.compareAtPrice)
-                : variant.compareAtPrice;
-            comparePrice = isNaN(compareAtPrice) ? null : compareAtPrice;
+            if (productSalePrice && productSalePrice > 0) {
+                actualPrice = productSalePrice;
+                if (productBasePrice && productBasePrice > productSalePrice) {
+                    comparePrice = productBasePrice;
+                }
+            } else if (productBasePrice && productBasePrice > 0) {
+                actualPrice = productBasePrice;
+            }
         }
     } else {
-        // Если нет варианта, используем цену из корзины или продукта
-        const basePrice = typeof price === "string" ? Number.parseFloat(price) : price;
-        actualPrice = isNaN(basePrice) ? 0 : basePrice;
+        // Если нет варианта, используем цену продукта с приоритетом salePrice
+        const productSalePrice = typeof product?.salePrice === "string"
+            ? Number.parseFloat(product.salePrice)
+            : product?.salePrice;
+        const productBasePrice = typeof product?.basePrice === "string"
+            ? Number.parseFloat(product.basePrice)
+            : product?.basePrice;
 
-        // Если есть скидочная цена продукта, используем её
-        if (product?.salePrice) {
-            const salePrice = typeof product.salePrice === "string"
-                ? Number.parseFloat(product.salePrice)
-                : product.salePrice;
-            if (!isNaN(salePrice) && salePrice < actualPrice) {
-                comparePrice = actualPrice;
-                actualPrice = salePrice;
+        if (productSalePrice && productSalePrice > 0) {
+            actualPrice = productSalePrice;
+            if (productBasePrice && productBasePrice > productSalePrice) {
+                comparePrice = productBasePrice;
             }
+        } else if (productBasePrice && productBasePrice > 0) {
+            actualPrice = productBasePrice;
+        } else {
+            // Если нет цен продукта, используем сохраненную цену
+            const basePrice = typeof price === "string" ? Number.parseFloat(price) : price;
+            actualPrice = isNaN(basePrice) ? 0 : basePrice;
         }
     }
 
