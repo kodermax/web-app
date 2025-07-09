@@ -9,7 +9,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@qco/ui/components/tab
 import ProductImageGallery from "./product-image-gallery"
 import ProductReviews from "./product-reviews"
 import SizeGuide from "./size-guide"
-import ProductVariants from "./product-variants"
 import ProductAttributes from "./product-attributes"
 import RelatedProducts from "./related-products"
 import { useAddToCart } from "../hooks/use-add-to-cart"
@@ -125,13 +124,16 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
 
 
-  // Используем цену из выбранного варианта или основную цену продукта
-  const currentPrice = selectedVariant?.price || product.salePrice || product.basePrice || 0
-  const discountPercentage = selectedVariant?.compareAtPrice && selectedVariant.price
-    ? Math.round(((selectedVariant.compareAtPrice - selectedVariant.price) / selectedVariant.compareAtPrice) * 100)
-    : product.salePrice && product.basePrice
-      ? Math.round(((product.basePrice - product.salePrice) / product.basePrice) * 100)
-      : 0
+  // Логика цен: приоритет у варианта, затем salePrice, затем basePrice
+  const currentPrice = selectedVariant
+    ? (selectedVariant.salePrice || selectedVariant.price)
+    : (product.salePrice || product.basePrice || 0)
+
+  const originalPrice = selectedVariant?.compareAtPrice || product.basePrice
+  // Рассчитываем скидку
+  const discountPercentage = originalPrice && currentPrice && originalPrice > currentPrice
+    ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
+    : 0
 
   const { addToCart, isPending } = useAddToCart()
 
@@ -163,14 +165,6 @@ export default function ProductDetail({ product }: ProductDetailProps) {
     return "#000000" // Дефолтный цвет
   }
 
-  // Функция для проверки наличия размера
-  const isSizeInStock = (sizeValue: string) => {
-    const sizeObj = getSizeObject(sizeValue)
-    if (typeof sizeObj === 'object') {
-      return sizeObj.inStock
-    }
-    return true // По умолчанию в наличии
-  }
 
   return (
     <div className="grid lg:grid-cols-2 gap-6 sm:gap-12">
@@ -196,9 +190,9 @@ export default function ProductDetail({ product }: ProductDetailProps) {
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="flex items-center gap-2">
               <span className="text-xl sm:text-2xl font-bold">{currentPrice.toLocaleString("ru-RU")} ₽</span>
-              {selectedVariant?.compareAtPrice && (
+              {originalPrice && originalPrice > currentPrice && (
                 <span className="text-base sm:text-lg text-muted-foreground line-through">
-                  {selectedVariant.compareAtPrice.toLocaleString("ru-RU")} ₽
+                  {originalPrice.toLocaleString("ru-RU")} ₽
                 </span>
               )}
             </div>

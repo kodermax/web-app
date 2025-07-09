@@ -9,6 +9,7 @@ interface CartItemPriceProps {
         sku: string;
         price: number | string;
         compareAtPrice: number | string | null;
+        salePrice: number | string | null;
         stock: number;
         isDefault: boolean;
     } | null;
@@ -33,9 +34,18 @@ export function CartItemPrice({ price, quantity, variant, product }: CartItemPri
     let comparePrice: number | null = null;
 
     if (variant) {
-        // Если есть вариант, используем его цену
-        const variantPrice = typeof variant.price === "string" ? Number.parseFloat(variant.price) : variant.price;
-        actualPrice = isNaN(variantPrice) ? 0 : variantPrice;
+        // Если есть вариант, используем его цену с приоритетом salePrice
+        let variantPrice: number;
+
+        if (variant.salePrice) {
+            const salePrice = typeof variant.salePrice === "string" ? Number.parseFloat(variant.salePrice) : variant.salePrice;
+            variantPrice = isNaN(salePrice) ? 0 : salePrice;
+        } else {
+            const price = typeof variant.price === "string" ? Number.parseFloat(variant.price) : variant.price;
+            variantPrice = isNaN(price) ? 0 : price;
+        }
+
+        actualPrice = variantPrice;
 
         if (variant.compareAtPrice) {
             const compareAtPrice = typeof variant.compareAtPrice === "string"

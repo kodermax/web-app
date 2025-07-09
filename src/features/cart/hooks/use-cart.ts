@@ -94,9 +94,36 @@ export function useCart() {
 
   const { mutate: clearCart, isPending: isClearingCart } = useMutation(clearCartMutationOptions);
 
-  // Вычисление общей стоимости
+  // Вычисление общей стоимости с правильной логикой цен
   const subtotal = cart?.items?.reduce((sum, item) => {
-    const price = typeof item.price === "string" ? Number.parseFloat(item.price) : item.price;
+    let price: number;
+
+    // Если есть вариант, используем его цену с приоритетом salePrice
+    if (item.variant) {
+      const variantSalePrice = typeof item.variant.salePrice === "string"
+        ? Number.parseFloat(item.variant.salePrice)
+        : item.variant.salePrice;
+      const variantPrice = typeof item.variant.price === "string"
+        ? Number.parseFloat(item.variant.price)
+        : item.variant.price;
+
+      price = variantSalePrice && variantSalePrice > 0
+        ? variantSalePrice
+        : (variantPrice && variantPrice > 0 ? variantPrice : 0);
+    } else {
+      // Если нет варианта, используем цену продукта с приоритетом salePrice
+      const productSalePrice = typeof item.product?.salePrice === "string"
+        ? Number.parseFloat(item.product.salePrice)
+        : item.product?.salePrice;
+      const productBasePrice = typeof item.product?.basePrice === "string"
+        ? Number.parseFloat(item.product.basePrice)
+        : item.product?.basePrice;
+
+      price = productSalePrice && productSalePrice > 0
+        ? productSalePrice
+        : (productBasePrice && productBasePrice > 0 ? productBasePrice : 0);
+    }
+
     const validPrice = isNaN(price) || price === null || price === undefined ? 0 : price;
     return sum + validPrice * item.quantity;
   }, 0) || 0;
