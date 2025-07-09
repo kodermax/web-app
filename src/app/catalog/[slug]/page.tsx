@@ -1,7 +1,7 @@
 import Footer from "@/components/footer"
 import CatalogPageLayout from "@/features/products/components/catalog-page-layout"
 import { Suspense } from "react"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@qco/ui/components/skeleton"
 import { CategoryBreadcrumbs } from "@/features/products/components/category-breadcrumbs"
 
 interface CategoryPageProps {
