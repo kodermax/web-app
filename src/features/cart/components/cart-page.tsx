@@ -177,16 +177,9 @@ export default function CartPage() {
                 <span>{formatPrice(subtotal)}</span>
               </div>
 
-              <div className="flex justify-between">
-                <span>Доставка</span>
-                <span>{shipping === 0 ? "Бесплатно" : formatPrice(shipping)}</span>
-              </div>
-
-              {shipping > 0 && (
-                <p className="text-sm text-muted-foreground">
-                  Добавьте товаров на {formatPrice(10000 - subtotal)} для бесплатной доставки
-                </p>
-              )}
+              <p className="text-sm text-muted-foreground">
+                Без учета возможной стоимости доставки
+              </p>
 
               <Separator />
 

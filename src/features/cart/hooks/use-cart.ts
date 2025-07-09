@@ -104,9 +104,9 @@ export function useCart() {
   // Вычисление количества товаров
   const itemCount = cart?.items?.reduce((count, item) => count + item.quantity, 0) || 0;
 
-  // Стоимость доставки
-  const shipping = subtotal > 10000 ? 0 : 1000;
-  const total = subtotal + shipping;
+  // Стоимость доставки (не учтена в общей сумме)
+  const shipping = 0; // Стоимость доставки будет рассчитана при оформлении заказа
+  const total = subtotal; // Итого без учета доставки
 
   // Функции для работы с корзиной
   const addToCart = useCallback((productId: string, quantity = 1, variantId?: string, attributes?: Record<string, string>) => {

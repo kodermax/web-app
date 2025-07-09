@@ -24,9 +24,23 @@ export function CartItemOptions({ options, variant, attributes }: CartItemOption
 
     // Если есть опции, показываем их
     if (options && options.length > 0) {
+        // Фильтруем пустые опции и маппим названия
+        const validOptions = options
+            .filter(option => option.value && option.value.trim() !== '')
+            .map(option => ({
+                ...option,
+                name: option.name === 'size' ? 'Размер' :
+                    option.name === 'color' ? 'Цвет' :
+                        option.name
+            }));
+
+        if (validOptions.length === 0) {
+            return null;
+        }
+
         return (
             <div className="flex flex-wrap gap-2 text-sm">
-                {options.map((option, index) => (
+                {validOptions.map((option, index) => (
                     <Badge key={index} variant="outline" className="text-xs">
                         {option.name}: {option.value}
                     </Badge>
