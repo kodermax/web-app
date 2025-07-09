@@ -16,6 +16,21 @@ interface PaymentMethodFormProps {
     form: UseFormReturn<any>
 }
 
+const paymentMethods = [
+    {
+        id: "cash-on-delivery",
+        name: "Наличные курьеру",
+        description: "Оплата наличными при получении заказа",
+        icon: DollarSign
+    },
+    {
+        id: "card-on-delivery",
+        name: "Банковской картой курьеру",
+        description: "Оплата картой при получении заказа",
+        icon: CreditCard
+    }
+]
+
 export function PaymentMethodForm({ form }: PaymentMethodFormProps) {
     return (
         <Card>
@@ -36,32 +51,32 @@ export function PaymentMethodForm({ form }: PaymentMethodFormProps) {
                                 <RadioGroup
                                     onValueChange={field.onChange}
                                     value={field.value}
-                                    className="space-y-4"
+                                    className="grid gap-3"
                                 >
-                                    <div className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-                                        <RadioGroupItem value="cash-on-delivery" id="cash-on-delivery" className="mt-1" />
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <DollarSign className="h-5 w-5" />
-                                                <Label htmlFor="cash-on-delivery" className="font-medium cursor-pointer">
-                                                    Наличные курьеру
-                                                </Label>
-                                            </div>
-                                            <p className="text-sm text-muted-foreground">Оплата наличными при получении заказа</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-                                        <RadioGroupItem value="card-on-delivery" id="card-on-delivery" className="mt-1" />
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <CreditCard className="h-5 w-5" />
-                                                <Label htmlFor="card-on-delivery" className="font-medium cursor-pointer">
-                                                    Банковской картой курьеру
-                                                </Label>
-                                            </div>
-                                            <p className="text-sm text-muted-foreground">Оплата картой при получении заказа</p>
-                                        </div>
-                                    </div>
+                                    {paymentMethods.map((method) => {
+                                        const IconComponent = method.icon
+                                        return (
+                                            <Label
+                                                className="has-[[data-state=checked]]:border-ring has-[[data-state=checked]]:bg-primary/5 flex items-start gap-3 rounded-lg border p-3"
+                                                key={method.id}
+                                            >
+                                                <RadioGroupItem
+                                                    value={method.id}
+                                                    id={method.id}
+                                                    className="data-[state=checked]:border-primary"
+                                                />
+                                                <div className="grid gap-1 font-normal">
+                                                    <div className="flex items-center gap-2 font-medium">
+                                                        <IconComponent className="h-5 w-5" />
+                                                        {method.name}
+                                                    </div>
+                                                    <div className="text-muted-foreground pr-2 text-xs leading-snug text-balance">
+                                                        {method.description}
+                                                    </div>
+                                                </div>
+                                            </Label>
+                                        )
+                                    })}
                                 </RadioGroup>
                             </FormControl>
                             <FormMessage />

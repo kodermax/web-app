@@ -1,7 +1,7 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { Manrope } from "next/font/google"
-import "./globals.css"
+import "@qco/ui/globals.css"
 import MobileBottomNav from "@/components/mobile-bottom-nav"
 import { TRPCReactProvider } from "@/trpc/react"
 import { Toaster } from "@qco/ui/components/sonner"
