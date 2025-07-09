@@ -94,42 +94,11 @@ export function useCart() {
 
   const { mutate: clearCart, isPending: isClearingCart } = useMutation(clearCartMutationOptions);
 
-  // Вычисление общей стоимости с правильной логикой цен
-  const subtotal = cart?.items?.reduce((sum, item) => {
-    let price: number;
+  // Используем total с сервера, который уже правильно вычислен с приоритетом salePrice
+  const subtotal = cart?.total || 0;
 
-    // Если есть вариант, используем его цену с приоритетом salePrice
-    if (item.variant) {
-      const variantSalePrice = typeof item.variant.salePrice === "string"
-        ? Number.parseFloat(item.variant.salePrice)
-        : item.variant.salePrice;
-      const variantPrice = typeof item.variant.price === "string"
-        ? Number.parseFloat(item.variant.price)
-        : item.variant.price;
-
-      price = variantSalePrice && variantSalePrice > 0
-        ? variantSalePrice
-        : (variantPrice && variantPrice > 0 ? variantPrice : 0);
-    } else {
-      // Если нет варианта, используем цену продукта с приоритетом salePrice
-      const productSalePrice = typeof item.product?.salePrice === "string"
-        ? Number.parseFloat(item.product.salePrice)
-        : item.product?.salePrice;
-      const productBasePrice = typeof item.product?.basePrice === "string"
-        ? Number.parseFloat(item.product.basePrice)
-        : item.product?.basePrice;
-
-      price = productSalePrice && productSalePrice > 0
-        ? productSalePrice
-        : (productBasePrice && productBasePrice > 0 ? productBasePrice : 0);
-    }
-
-    const validPrice = isNaN(price) || price === null || price === undefined ? 0 : price;
-    return sum + validPrice * item.quantity;
-  }, 0) || 0;
-
-  // Вычисление количества товаров
-  const itemCount = cart?.items?.reduce((count, item) => count + item.quantity, 0) || 0;
+  // Используем itemCount с сервера
+  const itemCount = cart?.itemCount || 0;
 
   // Стоимость доставки (не учтена в общей сумме)
   const shipping = 0; // Стоимость доставки будет рассчитана при оформлении заказа

@@ -34,6 +34,8 @@ export default function CartPage() {
     isRemovingItem,
   } = useCart()
 
+
+
   // Показываем состояние загрузки
   if (isLoading) {
     return (

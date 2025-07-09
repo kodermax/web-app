@@ -9,13 +9,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Form } from "@qco/ui/components/form"
 import { toast } from "sonner"
 import { getCartIdForApi, saveCartData, clearCartData } from "@/lib/cart-utils"
+import { calculateActualPriceOnly, calculateCartSubtotal } from "../utils/price-calculator"
 
 // Импорты компонентов
 import { ContactInformationForm } from "./contact-information-form"
 import { DeliveryAddressForm } from "./delivery-address-form"
 import { ShippingMethodForm } from "./shipping-method-form"
 import { PaymentMethodForm } from "./payment-method-form"
-import { LegalAgreementsForm } from "./legal-agreements-form"
 import { OrderSummary } from "./order-summary"
 import { CheckoutStates } from "./checkout-states"
 import { CheckoutSkeleton } from "./checkout-skeleton"
@@ -48,8 +48,6 @@ const checkoutFormSchema = z.object({
 
     // Дополнительные опции
     billingAddressSame: z.boolean(),
-    agreedToTerms: z.boolean().refine(val => val === true, "Необходимо принять условия"),
-    agreedToData: z.boolean().refine(val => val === true, "Необходимо согласиться на обработку данных"),
 })
 
 type CheckoutFormValues = z.infer<typeof checkoutFormSchema>
@@ -133,8 +131,6 @@ const CheckoutPage = () => {
             shippingMethod: "",
             paymentMethod: "cash-on-delivery",
             billingAddressSame: true,
-            agreedToTerms: false,
-            agreedToData: false,
         },
     })
 
@@ -174,10 +170,8 @@ const CheckoutPage = () => {
 
         // Рассчитываем стоимость доставки
         const shippingCost = parseFloat(selectedShippingSetting.deliveryCost || "0")
-        const subtotal = cart.items.reduce((sum: number, item: any) => {
-            const price = typeof item.price === "string" ? Number.parseFloat(item.price) : item.price
-            return sum + price * item.quantity
-        }, 0)
+        // Используем total с сервера, который уже правильно вычислен с приоритетом salePrice
+        const subtotal = cart?.total || 0
 
         // Проверяем бесплатную доставку
         const threshold = parseFloat(selectedShippingSetting.freeDeliveryThreshold || "0")
@@ -238,7 +232,6 @@ const CheckoutPage = () => {
                                 userRegion={form.watch("state")}
                             />
                             <PaymentMethodForm form={form} />
-                            <LegalAgreementsForm form={form} />
                         </div>
 
                         {/* Right Column - Order Summary */}
