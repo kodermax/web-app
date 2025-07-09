@@ -1,16 +1,15 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Search, User, Heart, ShoppingBag, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CategoryDropdown } from "@/features/categories/components/category-dropdown"
+import { CartBadge } from "@/features/cart/components"
 
 export default function Header() {
   const pathname = usePathname()
-  const [isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false)
 
   return (
     <header className="sticky top-0 z-[100] w-full bg-white">
@@ -36,8 +35,8 @@ export default function Header() {
               <Link
                 href="/"
                 className={`text-sm font-medium transition-colors ${pathname === "/" || pathname === "/women/new" || pathname === "/women/brands" || pathname.startsWith("/women/")
-                    ? "text-primary font-semibold underline underline-offset-4"
-                    : "hover:text-primary"
+                  ? "text-primary font-semibold underline underline-offset-4"
+                  : "hover:text-primary"
                   }`}
               >
                 ЖЕНСКОЕ
@@ -99,7 +98,7 @@ export default function Header() {
 
           {/* Right - Actions */}
           <div className="flex items-center space-x-2">
-            <Button variant="ghost" size="icon" onClick={() => setIsSearchOverlayOpen(true)}>
+            <Button variant="ghost" size="icon" >
               <Search className="h-5 w-5" />
             </Button>
 
@@ -119,6 +118,7 @@ export default function Header() {
               <Button variant="ghost" size="icon" asChild>
                 <Link href="/cart" className="relative">
                   <ShoppingBag className="h-5 w-5" />
+                  <CartBadge />
                 </Link>
               </Button>
             </div>
@@ -135,7 +135,7 @@ export default function Header() {
               <Link
                 href="/"
                 className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${pathname === "/" || pathname === "/women/new" || pathname === "/women/brands" || pathname.startsWith("/women/")
-                    ? "border-black" : "border-transparent"
+                  ? "border-black" : "border-transparent"
                   }`}
               >
                 ЖЕНСКОЕ
@@ -155,6 +155,20 @@ export default function Header() {
               >
                 ДЕТСКОЕ
               </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Cart Button with Badge */}
+        <div className="block md:hidden">
+          <div className="container mx-auto px-4 py-2">
+            <div className="flex justify-center">
+              <Button variant="ghost" size="icon" asChild className="relative">
+                <Link href="/cart">
+                  <ShoppingBag className="h-5 w-5" />
+                  <CartBadge />
+                </Link>
+              </Button>
             </div>
           </div>
         </div>
