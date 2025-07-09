@@ -27,16 +27,16 @@ export interface Product {
   discountPercent: number | null;
   createdAt: Date;
   updatedAt: Date;
-  
+
   // Дополнительные поля для фронтенда
   rating: number;
   reviewCount: number;
   details: string[];
-  
+
   // Атрибуты продукта
   sizes: Array<{ name: string; value: string; inStock: boolean } | string>;
   colors: Array<{ name: string; value: string; hex: string } | string>;
-  
+
   // Дополнительные поля из API
   variants: Array<{
     id: string;
@@ -44,6 +44,7 @@ export interface Product {
     sku: string;
     price: number;
     compareAtPrice: number | null;
+    salePrice: number | null;
     stock: number;
     isDefault: boolean;
     attributes?: Array<{
