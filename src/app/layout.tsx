@@ -49,9 +49,11 @@ export default function RootLayout({
     <html className={`${manrope.variable}`} lang="ru">
       <body className={`${manrope.className} pb-20 md:pb-0`}>
         <TRPCReactProvider>
-          <Header />
-          {children}
-          <MobileBottomNav />
+          <div className="mx-auto max-w-[1168px]">
+            <Header />
+            {children}
+            <MobileBottomNav />
+          </div>
         </TRPCReactProvider>
         <Toaster />
         <PWAProvider />
