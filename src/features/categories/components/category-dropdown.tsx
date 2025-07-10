@@ -137,7 +137,7 @@ function CategoryWithDropdown({
                                         href={`/catalog/${category.slug}`}
                                         className="block text-sm text-muted-foreground hover:text-foreground transition-colors py-1"
                                     >
-                                        Все категории
+                                        Все товары
                                     </Link>
                                 </NavigationMenuLink>
                             </div>
