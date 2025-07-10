@@ -57,7 +57,6 @@ export default function RootLayout({
         </TRPCReactProvider>
         <Toaster />
         <PWAProvider />
-        <script src="/sw-cleanup.js" async />
       </body>
     </html>
   )
