@@ -1,6 +1,7 @@
 "use client";
 
 import { useProductBySlug } from "../hooks/use-product-by-slug";
+import { useProductCategoryHierarchy } from "../hooks/use-product-category-hierarchy";
 import ProductDetail from "./product-detail";
 import { Skeleton } from "@qco/ui/components/skeleton";
 import { Alert, AlertDescription } from "@qco/ui/components/alert";
@@ -13,6 +14,7 @@ interface ProductDetailPageProps {
 
 export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
     const { product, isLoading, error } = useProductBySlug(slug);
+    const { categoryHierarchy, isLoading: isHierarchyLoading } = useProductCategoryHierarchy(slug);
 
     // Создаем хлебную крошку для продукта
     const getBreadcrumbItems = () => {
@@ -26,17 +28,30 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
 
         const items = [
             { label: "Главная", href: "/" },
-            { label: "Каталог", href: "/catalog" },
         ];
 
-        // Добавляем категорию, если она есть
-        if (product.category) {
-            items.push({ label: product.category, href: `/catalog/${product.category.toLowerCase()}` });
-        }
+        // Добавляем иерархию категорий, если она есть
+        if (categoryHierarchy && categoryHierarchy.length > 0) {
+            // Строим путь для каждой категории в иерархии
+            let currentPath = "/catalog";
 
-        // Добавляем бренд, если он есть
-        if (product.brand) {
-            items.push({ label: product.brand, href: `/brands/${product.brand.toLowerCase()}` });
+            categoryHierarchy.forEach((category, index) => {
+                if (index === 0) {
+                    // Первая категория (корневая)
+                    currentPath = `/catalog/${category.slug}`;
+                } else {
+                    // Подкатегории
+                    currentPath += `/${category.slug}`;
+                }
+
+                items.push({
+                    label: category.name,
+                    href: currentPath
+                });
+            });
+        } else {
+            // Если иерархия не загружена, показываем общую категорию
+            items.push({ label: "Каталог", href: "/catalog" });
         }
 
         // Добавляем название продукта как последний элемент
@@ -45,7 +60,7 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
         return items;
     };
 
-    if (isLoading) {
+    if (isLoading || isHierarchyLoading) {
         return (
             <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
                 <Breadcrumbs items={getBreadcrumbItems()} />
