@@ -1,6 +1,6 @@
 "use client"
 
-import { useCategoryData } from "../hooks/use-category-data"
+import { useCategoryHierarchy } from "@/features/categories/hooks/use-category-hierarchy"
 import Breadcrumbs from "@/components/breadcrumbs"
 
 interface CategoryBreadcrumbsProps {
@@ -9,24 +9,37 @@ interface CategoryBreadcrumbsProps {
 }
 
 export function CategoryBreadcrumbs({ categorySlug, subcategorySlug }: CategoryBreadcrumbsProps) {
-    const { categoryData, isLoading } = useCategoryData(categorySlug)
+    const { categoryHierarchy, isLoading } = useCategoryHierarchy(categorySlug)
 
-    if (isLoading || !categoryData) {
+    if (isLoading || !categoryHierarchy) {
         const breadcrumbItems = [
             { label: "Главная", href: "/" },
-            { label: "Каталог", href: "/catalog" },
-            { label: "Загрузка...", href: `/catalog/${categorySlug}` },
-            ...(subcategorySlug ? [{ label: "Загрузка...", href: `/catalog/${categorySlug}-${subcategorySlug}` }] : []),
+            { label: "Загрузка...", href: undefined },
         ]
         return <Breadcrumbs items={breadcrumbItems} />
     }
 
     const breadcrumbItems = [
         { label: "Главная", href: "/" },
-        { label: "Каталог", href: "/catalog" },
-        { label: categoryData.name, href: `/catalog/${categorySlug}` },
-        ...(subcategorySlug ? [{ label: subcategorySlug, href: `/catalog/${categorySlug}-${subcategorySlug}` }] : []),
-    ]
+    ];
+
+    // Добавляем иерархию категорий
+    if (categoryHierarchy.length > 0) {
+        categoryHierarchy.forEach((category, index) => {
+            // Для последней категории не добавляем ссылку (текущая страница)
+            if (index === categoryHierarchy.length - 1) {
+                breadcrumbItems.push({ label: category.name, href: undefined });
+            } else {
+                // Для остальных категорий добавляем ссылки на соответствующие страницы
+                breadcrumbItems.push({ label: category.name, href: `/catalog/${category.slug}` });
+            }
+        });
+    }
+
+    // Если есть подкатегория, добавляем её в конец
+    if (subcategorySlug) {
+        breadcrumbItems.push({ label: subcategorySlug, href: undefined });
+    }
 
     return <Breadcrumbs items={breadcrumbItems} />
 } 

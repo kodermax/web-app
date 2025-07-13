@@ -6,7 +6,7 @@ import ProductDetail from "./product-detail";
 import { Skeleton } from "@qco/ui/components/skeleton";
 import { Alert, AlertDescription } from "@qco/ui/components/alert";
 import { AlertCircle } from "lucide-react";
-import Breadcrumbs from "@/components/breadcrumbs";
+import Breadcrumbs, { BreadcrumbItem } from "@/components/breadcrumbs";
 
 interface ProductDetailPageProps {
     slug: string;
@@ -18,7 +18,7 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
 
     // Создаем хлебную крошку для продукта
     const getBreadcrumbItems = () => {
-        const items = [
+        const items: BreadcrumbItem[] = [
             { label: "Главная", href: "/" },
         ];
 
@@ -41,7 +41,7 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
     // Создаем хлебную крошку для состояния загрузки
     const getLoadingBreadcrumbItems = () => [
         { label: "Главная", href: "/" },
-        { label: "Загрузка...", href: undefined },
+        { label: "Загрузка..." },
     ];
 
     if (isLoading || isHierarchyLoading) {
