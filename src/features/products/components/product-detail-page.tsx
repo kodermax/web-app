@@ -18,53 +18,30 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
 
     // Создаем хлебную крошку для продукта
     const getBreadcrumbItems = () => {
-        if (!product) {
-            return [
-                { label: "Главная", href: "/" },
-                { label: "Каталог", href: "/catalog" },
-                { label: "Загрузка...", href: `/products/${slug}` },
-            ];
-        }
-
         const items = [
             { label: "Главная", href: "/" },
         ];
 
-        // Добавляем иерархию категорий, если она есть
+        // Добавляем иерархию категорий продукта
         if (categoryHierarchy && categoryHierarchy.length > 0) {
-            // Строим путь для каждой категории в иерархии
-            let currentPath = "/catalog";
-
             categoryHierarchy.forEach((category, index) => {
-                if (index === 0) {
-                    // Первая категория (корневая)
-                    currentPath = `/catalog/${category.slug}`;
+                // Для последней категории не добавляем ссылку (текущая страница)
+                if (index === categoryHierarchy.length - 1) {
+                    items.push({ label: category.name, href: undefined });
                 } else {
-                    // Подкатегории
-                    currentPath += `/${category.slug}`;
+                    // Для остальных категорий добавляем ссылки на соответствующие страницы
+                    items.push({ label: category.name, href: `/catalog/${category.slug}` });
                 }
-
-                items.push({
-                    label: category.name,
-                    href: currentPath
-                });
             });
-        } else {
-            // Если иерархия не загружена, показываем общую категорию
-            items.push({ label: "Каталог", href: "/catalog" });
         }
-
-        // Добавляем название продукта как последний элемент
-        items.push({ label: product.name, href: `/products/${slug}` });
 
         return items;
     };
 
-    // Создаем базовые хлебные крошки для состояния загрузки
+    // Создаем хлебную крошку для состояния загрузки
     const getLoadingBreadcrumbItems = () => [
         { label: "Главная", href: "/" },
-        { label: "Каталог", href: "/catalog" },
-        { label: "Загрузка...", href: `/products/${slug}` },
+        { label: "Загрузка...", href: undefined },
     ];
 
     if (isLoading || isHierarchyLoading) {
