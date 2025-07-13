@@ -21,22 +21,22 @@ interface BrandsByCategoryProps {
 function getCategoryInfo(categorySlug: string) {
     const categoryInfo = {
         zhenschinam: {
-            title: "Бренды для женщин",
-            description: "Откройте для себя мир роскошных брендов и эксклюзивных коллекций для женщин"
+            title: "Наши бренды",
+            description: "Мы гордимся сотрудничеством с ведущими мировыми домами моды, предлагая вам только лучшее."
         },
         muzhchinam: {
-            title: "Бренды для мужчин",
-            description: "Стильные и качественные бренды для современного мужчины"
+            title: "Наши бренды",
+            description: "Мы гордимся сотрудничеством с ведущими мировыми домами моды, предлагая вам только лучшее."
         },
         detyam: {
-            title: "Бренды для детей",
-            description: "Лучшие бренды детской одежды и обуви для ваших малышей"
+            title: "Наши бренды",
+            description: "Мы гордимся сотрудничеством с ведущими мировыми домами моды, предлагая вам только лучшее."
         }
     }
 
     return categoryInfo[categorySlug as keyof typeof categoryInfo] || {
-        title: "Бренды",
-        description: "Откройте для себя мир качественных брендов"
+        title: "Наши бренды",
+        description: "Мы гордимся сотрудничеством с ведущими мировыми домами моды, предлагая вам только лучшее."
     }
 }
 
@@ -71,7 +71,7 @@ export function BrandsByCategory({
     }))
 
     return (
-        <section className={`py-16 bg-gray-50 ${className}`}>
+        <section className={`py-16 bg-white ${className}`}>
             <div className="container mx-auto px-4">
                 {showHeader && (
                     <BrandsHeader
@@ -85,7 +85,7 @@ export function BrandsByCategory({
                     brands={transformedBrands}
                     isLoading={isLoading}
                     error={error}
-                    className="grid-cols-2 sm:grid-cols-3 md:grid-cols-6"
+                    className="grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
                 />
 
                 {showViewAll && !isLoading && brands.length > 0 && (

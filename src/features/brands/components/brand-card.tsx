@@ -2,7 +2,6 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { Badge } from "@qco/ui/components/badge"
 import type { BrandListItem } from "../types"
 
 interface BrandCardProps {
@@ -14,30 +13,31 @@ export function BrandCard({ brand, className = "" }: BrandCardProps) {
     return (
         <Link
             href={`/brands/${brand.slug}`}
-            className={`group text-center hover:scale-105 transition-transform duration-200 ${className}`}
+            className={`group block w-full ${className}`}
+            aria-label={`Перейти к бренду ${brand.name}`}
         >
-            <div className="w-24 h-24 mx-auto mb-4 bg-gray-50 rounded-lg flex items-center justify-center overflow-hidden">
+            <div className="relative w-full h-20 flex items-center justify-center p-4 rounded-lg transition-all duration-300 ease-in-out hover:shadow-lg hover:bg-gray-50">
                 {brand.logo ? (
                     <Image
                         src={brand.logo}
-                        alt={brand.name}
-                        width={80}
-                        height={80}
-                        className="max-w-full max-h-full object-contain group-hover:scale-110 transition-transform duration-200"
+                        alt={`${brand.name} logo`}
+                        width={130}
+                        height={50}
+                        className="object-contain max-h-10 w-auto group-hover:scale-105 transition-transform duration-300"
                     />
                 ) : (
-                    <div className="w-16 h-16 bg-gray-200 rounded flex items-center justify-center">
-                        <span className="text-gray-400 text-xs font-medium">
-                            {brand.name.charAt(0)}
-                        </span>
+                    <div className="text-center">
+                        <div className="text-lg font-semibold text-gray-700 group-hover:text-gray-900 transition-colors duration-300">
+                            {brand.name}
+                        </div>
+                        {brand.country && (
+                            <div className="text-xs text-muted-foreground mt-1">
+                                {brand.country}
+                            </div>
+                        )}
                     </div>
                 )}
             </div>
-
-            {brand.country && (
-                <p className="text-xs text-muted-foreground">{brand.country}</p>
-            )}
-
         </Link>
     )
 } 

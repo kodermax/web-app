@@ -44,10 +44,10 @@ function BrandsSkeleton() {
 
 export default function BrandsSection() {
   const trpc = useTRPC();
-  
+
   // Создаем опции запроса для получения избранных брендов
   const featuredBrandsQueryOptions = trpc.brands.getFeatured.queryOptions({ limit: 12 });
-  
+
   // Используем опции с хуком useQuery
   const { data: brands, isPending, error } = useQuery(featuredBrandsQueryOptions);
 

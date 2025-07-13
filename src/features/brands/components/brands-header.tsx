@@ -10,8 +10,8 @@ interface BrandsHeaderProps {
 }
 
 export function BrandsHeader({
-    title = "Бренды",
-    description = "Откройте для себя мир роскошных брендов и эксклюзивных коллекций",
+    title = "Наши бренды",
+    description = "Мы гордимся сотрудничеством с ведущими мировыми домами моды, предлагая вам только лучшее.",
     isLoading = false,
     className = ""
 }: BrandsHeaderProps) {
@@ -26,8 +26,8 @@ export function BrandsHeader({
 
     return (
         <div className={`text-center mb-12 ${className}`}>
-            <h1 className="font-playfair text-4xl md:text-5xl font-bold mb-4">{title}</h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+            <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-4">{title}</h2>
+            <p className="text-muted-foreground max-w-xl mx-auto">
                 {description}
             </p>
         </div>
