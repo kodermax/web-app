@@ -6,10 +6,38 @@ import { usePathname } from "next/navigation"
 import { Search, User, Heart, ShoppingBag, MapPin } from "lucide-react"
 import { Button } from "@qco/ui/components/button"
 import { CategoryDropdown } from "@/features/categories/components/category-dropdown"
-import { CartBadge } from "@/features/cart/components"
+import { CartBadge } from "@/features/cart/components";
+import { useActiveRootCategory } from "@/hooks/use-active-root-category"
 
 export default function Header() {
   const pathname = usePathname()
+
+  // Определяем slug товара, если мы находимся на странице товара
+  let productSlug: string | undefined = undefined;
+  const productMatch = pathname.match(/^\/products\/([^\/]+)/);
+  if (productMatch) {
+    productSlug = productMatch[1];
+  }
+
+  // Получаем активную корневую категорию для меню
+  const activeRoot = useActiveRootCategory(productSlug);
+
+  // Определяем активный пункт меню на основе pathname (для обычных страниц)
+  const getActiveFromPathname = () => {
+    if (pathname === "/" || pathname.startsWith("/women") || pathname.startsWith("/catalog/women")) {
+      return "women";
+    }
+    if (pathname.startsWith("/men") || pathname.startsWith("/catalog/men")) {
+      return "men";
+    }
+    if (pathname.startsWith("/kids") || pathname.startsWith("/catalog/kids")) {
+      return "kids";
+    }
+    return null;
+  };
+
+  // Используем активную категорию из товара или из pathname
+  const activeCategory = activeRoot || getActiveFromPathname();
 
   return (
     <header className="sticky top-0 z-[100] w-full bg-white">
@@ -34,28 +62,19 @@ export default function Header() {
             <nav className="hidden md:flex items-center space-x-8">
               <Link
                 href="/"
-                className={`text-sm font-medium transition-colors ${pathname === "/" || pathname === "/women/new" || pathname === "/women/brands" || pathname.startsWith("/women/")
-                  ? "text-primary font-semibold underline underline-offset-4"
-                  : "hover:text-primary"
-                  }`}
+                className={`text-sm font-medium transition-colors ${activeCategory === "women" ? "text-primary font-semibold underline underline-offset-4" : "hover:text-primary"}`}
               >
                 ЖЕНСКОЕ
               </Link>
               <Link
                 href="/men"
-                className={`text-sm font-medium transition-colors ${pathname === "/men" || pathname === "/men/brands" || pathname === "/men/new" || pathname.startsWith("/men/")
-                  ? "text-primary font-semibold underline underline-offset-4"
-                  : "hover:text-primary"
-                  }`}
+                className={`text-sm font-medium transition-colors ${activeCategory === "men" ? "text-primary font-semibold underline underline-offset-4" : "hover:text-primary"}`}
               >
                 МУЖСКОЕ
               </Link>
               <Link
                 href="/kids"
-                className={`text-sm font-medium transition-colors ${pathname === "/kids" || pathname.startsWith("/kids/")
-                  ? "text-primary font-semibold underline underline-offset-4"
-                  : "hover:text-primary"
-                  }`}
+                className={`text-sm font-medium transition-colors ${activeCategory === "kids" ? "text-primary font-semibold underline underline-offset-4" : "hover:text-primary"}`}
               >
                 ДЕТСКОЕ
               </Link>
@@ -78,7 +97,7 @@ export default function Header() {
               />
               <path d="M29.3675 1.00621H26.6892V34.0186H29.3675V1.00621Z" fill="black" />
               <path
-                d="M57.1342 12.7143C55.602 11.3478 53.7023 10.3478 51.5659 9.87578C45.6115 8.57143 39.5947 11.7764 37.4085 17.4162C35.2223 23.0559 37.5331 29.4286 42.8336 32.4037C48.1278 35.3789 54.8172 34.0683 58.5793 29.3354C58.3924 29.1863 56.6173 27.7826 56.5052 27.6957C54.0574 30.7826 49.959 32.0807 46.1596 30.9627C42.3602 29.8447 39.6321 26.5466 39.2833 22.6335H61.189C61.4631 18.764 59.8748 15.1491 57.1342 12.7019V12.7143ZM39.4141 20.0186C40.2736 15.4969 44.2599 12.2174 48.9064 12.2174C53.5528 12.2174 55.2159 13.8944 56.9598 16.5031C57.6574 17.5404 58.1557 18.7267 58.3986 20.0186H39.4141Z"
+                d="M57.1342 12.7143C55.602 11.3478 53.7023 10.3478 51.5659 9.87578C45.6115 8.57143 39.5947 11.7764 37.4085 17.4162C35.2223 23.0559 37.5331 29.4286 42.8336 32.4037C48.1278 35.3789 54.8172 34.0683 58.5793 29.3354C58.3924 29.1863 56.6173 27.7826 56.5052 27.6957C54.0574 30.7826 49.959 32.0807 46.1596 30.9627C42.3602 29.8447 39.6321 26.5466 39.2833 22.6335H61.189C61.4631 18.764 59.8748 15.1491 57.1342 12.7019V12.7143ZM39.4141 20.0186C40.2736 15.4907 44.2599 12.2174 48.9064 12.2174C53.5528 12.2174 55.2159 13.8944 56.9598 16.4969C57.6574 17.5404 58.1557 18.7267 58.3986 20.0186H39.4141Z"
                 fill="black"
               />
               <path
@@ -134,24 +153,19 @@ export default function Header() {
             <div className="flex justify-between gap-2">
               <Link
                 href="/"
-                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${pathname === "/" || pathname === "/women/new" || pathname === "/women/brands" || pathname.startsWith("/women/")
-                  ? "border-black" : "border-transparent"
-                  }`}
+                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${activeCategory === "women" ? "border-black" : "border-transparent"}`}
               >
                 ЖЕНСКОЕ
               </Link>
               <Link
                 href="/men"
-                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${pathname === "/men" || pathname === "/men/brands" || pathname === "/men/new" || pathname.startsWith("/men/")
-                  ? "border-black" : "border-transparent"
-                  }`}
+                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${activeCategory === "men" ? "border-black" : "border-transparent"}`}
               >
                 МУЖСКОЕ
               </Link>
               <Link
                 href="/kids"
-                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${pathname === "/kids" ? "border-black" : "border-transparent"
-                  }`}
+                className={`flex-1 text-center p-3 text-sm font-medium rounded-lg transition-colors hover:bg-gray-50 border ${activeCategory === "kids" ? "border-black" : "border-transparent"}`}
               >
                 ДЕТСКОЕ
               </Link>

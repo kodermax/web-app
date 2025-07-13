@@ -60,10 +60,17 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
         return items;
     };
 
+    // Создаем базовые хлебные крошки для состояния загрузки
+    const getLoadingBreadcrumbItems = () => [
+        { label: "Главная", href: "/" },
+        { label: "Каталог", href: "/catalog" },
+        { label: "Загрузка...", href: `/products/${slug}` },
+    ];
+
     if (isLoading || isHierarchyLoading) {
         return (
             <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
-                <Breadcrumbs items={getBreadcrumbItems()} />
+                <Breadcrumbs items={getLoadingBreadcrumbItems()} />
                 <div className="grid lg:grid-cols-2 gap-6 sm:gap-12">
                     <div>
                         <Skeleton className="w-full h-80 sm:h-96 rounded-lg" />
@@ -86,7 +93,7 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
     if (error) {
         return (
             <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
-                <Breadcrumbs items={getBreadcrumbItems()} />
+                <Breadcrumbs items={getLoadingBreadcrumbItems()} />
                 <Alert variant="destructive">
                     <AlertCircle className="h-4 w-4" />
                     <AlertDescription>
@@ -100,7 +107,7 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
     if (!product) {
         return (
             <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
-                <Breadcrumbs items={getBreadcrumbItems()} />
+                <Breadcrumbs items={getLoadingBreadcrumbItems()} />
                 <Alert>
                     <AlertCircle className="h-4 w-4" />
                     <AlertDescription>

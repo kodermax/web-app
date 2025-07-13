@@ -9,8 +9,11 @@ export function useProductCategoryHierarchy(productSlug: string) {
         productSlug
     });
 
-    // Используем опции с хуком useQuery
-    const { data: categoryHierarchy, isPending, error } = useQuery(categoryHierarchyQueryOptions);
+    // Используем опции с хуком useQuery, но только если productSlug не пустой
+    const { data: categoryHierarchy, isPending, error } = useQuery({
+        ...categoryHierarchyQueryOptions,
+        enabled: !!productSlug, // Запрос выполняется только если productSlug не пустой
+    });
 
     return {
         categoryHierarchy,
