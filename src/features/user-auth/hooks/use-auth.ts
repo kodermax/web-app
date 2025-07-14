@@ -67,7 +67,7 @@ export function useAuth() {
         email: data.email,
         password: data.password,
         name: fullName,
-        callbackURL: "/auth/verify-request",
+        callbackURL: "/auth/email-verified",
       }, {
         onSuccess: () => {
           toast.success("Регистрация успешна", {

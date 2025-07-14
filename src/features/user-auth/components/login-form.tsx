@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import Link from "next/link"
@@ -37,7 +37,7 @@ export function LoginForm() {
 
   // Очищаем ошибку при изменении полей
   const watchedFields = form.watch()
-  React.useEffect(() => {
+  useEffect(() => {
     if (authError) {
       setAuthError(null)
     }
