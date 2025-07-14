@@ -16,7 +16,7 @@ export function BrandCard({ brand, className = "" }: BrandCardProps) {
             className={`group block w-full ${className}`}
             aria-label={`Перейти к бренду ${brand.name}`}
         >
-            <div className="relative w-full h-20 flex items-center justify-center p-4 rounded-lg transition-all duration-300 ease-in-out hover:shadow-lg hover:bg-gray-50">
+            <div className="relative w-full h-20 flex items-center justify-center p-4 rounded-lg transition-all duration-300 ease-in-out">
                 {brand.logo ? (
                     <Image
                         src={brand.logo}
