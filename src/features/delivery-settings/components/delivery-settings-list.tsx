@@ -56,7 +56,7 @@ export function DeliverySettingsList() {
 
     const formatCurrency = (amount: string | null) => {
         if (!amount) return "0 ₽"
-        return `${parseFloat(amount).toLocaleString("ru-RU")} ₽`
+        return `${Number.parseFloat(amount).toLocaleString("ru-RU")} ₽`
     }
 
     return (
@@ -130,11 +130,11 @@ export function DeliverySettingsList() {
                                                 <DeliverySettingsForm
                                                     initialData={{
                                                         ...setting,
-                                                        minOrderAmount: parseFloat(setting.minOrderAmount || "0"),
-                                                        maxOrderAmount: setting.maxOrderAmount ? parseFloat(setting.maxOrderAmount) : undefined,
-                                                        deliveryCost: parseFloat(setting.deliveryCost || "0"),
-                                                        freeDeliveryThreshold: setting.freeDeliveryThreshold ? parseFloat(setting.freeDeliveryThreshold) : undefined,
-                                                        weightLimit: setting.weightLimit ? parseFloat(setting.weightLimit) : undefined,
+                                                        minOrderAmount: Number.parseFloat(setting.minOrderAmount || "0"),
+                                                        maxOrderAmount: setting.maxOrderAmount ? Number.parseFloat(setting.maxOrderAmount) : undefined,
+                                                        deliveryCost: Number.parseFloat(setting.deliveryCost || "0"),
+                                                        freeDeliveryThreshold: setting.freeDeliveryThreshold ? Number.parseFloat(setting.freeDeliveryThreshold) : undefined,
+                                                        weightLimit: setting.weightLimit ? Number.parseFloat(setting.weightLimit) : undefined,
                                                         regions: setting.regions || [],
                                                     }}
                                                     onSuccess={handleSuccess}

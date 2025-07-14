@@ -1,4 +1,4 @@
-import { CategoryType } from "../types";
+import type { CategoryType } from "../types";
 
 interface NewProductsHeaderProps {
     category: CategoryType;

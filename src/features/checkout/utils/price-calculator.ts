@@ -11,7 +11,7 @@ export interface PriceCalculationResult {
  * Вычисляет актуальную цену товара с приоритетом salePrice у вариантов
  */
 export function calculateActualPrice(item: any): PriceCalculationResult {
-    let actualPrice: number = 0;
+    let actualPrice = 0;
     let comparePrice: number | null = null;
 
     if (item.variant) {

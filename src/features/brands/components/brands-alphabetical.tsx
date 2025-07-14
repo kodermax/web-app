@@ -130,7 +130,7 @@ export function BrandsAlphabetical({ categorySlug, className = "" }: BrandsAlpha
                                     <h3 className="text-3xl font-bold text-gray-900">
                                         {letter}
                                     </h3>
-                                    <div className="flex-1 h-px bg-gray-200"></div>
+                                    <div className="flex-1 h-px bg-gray-200" />
                                     <span className="text-sm text-muted-foreground">
                                         {letterBrands.length} {letterBrands.length === 1 ? 'бренд' : letterBrands.length < 5 ? 'бренда' : 'брендов'}
                                     </span>

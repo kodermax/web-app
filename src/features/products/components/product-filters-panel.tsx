@@ -78,7 +78,7 @@ export default function ProductFiltersPanel({
   }
 
   const handleMinPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value) || 0
+    const value = Number.parseInt(e.target.value) || 0
     const maxPrice = filters.priceRange[1]
     if (value <= maxPrice) {
       onFilterChange("priceRange", [value, maxPrice])
@@ -86,7 +86,7 @@ export default function ProductFiltersPanel({
   }
 
   const handleMaxPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value) || 500000
+    const value = Number.parseInt(e.target.value) || 500000
     const minPrice = filters.priceRange[0]
     if (value >= minPrice) {
       onFilterChange("priceRange", [minPrice, value])

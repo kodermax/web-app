@@ -169,12 +169,12 @@ const CheckoutPage = () => {
         }
 
         // Рассчитываем стоимость доставки
-        const shippingCost = parseFloat(selectedShippingSetting.deliveryCost || "0")
+        const shippingCost = Number.parseFloat(selectedShippingSetting.deliveryCost || "0")
         // Используем total с сервера, который уже правильно вычислен с приоритетом salePrice
         const subtotal = cart?.total || 0
 
         // Проверяем бесплатную доставку
-        const threshold = parseFloat(selectedShippingSetting.freeDeliveryThreshold || "0")
+        const threshold = Number.parseFloat(selectedShippingSetting.freeDeliveryThreshold || "0")
         const finalShippingCost = threshold > 0 && subtotal >= threshold ? 0 : shippingCost
 
         createOrder({

@@ -72,12 +72,12 @@ export function ShippingMethodForm({ form, cartTotal, userRegion }: ShippingMeth
         if (!setting.isActive) return false
 
         // Проверяем минимальную сумму заказа
-        if (setting.minOrderAmount && cartTotal < parseFloat(setting.minOrderAmount)) {
+        if (setting.minOrderAmount && cartTotal < Number.parseFloat(setting.minOrderAmount)) {
             return false
         }
 
         // Проверяем максимальную сумму заказа
-        if (setting.maxOrderAmount && cartTotal > parseFloat(setting.maxOrderAmount)) {
+        if (setting.maxOrderAmount && cartTotal > Number.parseFloat(setting.maxOrderAmount)) {
             return false
         }
 
@@ -90,8 +90,8 @@ export function ShippingMethodForm({ form, cartTotal, userRegion }: ShippingMeth
     }) || []
 
     const calculateDeliveryCost = (setting: any) => {
-        const cost = parseFloat(setting.deliveryCost || "0")
-        const threshold = parseFloat(setting.freeDeliveryThreshold || "0")
+        const cost = Number.parseFloat(setting.deliveryCost || "0")
+        const threshold = Number.parseFloat(setting.freeDeliveryThreshold || "0")
 
         if (threshold > 0 && cartTotal >= threshold) {
             return 0
@@ -166,9 +166,9 @@ export function ShippingMethodForm({ form, cartTotal, userRegion }: ShippingMeth
                                                             </Badge>
                                                         )}
                                                     </div>
-                                                    {setting.freeDeliveryThreshold && cartTotal < parseFloat(setting.freeDeliveryThreshold) && (
+                                                    {setting.freeDeliveryThreshold && cartTotal < Number.parseFloat(setting.freeDeliveryThreshold) && (
                                                         <p className="text-xs text-blue-600">
-                                                            Бесплатная доставка от {formatCurrency(parseFloat(setting.freeDeliveryThreshold))}
+                                                            Бесплатная доставка от {formatCurrency(Number.parseFloat(setting.freeDeliveryThreshold))}
                                                         </p>
                                                     )}
                                                 </div>

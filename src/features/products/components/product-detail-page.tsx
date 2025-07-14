@@ -6,7 +6,7 @@ import ProductDetail from "./product-detail";
 import { Skeleton } from "@qco/ui/components/skeleton";
 import { Alert, AlertDescription } from "@qco/ui/components/alert";
 import { AlertCircle } from "lucide-react";
-import Breadcrumbs, { BreadcrumbItem } from "@/components/breadcrumbs";
+import Breadcrumbs, { type BreadcrumbItem } from "@/components/breadcrumbs";
 
 interface ProductDetailPageProps {
     slug: string;

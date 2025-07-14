@@ -13,8 +13,8 @@ export default function Header() {
   const pathname = usePathname()
 
   // Определяем slug товара, если мы находимся на странице товара
-  let productSlug: string | undefined = undefined;
-  const productMatch = pathname.match(/^\/products\/([^\/]+)/);
+  let productSlug: string | undefined ;
+  const productMatch = pathname.match(/^\/products\/([^/]+)/);
   if (productMatch) {
     productSlug = productMatch[1];
   }

@@ -30,8 +30,8 @@ export function OrderSummary({ form, cart, isCreatingOrder }: OrderSummaryProps)
 
     const calculateDeliveryCost = (setting: any) => {
         if (!setting) return 0
-        const cost = parseFloat(setting.deliveryCost || "0")
-        const threshold = parseFloat(setting.freeDeliveryThreshold || "0")
+        const cost = Number.parseFloat(setting.deliveryCost || "0")
+        const threshold = Number.parseFloat(setting.freeDeliveryThreshold || "0")
 
         if (threshold > 0 && subtotal >= threshold) {
             return 0

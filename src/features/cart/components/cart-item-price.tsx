@@ -30,7 +30,7 @@ interface CartItemPriceProps {
 
 export function CartItemPrice({ price, quantity, variant, product }: CartItemPriceProps) {
     // Определяем актуальную цену с правильным приоритетом
-    let actualPrice: number = 0;
+    let actualPrice = 0;
     let comparePrice: number | null = null;
 
     if (variant) {

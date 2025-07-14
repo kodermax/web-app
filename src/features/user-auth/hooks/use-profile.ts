@@ -2,7 +2,7 @@ import { useTRPC } from "@/trpc/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { UpdateProfileInput, AccountProfile } from "@qco/web-validators";
-import { getProfileInput, updateProfileInput } from '@qco/web-validators/profile';
+import { getProfileInput, type updateProfileInput } from '@qco/web-validators/profile';
 
 export function useProfile(userId?: string) {
   const trpc = useTRPC();
