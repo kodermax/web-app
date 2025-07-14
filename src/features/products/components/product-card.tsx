@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Heart, ShoppingBag } from "lucide-react"
+import { Heart } from "lucide-react"
 import { Button } from "@qco/ui/components/button"
 import { Badge } from "@qco/ui/components/badge"
 import { useFavorites } from "@/features/favorites/hooks/use-favorites"
@@ -75,11 +75,6 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
               </div>
 
               <div className="flex items-center gap-2 mt-auto">
-                <Button size="sm" className="flex-1 sm:flex-none text-xs sm:text-sm">
-                  <ShoppingBag className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                  <span className="hidden sm:inline">В корзину</span>
-                  <span className="sm:hidden">Купить</span>
-                </Button>
                 <Button
                   size="icon"
                   variant="outline"
@@ -126,9 +121,6 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
             disabled={isLoading}
           >
             <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isInFavorites ? "fill-current" : ""}`} />
-          </Button>
-          <Button size="icon" variant="secondary" className="h-7 w-7 sm:h-8 sm:w-8">
-            <ShoppingBag className="h-3 w-3 sm:h-4 sm:w-4" />
           </Button>
         </div>
       </div>
