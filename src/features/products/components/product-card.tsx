@@ -112,7 +112,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
         </div>
 
         {/* Actions */}
-        <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1 sm:gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1 sm:gap-2">
           <Button
             size="icon"
             variant="secondary"
