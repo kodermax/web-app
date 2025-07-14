@@ -21,7 +21,6 @@ export default function Header() {
 
   // Получаем активную корневую категорию для меню
   const activeRoot = useActiveRootCategory(productSlug);
-  console.log(activeRoot, productSlug);
 
   // Определяем активный пункт меню на основе pathname (для обычных страниц)
   const getActiveFromPathname = () => {
@@ -129,6 +128,14 @@ export default function Header() {
               <Search className="h-5 w-5" />
             </Button>
 
+            {/* Mobile Cart Button */}
+            <Button variant="ghost" size="icon" asChild className="md:hidden relative">
+              <Link href="/cart">
+                <ShoppingBag className="h-5 w-5" />
+                <CartBadge />
+              </Link>
+            </Button>
+
             <div className="hidden md:flex items-center space-x-2">
               <Button variant="ghost" size="icon" asChild>
                 <Link href="/favorites" className="relative">
@@ -181,19 +188,7 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Mobile Cart Button with Badge */}
-        <div className="block md:hidden">
-          <div className="container mx-auto px-4 py-2">
-            <div className="flex justify-center">
-              <Button variant="ghost" size="icon" asChild className="relative">
-                <Link href="/cart">
-                  <ShoppingBag className="h-5 w-5" />
-                  <CartBadge />
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </div>
+
       </div>
     </header>
   )
