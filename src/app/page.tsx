@@ -13,7 +13,7 @@ export default function HomePage() {
         <HeroSection categorySlug="zhenschinam" />
         <CategoriesSection />
         <BrandsByCategory categorySlug="zhenschinam" />
-        <ProductGrid />
+        <ProductGrid categorySlug="zhenschinam" />
         <BlogSection />
       </main>
       <Footer />

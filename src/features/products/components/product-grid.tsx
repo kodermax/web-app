@@ -8,14 +8,24 @@ import ProductCard from "./product-card"
 import { ProductGridSkeleton, ProductRowSkeleton, ProductSkeleton } from "./product-skeleton"
 import { useTRPC } from "@/trpc/react"
 
-export default function ProductGrid() {
+interface ProductGridProps {
+  categorySlug?: string;
+}
+
+export default function ProductGrid({ categorySlug }: ProductGridProps) {
   const [scrollPosition, setScrollPosition] = useState(0)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const trpc = useTRPC()
 
   // Создаем опции запросов с помощью queryOptions
-  const newProductsQueryOptions = trpc.products.getNewArrivals.queryOptions({ limit: 10 })
-  const featuredProductsQueryOptions = trpc.products.getFeatured.queryOptions({ limit: 8 })
+  const newProductsQueryOptions = trpc.products.getNewArrivals.queryOptions({
+    limit: 10,
+    categorySlug
+  })
+  const featuredProductsQueryOptions = trpc.products.getFeatured.queryOptions({
+    limit: 8,
+    categorySlug
+  })
 
   // Используем опции с хуком useQuery
   const { data: newProducts, isPending: isNewProductsLoading, error: newProductsError } = useQuery(newProductsQueryOptions)
