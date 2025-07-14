@@ -21,16 +21,24 @@ export default function Header() {
 
   // Получаем активную корневую категорию для меню
   const activeRoot = useActiveRootCategory(productSlug);
+  console.log(activeRoot, productSlug);
 
   // Определяем активный пункт меню на основе pathname (для обычных страниц)
   const getActiveFromPathname = () => {
-    if (pathname === "/" || pathname.startsWith("/women") || pathname.startsWith("/catalog/women")) {
+    if (pathname === "/" ||
+      pathname.startsWith("/women") ||
+      pathname.startsWith("/catalog/women") ||
+      pathname.startsWith("/catalog/zhenschinam")) {
       return "women";
     }
-    if (pathname.startsWith("/men") || pathname.startsWith("/catalog/men")) {
+    if (pathname.startsWith("/men") ||
+      pathname.startsWith("/catalog/men") ||
+      pathname.startsWith("/catalog/muzhchinam")) {
       return "men";
     }
-    if (pathname.startsWith("/kids") || pathname.startsWith("/catalog/kids")) {
+    if (pathname.startsWith("/kids") ||
+      pathname.startsWith("/catalog/kids") ||
+      pathname.startsWith("/catalog/detyam")) {
       return "kids";
     }
     return null;

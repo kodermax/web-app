@@ -7,8 +7,11 @@ export function useActiveRootCategory(productSlug?: string): "women" | "men" | "
     const { categoryHierarchy } = useProductCategoryHierarchy(productSlug);
     if (!categoryHierarchy || categoryHierarchy.length === 0) return null;
     const root = categoryHierarchy[0].slug.toLowerCase();
-    if (root.includes("women") || root.includes("жен")) return "women";
-    if (root.includes("men") || root.includes("муж")) return "men";
-    if (root.includes("kids") || root.includes("дет")) return "kids";
+    // Проверяем различные варианты slug'ов для женщин
+    if (root === "zhenschinam") return "women";
+    // Проверяем различные варианты slug'ов для мужчин
+    if (root === "muzhchinam") return "men";
+    // Проверяем различные варианты slug'ов для детей
+    if (root === "detyam") return "kids";
     return null;
 } 
