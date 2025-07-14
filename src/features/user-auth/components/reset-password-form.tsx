@@ -149,151 +149,135 @@ export function ResetPasswordForm() {
     }
 
     return (
-        <div className="min-h-screen-content flex items-center justify-center bg-background p-4 sm:p-6 lg:p-8">
-            <div className="w-full max-w-md mx-auto">
-                <Card className="w-full">
-                    <CardHeader className="space-y-1 px-4 sm:px-6 pt-6 pb-4 text-center">
-                        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/20">
-                            <Lock className="h-8 w-8 text-blue-600 dark:text-blue-400" />
-                        </div>
-                        <CardTitle className="text-xl sm:text-2xl font-semibold">
-                            Создать новый пароль
-                        </CardTitle>
-                        <CardDescription className="text-sm sm:text-base">
-                            Введите новый пароль для вашего аккаунта
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="px-4 sm:px-6 pb-6">
-                        <Form {...form}>
-                            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                                {error && (
-                                    <Alert variant="destructive">
-                                        <AlertDescription className="text-sm">
-                                            {error}
-                                        </AlertDescription>
-                                    </Alert>
+        <div className="flex min-h-screen-content items-center justify-center bg-white px-2 py-12">
+            <Card className="w-full max-w-md shadow-lg border border-slate-200 rounded-2xl bg-white">
+                <CardHeader className="space-y-2 text-center">
+                    <CardTitle className="text-2xl font-bold">Сброс пароля</CardTitle>
+                    <CardDescription>Придумайте новый пароль для входа</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                            {error && (
+                                <Alert variant="destructive">
+                                    <AlertDescription className="text-sm">
+                                        {error}
+                                    </AlertDescription>
+                                </Alert>
+                            )}
+
+                            <FormField
+                                control={form.control}
+                                name="password"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-sm font-medium">
+                                            Новый пароль <span className="text-red-500">*</span>
+                                        </FormLabel>
+                                        <FormControl>
+                                            <div className="relative">
+                                                <Input
+                                                    type={showPassword ? "text" : "password"}
+                                                    placeholder="Введите новый пароль"
+                                                    className="h-10 sm:h-12 text-sm sm:text-base pr-10"
+                                                    disabled={isLoading}
+                                                    {...field}
+                                                />
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                                                    onClick={() => setShowPassword(!showPassword)}
+                                                >
+                                                    {showPassword ? (
+                                                        <EyeOff className="h-4 w-4" />
+                                                    ) : (
+                                                        <Eye className="h-4 w-4" />
+                                                    )}
+                                                </Button>
+                                            </div>
+                                        </FormControl>
+                                        <FormMessage className="text-xs sm:text-sm" />
+                                    </FormItem>
                                 )}
+                            />
 
-                                <FormField
-                                    control={form.control}
-                                    name="password"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel className="text-sm font-medium">
-                                                Новый пароль <span className="text-red-500">*</span>
-                                            </FormLabel>
-                                            <FormControl>
-                                                <div className="relative">
-                                                    <Input
-                                                        type={showPassword ? "text" : "password"}
-                                                        placeholder="Введите новый пароль"
-                                                        className="h-10 sm:h-12 text-sm sm:text-base pr-10"
-                                                        disabled={isLoading}
-                                                        {...field}
-                                                    />
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                                                        onClick={() => setShowPassword(!showPassword)}
-                                                    >
-                                                        {showPassword ? (
-                                                            <EyeOff className="h-4 w-4" />
-                                                        ) : (
-                                                            <Eye className="h-4 w-4" />
-                                                        )}
-                                                    </Button>
-                                                </div>
-                                            </FormControl>
-                                            <FormMessage className="text-xs sm:text-sm" />
-                                        </FormItem>
-                                    )}
-                                />
+                            <FormField
+                                control={form.control}
+                                name="confirmPassword"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-sm font-medium">
+                                            Подтвердите пароль <span className="text-red-500">*</span>
+                                        </FormLabel>
+                                        <FormControl>
+                                            <div className="relative">
+                                                <Input
+                                                    type={showConfirmPassword ? "text" : "password"}
+                                                    placeholder="Повторите новый пароль"
+                                                    className="h-10 sm:h-12 text-sm sm:text-base pr-10"
+                                                    disabled={isLoading}
+                                                    {...field}
+                                                />
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                                >
+                                                    {showConfirmPassword ? (
+                                                        <EyeOff className="h-4 w-4" />
+                                                    ) : (
+                                                        <Eye className="h-4 w-4" />
+                                                    )}
+                                                </Button>
+                                            </div>
+                                        </FormControl>
+                                        <FormMessage className="text-xs sm:text-sm" />
+                                    </FormItem>
+                                )}
+                            />
 
-                                <FormField
-                                    control={form.control}
-                                    name="confirmPassword"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel className="text-sm font-medium">
-                                                Подтвердите пароль <span className="text-red-500">*</span>
-                                            </FormLabel>
-                                            <FormControl>
-                                                <div className="relative">
-                                                    <Input
-                                                        type={showConfirmPassword ? "text" : "password"}
-                                                        placeholder="Повторите новый пароль"
-                                                        className="h-10 sm:h-12 text-sm sm:text-base pr-10"
-                                                        disabled={isLoading}
-                                                        {...field}
-                                                    />
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                                    >
-                                                        {showConfirmPassword ? (
-                                                            <EyeOff className="h-4 w-4" />
-                                                        ) : (
-                                                            <Eye className="h-4 w-4" />
-                                                        )}
-                                                    </Button>
-                                                </div>
-                                            </FormControl>
-                                            <FormMessage className="text-xs sm:text-sm" />
-                                        </FormItem>
-                                    )}
-                                />
+                            <Button
+                                type="submit"
+                                className="w-full h-10 sm:h-12 text-sm sm:text-base"
+                                disabled={isLoading}
+                            >
+                                {isLoading ? (
+                                    <>
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Обновление...
+                                    </>
+                                ) : (
+                                    "Обновить пароль"
+                                )}
+                            </Button>
 
-                                <Button
-                                    type="submit"
-                                    className="w-full h-10 sm:h-12 text-sm sm:text-base"
-                                    disabled={isLoading}
-                                >
-                                    {isLoading ? (
-                                        <>
-                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                            Обновление...
-                                        </>
-                                    ) : (
-                                        "Обновить пароль"
-                                    )}
-                                </Button>
-
-                                <div className="text-center space-y-4">
-                                    <div className="text-xs sm:text-sm text-muted-foreground">
-                                        Вспомнили пароль?{" "}
-                                        <Button variant="link" className="p-0 h-auto text-xs sm:text-sm" asChild>
-                                            <Link href="/auth/login">
-                                                Войти в систему
-                                            </Link>
-                                        </Button>
-                                    </div>
-
-                                    <div className="text-xs sm:text-sm text-muted-foreground">
-                                        Нужна помощь?{" "}
-                                        <Button variant="link" className="p-0 h-auto text-xs sm:text-sm" asChild>
-                                            <Link href="/help">
-                                                Обратитесь в поддержку
-                                            </Link>
-                                        </Button>
-                                    </div>
+                            <div className="text-center space-y-4">
+                                <div className="text-xs sm:text-sm text-muted-foreground">
+                                    Вспомнили пароль?{" "}
+                                    <Button variant="link" className="p-0 h-auto text-xs sm:text-sm" asChild>
+                                        <Link href="/auth/login">
+                                            Войти в систему
+                                        </Link>
+                                    </Button>
                                 </div>
-                            </form>
-                        </Form>
-                    </CardContent>
-                </Card>
 
-                {/* Footer */}
-                <div className="text-center mt-6 sm:mt-8 px-4">
-                    <p className="text-xs sm:text-sm text-muted-foreground">
-                        Безопасность вашего аккаунта важна для нас 🔒
-                    </p>
-                </div>
-            </div>
+                                <div className="text-xs sm:text-sm text-muted-foreground">
+                                    Нужна помощь?{" "}
+                                    <Button variant="link" className="p-0 h-auto text-xs sm:text-sm" asChild>
+                                        <Link href="/help">
+                                            Обратитесь в поддержку
+                                        </Link>
+                                    </Button>
+                                </div>
+                            </div>
+                        </form>
+                    </Form>
+                </CardContent>
+            </Card>
         </div>
     )
 } 
