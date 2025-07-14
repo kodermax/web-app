@@ -7,7 +7,8 @@ import {
   CatalogCategories,
   CatalogBrands,
   CatalogLoading,
-  CatalogNewProducts
+  CatalogNewProducts,
+  CatalogProducts
 } from "@/features/catalog/components";
 import { useCatalogData } from "@/features/catalog/hooks/use-catalog-data";
 
@@ -27,6 +28,7 @@ export default function CatalogPage() {
         <CatalogCategories />
         <CatalogBrands brands={brands || []} />
         <CatalogNewProducts />
+        <CatalogProducts />
       </main>
       <Footer />
     </div>
