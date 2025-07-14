@@ -1,12 +1,9 @@
 // Новые компоненты согласно правилам проекта
-export { LoginFormNew } from "./login-form-new"
-export { RegisterFormNew } from "./register-form-new"
-export { ForgotPasswordFormNew } from "./forgot-password-form-new"
-export { ChangePasswordFormNew } from "./change-password-form-new"
 export { PasswordInput } from "./password-input"
 export { AuthLayout } from "./auth-layout"
 export { AuthError } from "./auth-error"
 export { AuthSuccess } from "./auth-success"
+export { ProfileSkeleton } from "./profile-skeleton";
 
 // Старые компоненты (для обратной совместимости)
 export { LoginForm } from "./login-form"
@@ -15,7 +12,8 @@ export { ForgotPasswordForm } from "./forgot-password-form"
 export { AuthGuard } from "./auth-guard"
 export { ProfileLayout } from "./profile-layout"
 export { SignOutButton } from "./sign-out-button"
-export { OrdersHistory } from "./orders-history"
+import OrdersHistory from "./orders-history";
+export { OrdersHistory };
 export { ProfileOverview } from "./profile-overview"
 export { AccountStats } from "./account-stats"
 export { AddressesManagement } from "./addresses-management" 

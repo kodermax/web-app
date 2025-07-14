@@ -10,6 +10,7 @@ import { Separator } from "@qco/ui/components/separator"
 import { SignOutButton } from "./sign-out-button"
 import { useSession } from "../hooks/use-session"
 import { useProfileStats } from "../hooks/use-profile-stats"
+import { ProfileSkeleton } from "./index";
 
 const baseMenuItems = [
   {
@@ -37,12 +38,6 @@ const baseMenuItems = [
     label: "Адреса",
     icon: MapPin,
     href: "/profile/addresses",
-  },
-  {
-    id: "delivery-settings",
-    label: "Доставка",
-    icon: Truck,
-    href: "/profile/delivery-settings",
   },
   {
     id: "notifications",
@@ -75,13 +70,7 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
   }))
 
   if (sessionLoading || statsLoading) {
-    return (
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Загрузка...</h1>
-        </div>
-      </div>
-    )
+    return <ProfileSkeleton />;
   }
 
   if (!session?.user) {

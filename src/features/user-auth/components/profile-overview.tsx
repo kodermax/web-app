@@ -1,50 +1,20 @@
 "use client";
 
 import React from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@qco/ui/components/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@qco/ui/components/card";
-import { Input } from "@qco/ui/components/input";
-import { Label } from "@qco/ui/components/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card";
+import { Separator } from "@qco/ui/components/separator";
+import { User as UserIcon } from "lucide-react";
 import { useProfile } from "../hooks/use-profile";
-import { updateProfileInput } from "@qco/web-validators/profile";
-import type { z } from "zod";
+import { AccountStats } from "./account-stats";
 
-type UpdateProfileFormData = z.infer<typeof updateProfileInput>;
+function formatDate(date?: Date | string | null) {
+  if (!date) return "—";
+  const d = typeof date === "string" ? new Date(date) : date;
+  return d.toLocaleDateString("ru-RU", { year: "numeric", month: "long", day: "numeric" });
+}
 
 export function ProfileOverview() {
-  const { profile, profileLoading, updateProfile, isUpdating } = useProfile();
-
-  const form = useForm<UpdateProfileFormData>({
-    resolver: zodResolver(updateProfileInput),
-    defaultValues: {
-      name: "",
-      email: "",
-      bio: "",
-      phone: "",
-      dateOfBirth: "",
-      gender: undefined,
-    },
-  });
-
-  // Обновляем значения формы когда данные профиля загружены
-  React.useEffect(() => {
-    if (profile) {
-      form.reset({
-        name: profile.name || "",
-        email: profile.email || "",
-        bio: "",
-        phone: "",
-        dateOfBirth: "",
-        gender: undefined,
-      });
-    }
-  }, [profile, form]);
-
-  const onSubmit = (data: UpdateProfileFormData) => {
-    updateProfile(data);
-  };
+  const { profile, profileLoading } = useProfile();
 
   if (profileLoading) {
     return (
@@ -53,74 +23,76 @@ export function ProfileOverview() {
           <CardTitle>Обзор профиля</CardTitle>
           <CardDescription>Загрузка данных профиля...</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="name">Имя</Label>
-            <Input id="name" disabled />
+        <CardContent className="py-8 flex flex-col items-center gap-4">
+          <div className="w-20 h-20 bg-gray-200 rounded-full flex items-center justify-center animate-pulse">
+            <UserIcon className="h-8 w-8 text-gray-400" />
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" disabled />
-          </div>
+          <div className="h-6 w-32 bg-gray-100 rounded animate-pulse" />
+          <div className="h-4 w-24 bg-gray-100 rounded animate-pulse" />
         </CardContent>
       </Card>
     );
   }
 
+  if (!profile) {
+    return null;
+  }
+
+  const fullName = (profile.firstName || "") + (profile.lastName ? ` ${profile.lastName}` : "");
+  const displayName = fullName.trim() || profile.name || profile.email || "—";
+  const genderMap: Record<string, string> = { male: "Мужской", female: "Женский", other: "Другое" };
+
   return (
-    <Card className="border bg-card text-card-foreground shadow-sm">
+    <Card className="border bg-white text-card-foreground shadow-sm">
       <CardHeader>
         <CardTitle>Обзор профиля</CardTitle>
-        <CardDescription>Управляйте информацией профиля и настройками.</CardDescription>
+        <CardDescription>Личная информация и статистика</CardDescription>
       </CardHeader>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
-        <CardContent className="grid gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="name">Имя</Label>
-            <Input
-              id="name"
-              {...form.register("name")}
-              placeholder="Введите ваше имя"
-            />
-            {form.formState.errors.name && (
-              <p className="text-sm text-destructive">
-                {form.formState.errors.name.message}
-              </p>
+      <CardContent>
+        <div className="flex flex-col md:flex-row gap-8 items-center md:items-start">
+          {/* Аватар и имя */}
+          <div className="flex flex-col items-center min-w-[180px]">
+            {profile.image ? (
+              <img
+                src={profile.image}
+                alt="Avatar"
+                className="w-20 h-20 rounded-full object-cover mb-4 border"
+              />
+            ) : (
+              <div className="w-20 h-20 bg-gray-200 rounded-full flex items-center justify-center mb-4">
+                <UserIcon className="h-8 w-8 text-gray-400" />
+              </div>
             )}
+            <div className="font-semibold text-lg text-center">{displayName}</div>
+            <div className="text-sm text-muted-foreground text-center">{profile.email || "—"}</div>
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              {...form.register("email")}
-              placeholder="Введите ваш email"
-            />
-            {form.formState.errors.email && (
-              <p className="text-sm text-destructive">
-                {form.formState.errors.email.message}
-              </p>
-            )}
+
+          {/* Информация о пользователе */}
+          <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2">
+            <div>
+              <span className="text-muted-foreground">Телефон:</span>
+              <div>{profile.phone || "—"}</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Дата регистрации:</span>
+              <div>{formatDate(profile.createdAt)}</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Пол:</span>
+              <div>{profile.gender ? genderMap[profile.gender] || "—" : "—"}</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Дата рождения:</span>
+              <div>{formatDate(profile.dateOfBirth)}</div>
+            </div>
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="bio">О себе</Label>
-            <Input
-              id="bio"
-              {...form.register("bio")}
-              placeholder="Краткая информация о себе"
-            />
-            {form.formState.errors.bio && (
-              <p className="text-sm text-destructive">
-                {form.formState.errors.bio.message}
-              </p>
-            )}
-          </div>
-        </CardContent>
-        <CardFooter className="flex justify-end">
-          <Button type="submit" disabled={isUpdating}>
-            {isUpdating ? "Обновление..." : "Обновить профиль"}
-          </Button>
-        </CardFooter>
-      </form>
+        </div>
+        <Separator className="my-8" />
+        <div>
+          <div className="font-semibold text-base mb-4">Статистика аккаунта</div>
+          <AccountStats />
+        </div>
+      </CardContent>
     </Card>
   );
 }
