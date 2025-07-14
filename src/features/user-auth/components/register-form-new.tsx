@@ -7,7 +7,6 @@ import Link from "next/link"
 import { Button } from "@qco/ui/components/button"
 import { Input } from "@qco/ui/components/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card"
-import { Checkbox } from "@qco/ui/components/checkbox"
 import { Alert, AlertDescription } from "@qco/ui/components/alert"
 import { Loader2 } from "lucide-react"
 import {
@@ -35,8 +34,6 @@ export function RegisterFormNew() {
             lastName: "",
             email: "",
             password: "",
-            confirmPassword: "",
-            agreeToTerms: false,
         },
     })
 
@@ -155,63 +152,26 @@ export function RegisterFormNew() {
                                 )}
                             />
 
-                            <FormField
-                                control={form.control}
-                                name="confirmPassword"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Подтвердите пароль</FormLabel>
-                                        <FormControl>
-                                            <PasswordInput
-                                                placeholder="Повторите пароль"
-                                                disabled={isLoading}
-                                                {...field}
-                                            />
-                                        </FormControl>
-                                        <FormDescription>
-                                            Повторите введенный пароль
-                                        </FormDescription>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-
-                            <FormField
-                                control={form.control}
-                                name="agreeToTerms"
-                                render={({ field }) => (
-                                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                                        <FormControl>
-                                            <Checkbox
-                                                checked={field.value}
-                                                onCheckedChange={field.onChange}
-                                                disabled={isLoading}
-                                            />
-                                        </FormControl>
-                                        <div className="space-y-1 leading-none">
-                                            <FormLabel className="text-sm font-normal">
-                                                Я согласен с{" "}
-                                                <Link
-                                                    href="/terms"
-                                                    className="text-primary hover:text-primary/80 underline"
-                                                    target="_blank"
-                                                >
-                                                    условиями использования
-                                                </Link>{" "}
-                                                и{" "}
-                                                <Link
-                                                    href="/privacy"
-                                                    className="text-primary hover:text-primary/80 underline"
-                                                    target="_blank"
-                                                >
-                                                    политикой конфиденциальности
-                                                </Link>
-                                            </FormLabel>
-                                            <FormMessage />
-                                        </div>
-                                    </FormItem>
-                                )}
-                            />
+                            <div className="text-center">
+                                <p className="text-sm text-muted-foreground leading-relaxed">
+                                    Регистрируясь, вы соглашаетесь с{" "}
+                                    <Link
+                                        href="/terms"
+                                        className="text-primary hover:text-primary/80 underline transition-colors"
+                                        target="_blank"
+                                    >
+                                        условиями использования
+                                    </Link>{" "}
+                                    и{" "}
+                                    <Link
+                                        href="/privacy"
+                                        className="text-primary hover:text-primary/80 underline transition-colors"
+                                        target="_blank"
+                                    >
+                                        политикой конфиденциальности
+                                    </Link>
+                                </p>
+                            </div>
 
                             <Button
                                 type="submit"

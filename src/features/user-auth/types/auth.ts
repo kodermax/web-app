@@ -12,9 +12,7 @@ export const registerSchema = z
     email: z.string().email("Введите корректный email"),
     password: z.string().min(6, "Пароль должен содержать минимум 6 символов"),
     confirmPassword: z.string(),
-    agreeToTerms: z.boolean().refine((val) => val === true, {
-      message: "Необходимо согласиться с условиями использования",
-    }),
+
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Пароли не совпадают",

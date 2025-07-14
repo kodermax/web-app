@@ -8,7 +8,6 @@ import { Button } from "@qco/ui/components/button"
 import { Input } from "@qco/ui/components/input"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@qco/ui/components/form"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card"
-import { Checkbox } from "@qco/ui/components/checkbox"
 import { Alert, AlertDescription } from "@qco/ui/components/alert"
 import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react"
 import { registerSchema, type RegisterFormValues } from "@qco/web-validators"
@@ -27,7 +26,6 @@ export function RegisterForm() {
       lastName: "",
       email: "",
       password: "",
-      agreeToTerms: false,
     },
   })
 
@@ -157,35 +155,18 @@ export function RegisterForm() {
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="agreeToTerms"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          disabled={isLoading}
-                          className="mt-0.5 sm:mt-1"
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel className="text-xs sm:text-sm">
-                          Я согласен с{" "}
-                          <Link href="/terms" className="text-primary underline underline-offset-4 hover:text-primary/80">
-                            условиями использования
-                          </Link>{" "}
-                          и{" "}
-                          <Link href="/privacy" className="text-primary underline underline-offset-4 hover:text-primary/80">
-                            политикой конфиденциальности
-                          </Link>
-                        </FormLabel>
-                        <FormMessage className="text-xs sm:text-sm" />
-                      </div>
-                    </FormItem>
-                  )}
-                />
+                <div className="text-center">
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    Регистрируясь, вы соглашаетесь с{" "}
+                    <Link href="/terms" className="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors">
+                      условиями использования
+                    </Link>{" "}
+                    и{" "}
+                    <Link href="/privacy" className="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors">
+                      политикой конфиденциальности
+                    </Link>
+                  </p>
+                </div>
 
                 <Button
                   type="submit"
