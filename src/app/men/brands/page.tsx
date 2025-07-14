@@ -2,7 +2,7 @@
 import { Suspense } from "react"
 import Footer from "@/components/footer"
 import Breadcrumbs from "@/components/breadcrumbs"
-import { BrandsByCategory } from "@/features/brands"
+import { BrandsAlphabetical } from "@/features/brands"
 
 export default function MenBrandsPage() {
     const breadcrumbItems = [
@@ -16,12 +16,18 @@ export default function MenBrandsPage() {
             <main className="container mx-auto px-4 py-8">
                 <Breadcrumbs items={breadcrumbItems} />
 
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-center mb-4">
+                        Бренды для мужчин
+                    </h1>
+                    <p className="text-muted-foreground text-center max-w-2xl mx-auto">
+                        Откройте для себя мир роскошных брендов и эксклюзивных коллекций для мужчин
+                    </p>
+                </div>
+
                 <Suspense fallback={<div>Loading...</div>}>
-                    <BrandsByCategory
+                    <BrandsAlphabetical
                         categorySlug="muzhchinam"
-                        limit={12}
-                        showViewAll={false}
-                        showHeader={false}
                     />
                 </Suspense>
             </main>

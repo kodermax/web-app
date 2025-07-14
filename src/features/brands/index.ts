@@ -7,6 +7,7 @@ export { useBrand } from "./hooks/use-brand"
 export { useBrandProducts } from "./hooks/use-brand-products"
 export { useFeaturedBrands } from "./hooks/use-featured-brands"
 export { useBrandsByCategory } from "./hooks/use-brands-by-category"
+export { useBrandsAlphabetical } from "./hooks/use-brands-alphabetical"
 
 // Components
 export { BrandCard } from "./components/brand-card"
@@ -17,6 +18,7 @@ export { FeaturedBrands } from "./components/featured-brands"
 export { BrandsByCategory } from "./components/brands-by-category"
 export { BrandsNavigation } from "./components/brands-navigation"
 export { BrandsPageHeader } from "./components/brands-page-header"
+export { BrandsAlphabetical } from "./components/brands-alphabetical"
 
 // Pages
 export { BrandsListPage } from "./pages/brands-list-page"
