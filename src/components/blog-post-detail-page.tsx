@@ -46,7 +46,7 @@ export default function BlogPostDetailPage({ post }: BlogPostDetailPageProps) {
               <span
                 key={tag.id}
                 className="px-3 py-1 text-xs rounded-full bg-muted text-muted-foreground"
-                style={tag.color ? { backgroundColor: tag.color + '20', color: tag.color } : {}}
+                style={tag.color ? { backgroundColor: `${tag.color}20`, color: tag.color } : {}}
               >
                 {tag.name}
               </span>
@@ -83,7 +83,7 @@ export default function BlogPostDetailPage({ post }: BlogPostDetailPageProps) {
       )}
 
       {/* Контент */}
-      <div className="prose prose-lg max-w-none" dangerouslySetInnerHTML={{ __html: post.content }} />
+      <div className="prose prose-lg max-w-none" dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
 
       {/* Комментарии */}
       {post.allowComments && post.comments.length > 0 && (

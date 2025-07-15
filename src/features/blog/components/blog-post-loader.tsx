@@ -5,7 +5,6 @@ import { useTRPC } from "@/trpc/react";
 import { notFound } from "next/navigation";
 import BlogPostDetailPage from "@/components/blog-post-detail-page";
 import Breadcrumbs from "@/components/breadcrumbs";
-import type { BlogPost } from "@/types/blog";
 
 interface BlogPostLoaderProps {
     slug: string;
