@@ -13,7 +13,7 @@ export default function Header() {
   const pathname = usePathname()
 
   // Определяем slug товара, если мы находимся на странице товара
-  let productSlug: string | undefined ;
+  let productSlug: string | undefined;
   const productMatch = pathname.match(/^\/products\/([^/]+)/);
   if (productMatch) {
     productSlug = productMatch[1];
@@ -50,14 +50,21 @@ export default function Header() {
     <header className="sticky top-0 z-[100] w-full bg-white">
       {/* Top Bar - Desktop Only */}
       <div className="hidden md:block bg-black text-white text-xs">
-        <div className="container mx-auto px-4 py-2 flex flex-col md:flex-row justify-between items-center gap-2 md:gap-0">
-          <div className="flex items-center gap-2">
+        <div className="container mx-auto px-4 py-2 flex flex-row justify-between items-center gap-2 md:gap-0">
+          <div className="flex items-center gap-4">
             <MapPin className="h-3 w-3" />
             <span>Казань</span>
+            <span className="ml-4">8 800 333 49 29</span>
           </div>
-          <div className="text-center md:text-left text-xs">
-            Бесплатный звонок (по России и Казахстану):
-            <span className="block md:inline ml-0 md:ml-1">8 800 333 49 29 / круглосуточно</span>
+          <div className="flex items-center gap-4">
+            <a href="https://t.me/yourtelegram" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+              {/* Lucide Telegram icon, fallback to SVG if not present */}
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M22 4L12 20l-3-7-7-3z" /></svg>
+            </a>
+            <a href="https://instagram.com/yourinstagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+              {/* Lucide Instagram icon, fallback to SVG if not present */}
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="5" /><circle cx="17" cy="7" r="1.5" /></svg>
+            </a>
           </div>
         </div>
       </div>

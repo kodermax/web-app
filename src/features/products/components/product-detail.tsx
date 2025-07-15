@@ -325,7 +325,10 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
           <TabsContent value="description" className="mt-4 sm:mt-6">
             <div className="prose max-w-none">
-              <p className="text-muted-foreground leading-relaxed text-sm sm:text-base">{product.description}</p>
+              <div
+                className="text-muted-foreground leading-relaxed text-sm sm:text-base"
+                dangerouslySetInnerHTML={{ __html: product.description }}
+              />
             </div>
           </TabsContent>
 
