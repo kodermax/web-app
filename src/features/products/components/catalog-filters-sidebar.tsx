@@ -123,29 +123,7 @@ export default function CatalogFiltersSidebar({ filters, onFilterChange, onClear
 
       <Separator />
 
-      {/* Бренды */}
-      <Collapsible open={isSectionOpen("brands")} onOpenChange={() => toggleSection("brands")}>
-        <CollapsibleTrigger className="flex items-center justify-between w-full">
-          <h4 className="font-medium">Бренды</h4>
-          <ChevronDown className={`h-4 w-4 transition-transform ${isSectionOpen("brands") ? "rotate-180" : ""}`} />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="pt-4 space-y-3 max-h-[300px] overflow-y-auto">
-          {brands.map((brand) => (
-            <div key={brand.id} className="flex items-center space-x-2">
-              <Checkbox
-                id={`brand-${brand.id}`}
-                checked={filters.brands.includes(brand.id)}
-                onCheckedChange={(checked) => handleBrandChange(brand.id, checked as boolean)}
-              />
-              <Label htmlFor={`brand-${brand.id}`} className="text-sm flex-1 cursor-pointer">
-                {brand.name}
-              </Label>
-              <span className="text-xs text-muted-foreground">({brand.count})</span>
-            </div>
-          ))}
-        </CollapsibleContent>
-      </Collapsible>
-
+      {/* Удалена секция брендов */}
       <Separator />
 
       {/* Размеры */}
