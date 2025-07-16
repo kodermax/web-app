@@ -5,7 +5,7 @@ import type { OrdersFilterInput } from "@qco/web-validators";
 import {
   getOrdersHistoryInput,
   getOrderByIdInput
-} from '@qco/web-validators/profile';
+} from '@qco/web-validators';
 
 export function useOrders(filters?: OrdersFilterInput) {
   const trpc = useTRPC();

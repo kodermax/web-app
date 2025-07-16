@@ -5,7 +5,7 @@ import {
     getFavoritesInput,
     addToFavoritesInput,
     removeFromFavoritesInput
-} from '@qco/web-validators/profile';
+} from '@qco/web-validators';
 
 export function useFavorites(limit = 10, offset = 0) {
     const trpc = useTRPC();
