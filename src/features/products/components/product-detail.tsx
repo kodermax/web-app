@@ -9,17 +9,26 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@qco/ui/components/tab
 import ProductImageGallery from "./product-image-gallery"
 import ProductReviews from "./product-reviews"
 import SizeGuide from "./size-guide"
-import ProductAttributes from "./product-attributes"
 import RelatedProducts from "./related-products"
 import { useAddToCart } from "../hooks/use-add-to-cart"
 import { FavoriteButton } from "@/features/favorites/components/favorite-button"
-import type { Product } from "../types/product"
+import ProductSpecifications from "./product-specifications"
+import { useProductBySlug } from "../hooks/use-product-by-slug"
 
 interface ProductDetailProps {
-  product: Product
+  slug: string
 }
 
-export default function ProductDetail({ product }: ProductDetailProps) {
+export default function ProductDetail({ slug }: ProductDetailProps) {
+  const { product, isLoading, error } = useProductBySlug(slug)
+
+  if (isLoading) {
+    return <div>Загрузка...</div>
+  }
+  if (error || !product) {
+    return <div>Ошибка загрузки продукта</div>
+  }
+
   const [selectedSize, setSelectedSize] = useState<string>("")
   const [selectedColor, setSelectedColor] = useState<string>("")
   const [selectedVariant, setSelectedVariant] = useState(product.variants.find(v => v.isDefault) || product.variants[0] || null)
@@ -327,16 +336,15 @@ export default function ProductDetail({ product }: ProductDetailProps) {
             <div className="prose max-w-none">
               <div
                 className="text-muted-foreground leading-relaxed text-sm sm:text-base"
-                dangerouslySetInnerHTML={{ __html: product.description }}
+                dangerouslySetInnerHTML={{ __html: product.description || "" }}
               />
             </div>
           </TabsContent>
 
           <TabsContent value="details" className="mt-4 sm:mt-6">
             <div className="space-y-4 sm:space-y-6">
-              {/* Атрибуты продукта */}
-              <ProductAttributes attributes={product.attributes} />
-
+              {/* Спецификации продукта */}
+              <ProductSpecifications specifications={product.attributes} />
               {/* Дополнительные характеристики */}
               {product.details && product.details.length > 0 && (
                 <div className="space-y-2 sm:space-y-3">
@@ -349,8 +357,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                   ))}
                 </div>
               )}
-
-              {!product.attributes && (!product.details || product.details.length === 0) && (
+              {(!product.attributes || Object.keys(product.attributes).length === 0) && (!product.details || product.details.length === 0) && (
                 <p className="text-muted-foreground text-sm sm:text-base">Характеристики не указаны</p>
               )}
             </div>
