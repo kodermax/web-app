@@ -1,8 +1,8 @@
 "use client";
 
-import { useTRPC } from "~/trpc/react";
 import { useQuery } from "@tanstack/react-query";
 import { useCartSession } from "./use-cart-session";
+import { useTRPC } from "@/trpc/react";
 
 export function useCartCount() {
   const trpc = useTRPC();

@@ -7,7 +7,7 @@ import type {
 } from "@qco/web-validators";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@qco/web-auth/client";
 import { useSession } from "./use-session";
 
 export function useAuth() {
