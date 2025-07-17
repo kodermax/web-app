@@ -1,18 +1,18 @@
 import type {
-    GetAllCategoriesResponse,
-    FeaturedBrandsList,
-    BannersList
+  BannersList,
+  FeaturedBrandsList,
+  GetAllCategoriesResponse,
 } from "@qco/web-validators";
 
 export interface CatalogData {
-    categories: GetAllCategoriesResponse;
-    brands: FeaturedBrandsList;
-    banners: BannersList;
+  categories: GetAllCategoriesResponse;
+  brands: FeaturedBrandsList;
+  banners: BannersList;
 }
 
 export interface CatalogDataState {
-    categories: GetAllCategoriesResponse | null;
-    brands: FeaturedBrandsList | null;
-    banners: BannersList | null;
-    isLoading: boolean;
-} 
+  categories: GetAllCategoriesResponse | null;
+  brands: FeaturedBrandsList | null;
+  banners: BannersList | null;
+  isLoading: boolean;
+}

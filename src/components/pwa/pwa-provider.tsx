@@ -1,12 +1,11 @@
-'use client'
+"use client";
 
-import InstallPrompt from './install-prompt'
-
+import InstallPrompt from "./install-prompt";
 
 export default function PWAProvider() {
-    return (
-        <div>
-            <InstallPrompt />
-        </div>
-    )
-} 
+  return (
+    <div>
+      <InstallPrompt />
+    </div>
+  );
+}

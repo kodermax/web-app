@@ -1,9 +1,7 @@
-
-import Footer from "@/components/footer"
-import CartPage from "@/features/cart/components/cart-page"
+import Footer from "@/components/footer";
+import CartPage from "@/features/cart/components/cart-page";
 
 export default function Cart() {
-
   return (
     <div className="min-h-screen">
       <main className="container mx-auto px-4 py-8">
@@ -11,5 +9,5 @@ export default function Cart() {
       </main>
       <Footer />
     </div>
-  )
+  );
 }

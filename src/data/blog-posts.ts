@@ -28,7 +28,12 @@ export const blogPosts: BlogPost[] = [
       { id: "2", name: "Осень", slug: "autumn", color: "#4ecdc4" },
     ],
     categories: [
-      { id: "1", name: "Мода", slug: "fashion", description: "Модные тренды и стиль" },
+      {
+        id: "1",
+        name: "Мода",
+        slug: "fashion",
+        description: "Модные тренды и стиль",
+      },
     ],
   },
   {
@@ -58,7 +63,12 @@ export const blogPosts: BlogPost[] = [
       { id: "4", name: "Пальто", slug: "coats", color: "#96ceb4" },
     ],
     categories: [
-      { id: "2", name: "Советы стилиста", slug: "stylist-tips", description: "Советы от профессионалов" },
+      {
+        id: "2",
+        name: "Советы стилиста",
+        slug: "stylist-tips",
+        description: "Советы от профессионалов",
+      },
     ],
   },
   {
@@ -84,11 +94,21 @@ export const blogPosts: BlogPost[] = [
       name: "little-black-dress-history.jpg",
     },
     tags: [
-      { id: "5", name: "История моды", slug: "fashion-history", color: "#feca57" },
+      {
+        id: "5",
+        name: "История моды",
+        slug: "fashion-history",
+        color: "#feca57",
+      },
       { id: "6", name: "Классика", slug: "classic", color: "#ff9ff3" },
     ],
     categories: [
-      { id: "3", name: "История моды", slug: "fashion-history", description: "Исторические факты о моде" },
+      {
+        id: "3",
+        name: "История моды",
+        slug: "fashion-history",
+        description: "Исторические факты о моде",
+      },
     ],
   },
 ];

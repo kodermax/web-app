@@ -1,37 +1,46 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Grid, List, SlidersHorizontal } from "lucide-react"
-import { Button } from "@qco/ui/components/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@qco/ui/components/select"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@qco/ui/components/sheet"
-import ProductCard from "./product-card"
-import ProductFilters from "./product-filters"
-import { useCatalogTRPC } from "../hooks/use-catalog-trcp"
+import { Button } from "@qco/ui/components/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@qco/ui/components/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@qco/ui/components/sheet";
+import { Grid, List, SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
+import { useCatalogTRPC } from "../hooks/use-catalog-trcp";
+import ProductCard from "./product-card";
+import ProductFilters from "./product-filters";
 
 export default function CatalogPage() {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   // Используем хук для получения продуктов каталога
-  const {
-    filteredProducts,
-    isPending,
-    error,
-    filters,
-    updateFilter
-  } = useCatalogTRPC()
+  const { filteredProducts, isPending, error, filters, updateFilter } =
+    useCatalogTRPC();
 
   // Адаптер для функции фильтрации
   const handleFilterChange = (filterType: string, value: any) => {
-    updateFilter(filterType as any, value)
-  }
+    updateFilter(filterType as any, value);
+  };
 
   if (isPending) {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Каталог</h1>
+            <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
+              Каталог
+            </h1>
             <p className="text-muted-foreground">Загрузка товаров...</p>
           </div>
         </div>
@@ -45,7 +54,7 @@ export default function CatalogPage() {
           ))}
         </div>
       </div>
-    )
+    );
   }
 
   if (error) {
@@ -53,7 +62,9 @@ export default function CatalogPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Каталог</h1>
+            <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
+              Каталог
+            </h1>
             <p className="text-red-500">Ошибка загрузки: {error.message}</p>
           </div>
         </div>
@@ -63,24 +74,36 @@ export default function CatalogPage() {
           </Button>
         </div>
       </div>
-    )
+    );
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Каталог</h1>
-          <p className="text-muted-foreground">Найдено {filteredProducts.length} товаров</p>
+          <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
+            Каталог
+          </h1>
+          <p className="text-muted-foreground">
+            Найдено {filteredProducts.length} товаров
+          </p>
         </div>
 
         <div className="flex items-center gap-4">
           {/* View Mode */}
           <div className="hidden md:flex border rounded-lg">
-            <Button variant={viewMode === "grid" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("grid")}>
+            <Button
+              variant={viewMode === "grid" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("grid")}
+            >
               <Grid className="h-4 w-4" />
             </Button>
-            <Button variant={viewMode === "list" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("list")}>
+            <Button
+              variant={viewMode === "list" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("list")}
+            >
               <List className="h-4 w-4" />
             </Button>
           </div>
@@ -102,7 +125,7 @@ export default function CatalogPage() {
                   brands: filters.brands,
                   priceRange: filters.priceRange,
                   sizes: filters.sizes,
-                  colors: filters.colors
+                  colors: filters.colors,
                 }}
                 onFilterChange={handleFilterChange}
               />
@@ -119,7 +142,7 @@ export default function CatalogPage() {
               brands: filters.brands,
               priceRange: filters.priceRange,
               sizes: filters.sizes,
-              colors: filters.colors
+              colors: filters.colors,
             }}
             onFilterChange={handleFilterChange}
           />
@@ -129,20 +152,32 @@ export default function CatalogPage() {
         <div className="lg:col-span-3">
           {filteredProducts.length === 0 ? (
             <div className="text-center py-16">
-              <h2 className="font-playfair text-2xl font-bold mb-4">Товары не найдены</h2>
+              <h2 className="font-playfair text-2xl font-bold mb-4">
+                Товары не найдены
+              </h2>
               <p className="text-muted-foreground">
                 Попробуйте изменить фильтры или поисковый запрос
               </p>
             </div>
           ) : (
-            <div className={viewMode === "grid" ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6" : "space-y-6"}>
+            <div
+              className={
+                viewMode === "grid"
+                  ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
+                  : "space-y-6"
+              }
+            >
               {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} viewMode={viewMode} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  viewMode={viewMode}
+                />
               ))}
             </div>
           )}
         </div>
       </div>
     </div>
-  )
+  );
 }

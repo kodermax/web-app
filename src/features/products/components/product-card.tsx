@@ -1,36 +1,48 @@
-"use client"
+"use client";
 
-import Image from "next/image"
-import Link from "next/link"
-import { Heart } from "lucide-react"
-import { Button } from "@qco/ui/components/button"
-import { Badge } from "@qco/ui/components/badge"
-import { useFavorites } from "@/features/favorites/hooks/use-favorites"
-import { Card, CardContent } from "@qco/ui/components/card"
-import type { ProductItem } from "@qco/web-validators"
+import { Badge } from "@qco/ui/components/badge";
+import { Button } from "@qco/ui/components/button";
+import { Card, CardContent } from "@qco/ui/components/card";
+import type { ProductItem } from "@qco/web-validators";
+import { Heart } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useFavorites } from "@/features/favorites/hooks/use-favorites";
 
 interface ProductCardProps {
-  product: ProductItem
-  viewMode?: "grid" | "list"
+  product: ProductItem;
+  viewMode?: "grid" | "list";
 }
 
-export default function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
-  const { toggleFavorite, isFavorite, isAddingToFavorites, isRemovingFromFavorites } = useFavorites()
-  const isInFavorites = isFavorite(product.id)
-  const isLoading = isAddingToFavorites || isRemovingFromFavorites
+export default function ProductCard({
+  product,
+  viewMode = "grid",
+}: ProductCardProps) {
+  const {
+    toggleFavorite,
+    isFavorite,
+    isAddingToFavorites,
+    isRemovingFromFavorites,
+  } = useFavorites();
+  const isInFavorites = isFavorite(product.id);
+  const isLoading = isAddingToFavorites || isRemovingFromFavorites;
 
-  const discountPercentage = product.salePrice && product.basePrice
-    ? Math.round(((product.basePrice - product.salePrice) / product.basePrice) * 100)
-    : 0
+  const discountPercentage =
+    product.salePrice && product.basePrice
+      ? Math.round(
+          ((product.basePrice - product.salePrice) / product.basePrice) * 100,
+        )
+      : 0;
 
-  const productImage = product.images?.[0] || product.image || "/placeholder.svg"
-  const currentPrice = product.salePrice || product.basePrice
+  const productImage =
+    product.images?.[0] || product.image || "/placeholder.svg";
+  const currentPrice = product.salePrice || product.basePrice;
 
   const handleToggleFavorite = () => {
     if (!isLoading) {
-      toggleFavorite(product.id)
+      toggleFavorite(product.id);
     }
-  }
+  };
 
   if (viewMode === "list") {
     return (
@@ -39,28 +51,45 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           <div className="flex flex-col sm:flex-row">
             <div className="relative w-full sm:w-48 h-48 sm:h-auto">
               <Link href={`/products/${product.slug}`}>
-                <Image src={productImage || "/placeholder.svg"} alt={product.name} fill className="object-cover" />
+                <Image
+                  src={productImage || "/placeholder.svg"}
+                  alt={product.name}
+                  fill
+                  className="object-cover"
+                />
               </Link>
 
               {/* Badges */}
               <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 sm:gap-2">
-                {product.isNew && <Badge className="bg-black text-white text-xs sm:text-sm">Новинка</Badge>}
+                {product.isNew && (
+                  <Badge className="bg-black text-white text-xs sm:text-sm">
+                    Новинка
+                  </Badge>
+                )}
                 {product.onSale && discountPercentage > 0 && (
-                  <Badge variant="destructive" className="text-xs sm:text-sm">-{discountPercentage}%</Badge>
+                  <Badge variant="destructive" className="text-xs sm:text-sm">
+                    -{discountPercentage}%
+                  </Badge>
                 )}
               </div>
             </div>
 
             <div className="p-4 sm:p-6 flex-1 flex flex-col">
               <div className="mb-2">
-                <div className="text-xs sm:text-sm text-muted-foreground">{product.brand}</div>
+                <div className="text-xs sm:text-sm text-muted-foreground">
+                  {product.brand}
+                </div>
                 <Link href={`/products/${product.slug}`}>
-                  <h3 className="font-medium text-sm sm:text-lg hover:underline line-clamp-2">{product.name}</h3>
+                  <h3 className="font-medium text-sm sm:text-lg hover:underline line-clamp-2">
+                    {product.name}
+                  </h3>
                 </Link>
               </div>
 
               {product.description && (
-                <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3">{product.description}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3">
+                  {product.description}
+                </p>
               )}
 
               <div className="flex items-center gap-2 mb-3 sm:mb-4">
@@ -82,14 +111,16 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
                   onClick={handleToggleFavorite}
                   disabled={isLoading}
                 >
-                  <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isInFavorites ? "fill-current" : ""}`} />
+                  <Heart
+                    className={`h-3 w-3 sm:h-4 sm:w-4 ${isInFavorites ? "fill-current" : ""}`}
+                  />
                 </Button>
               </div>
             </div>
           </div>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   // Default grid view
@@ -107,8 +138,16 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
 
         {/* Badges */}
         <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 sm:gap-2">
-          {product.isNew && <Badge className="bg-black text-white text-xs sm:text-sm">Новинка</Badge>}
-          {product.onSale && discountPercentage > 0 && <Badge variant="destructive" className="text-xs sm:text-sm">-{discountPercentage}%</Badge>}
+          {product.isNew && (
+            <Badge className="bg-black text-white text-xs sm:text-sm">
+              Новинка
+            </Badge>
+          )}
+          {product.onSale && discountPercentage > 0 && (
+            <Badge variant="destructive" className="text-xs sm:text-sm">
+              -{discountPercentage}%
+            </Badge>
+          )}
         </div>
 
         {/* Actions */}
@@ -120,15 +159,21 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
             onClick={handleToggleFavorite}
             disabled={isLoading}
           >
-            <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isInFavorites ? "fill-current" : ""}`} />
+            <Heart
+              className={`h-3 w-3 sm:h-4 sm:w-4 ${isInFavorites ? "fill-current" : ""}`}
+            />
           </Button>
         </div>
       </div>
 
       <div className="mt-3 sm:mt-4 space-y-1 sm:space-y-2">
-        <div className="text-xs sm:text-sm text-muted-foreground">{product.brand}</div>
+        <div className="text-xs sm:text-sm text-muted-foreground">
+          {product.brand}
+        </div>
         <Link href={`/products/${product.slug}`}>
-          <h3 className="font-medium text-sm sm:text-base leading-tight hover:underline line-clamp-2">{product.name}</h3>
+          <h3 className="font-medium text-sm sm:text-base leading-tight hover:underline line-clamp-2">
+            {product.name}
+          </h3>
         </Link>
 
         <div className="flex items-center gap-2">
@@ -143,5 +188,5 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -1,20 +1,24 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Checkbox } from "@qco/ui/components/checkbox"
-import { Slider } from "@qco/ui/components/slider"
-import { Switch } from "@qco/ui/components/switch"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@qco/ui/components/collapsible"
-import { Label } from "@qco/ui/components/label"
-import { Button } from "@qco/ui/components/button"
-import { Separator } from "@qco/ui/components/separator"
-import { ChevronDown, X } from "lucide-react"
-import type { CatalogFilters } from "../types/catalog"
+import { Button } from "@qco/ui/components/button";
+import { Checkbox } from "@qco/ui/components/checkbox";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@qco/ui/components/collapsible";
+import { Label } from "@qco/ui/components/label";
+import { Separator } from "@qco/ui/components/separator";
+import { Slider } from "@qco/ui/components/slider";
+import { Switch } from "@qco/ui/components/switch";
+import { ChevronDown, X } from "lucide-react";
+import { useState } from "react";
+import type { CatalogFilters } from "../types/catalog";
 
 interface CatalogFiltersSidebarProps {
-  filters: CatalogFilters
-  onFilterChange: (filterType: keyof CatalogFilters, value: any) => void
-  onClearFilters: () => void
+  filters: CatalogFilters;
+  onFilterChange: (filterType: keyof CatalogFilters, value: any) => void;
+  onClearFilters: () => void;
 }
 
 const brands = [
@@ -28,9 +32,24 @@ const brands = [
   { id: "dior", name: "DIOR", count: 30 },
   { id: "versace", name: "VERSACE", count: 22 },
   { id: "burberry", name: "BURBERRY", count: 19 },
-]
+];
 
-const sizes = ["XS", "S", "M", "L", "XL", "XXL", "35", "36", "37", "38", "39", "40", "41", "42"]
+const sizes = [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL",
+  "XXL",
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42",
+];
 
 const colors = [
   { value: "black", label: "Черный", hex: "#000000" },
@@ -43,31 +62,50 @@ const colors = [
   { value: "gold", label: "Золотой", hex: "#FFD700" },
   { value: "silver", label: "Серебряный", hex: "#C0C0C0" },
   { value: "pink", label: "Розовый", hex: "#FFC0CB" },
-]
+];
 
-export default function CatalogFiltersSidebar({ filters, onFilterChange, onClearFilters }: CatalogFiltersSidebarProps) {
-  const [openSections, setOpenSections] = useState<string[]>(["price", "brands", "sizes", "colors"])
+export default function CatalogFiltersSidebar({
+  filters,
+  onFilterChange,
+  onClearFilters,
+}: CatalogFiltersSidebarProps) {
+  const [openSections, setOpenSections] = useState<string[]>([
+    "price",
+    "brands",
+    "sizes",
+    "colors",
+  ]);
 
   const toggleSection = (section: string) => {
-    setOpenSections((prev) => (prev.includes(section) ? prev.filter((s) => s !== section) : [...prev, section]))
-  }
+    setOpenSections((prev) =>
+      prev.includes(section)
+        ? prev.filter((s) => s !== section)
+        : [...prev, section],
+    );
+  };
 
-  const isSectionOpen = (section: string) => openSections.includes(section)
+  const isSectionOpen = (section: string) => openSections.includes(section);
 
   const handleBrandChange = (brandId: string, checked: boolean) => {
-    const newBrands = checked ? [...filters.brands, brandId] : filters.brands.filter((id) => id !== brandId)
-    onFilterChange("brands", newBrands)
-  }
+    const newBrands = checked
+      ? [...filters.brands, brandId]
+      : filters.brands.filter((id) => id !== brandId);
+    onFilterChange("brands", newBrands);
+  };
 
   const handleSizeChange = (size: string, checked: boolean) => {
-    const newSizes = checked ? [...filters.sizes, size] : filters.sizes.filter((s) => s !== size)
-    onFilterChange("sizes", newSizes)
-  }
+    const newSizes = checked
+      ? [...filters.sizes, size]
+      : filters.sizes.filter((s) => s !== size);
+    onFilterChange("sizes", newSizes);
+  };
 
   const handleColorChange = (color: string, checked: boolean) => {
-    const newColors = checked ? [...filters.colors, color] : filters.colors.filter((c) => c !== color)
-    onFilterChange("colors", newColors)
-  }
+    const newColors = checked
+      ? [...filters.colors, color]
+      : filters.colors.filter((c) => c !== color);
+    onFilterChange("colors", newColors);
+  };
 
   return (
     <div className="space-y-6">
@@ -99,16 +137,23 @@ export default function CatalogFiltersSidebar({ filters, onFilterChange, onClear
       <Separator />
 
       {/* Цена */}
-      <Collapsible open={isSectionOpen("price")} onOpenChange={() => toggleSection("price")}>
+      <Collapsible
+        open={isSectionOpen("price")}
+        onOpenChange={() => toggleSection("price")}
+      >
         <CollapsibleTrigger className="flex items-center justify-between w-full">
           <h4 className="font-medium">Цена</h4>
-          <ChevronDown className={`h-4 w-4 transition-transform ${isSectionOpen("price") ? "rotate-180" : ""}`} />
+          <ChevronDown
+            className={`h-4 w-4 transition-transform ${isSectionOpen("price") ? "rotate-180" : ""}`}
+          />
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-4 space-y-4">
           <div className="px-2">
             <Slider
               value={filters.priceRange}
-              onValueChange={(value) => onFilterChange("priceRange", value as [number, number])}
+              onValueChange={(value) =>
+                onFilterChange("priceRange", value as [number, number])
+              }
               max={500000}
               step={5000}
               className="w-full"
@@ -127,10 +172,15 @@ export default function CatalogFiltersSidebar({ filters, onFilterChange, onClear
       <Separator />
 
       {/* Размеры */}
-      <Collapsible open={isSectionOpen("sizes")} onOpenChange={() => toggleSection("sizes")}>
+      <Collapsible
+        open={isSectionOpen("sizes")}
+        onOpenChange={() => toggleSection("sizes")}
+      >
         <CollapsibleTrigger className="flex items-center justify-between w-full">
           <h4 className="font-medium">Размеры</h4>
-          <ChevronDown className={`h-4 w-4 transition-transform ${isSectionOpen("sizes") ? "rotate-180" : ""}`} />
+          <ChevronDown
+            className={`h-4 w-4 transition-transform ${isSectionOpen("sizes") ? "rotate-180" : ""}`}
+          />
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-4">
           <div className="grid grid-cols-4 gap-2">
@@ -139,9 +189,14 @@ export default function CatalogFiltersSidebar({ filters, onFilterChange, onClear
                 <Checkbox
                   id={`size-${size}`}
                   checked={filters.sizes.includes(size)}
-                  onCheckedChange={(checked) => handleSizeChange(size, checked as boolean)}
+                  onCheckedChange={(checked) =>
+                    handleSizeChange(size, checked as boolean)
+                  }
                 />
-                <Label htmlFor={`size-${size}`} className="text-sm cursor-pointer">
+                <Label
+                  htmlFor={`size-${size}`}
+                  className="text-sm cursor-pointer"
+                >
                   {size}
                 </Label>
               </div>
@@ -153,10 +208,15 @@ export default function CatalogFiltersSidebar({ filters, onFilterChange, onClear
       <Separator />
 
       {/* Цвета */}
-      <Collapsible open={isSectionOpen("colors")} onOpenChange={() => toggleSection("colors")}>
+      <Collapsible
+        open={isSectionOpen("colors")}
+        onOpenChange={() => toggleSection("colors")}
+      >
         <CollapsibleTrigger className="flex items-center justify-between w-full">
           <h4 className="font-medium">Цвета</h4>
-          <ChevronDown className={`h-4 w-4 transition-transform ${isSectionOpen("colors") ? "rotate-180" : ""}`} />
+          <ChevronDown
+            className={`h-4 w-4 transition-transform ${isSectionOpen("colors") ? "rotate-180" : ""}`}
+          />
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-4">
           <div className="grid grid-cols-2 gap-3">
@@ -165,17 +225,23 @@ export default function CatalogFiltersSidebar({ filters, onFilterChange, onClear
                 <Checkbox
                   id={`color-${color.value}`}
                   checked={filters.colors.includes(color.value)}
-                  onCheckedChange={(checked) => handleColorChange(color.value, checked as boolean)}
+                  onCheckedChange={(checked) =>
+                    handleColorChange(color.value, checked as boolean)
+                  }
                 />
                 <div className="flex items-center gap-2">
                   <div
                     className="w-4 h-4 border"
                     style={{
                       backgroundColor: color.hex,
-                      borderColor: color.hex === "#FFFFFF" ? "#e2e2e2" : color.hex,
+                      borderColor:
+                        color.hex === "#FFFFFF" ? "#e2e2e2" : color.hex,
                     }}
                   />
-                  <Label htmlFor={`color-${color.value}`} className="text-sm cursor-pointer">
+                  <Label
+                    htmlFor={`color-${color.value}`}
+                    className="text-sm cursor-pointer"
+                  >
                     {color.label}
                   </Label>
                 </div>
@@ -185,5 +251,5 @@ export default function CatalogFiltersSidebar({ filters, onFilterChange, onClear
         </CollapsibleContent>
       </Collapsible>
     </div>
-  )
+  );
 }

@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image"
-import Link from "next/link"
-import { useTRPC } from "@/trpc/react";
-import { useQuery } from "@tanstack/react-query";
 import type { FeaturedBrand } from "@qco/web-validators";
+import { useQuery } from "@tanstack/react-query";
+import Image from "next/image";
+import Link from "next/link";
+import { useTRPC } from "@/trpc/react";
 
 function BrandsSkeleton() {
   // 12 skeletons для desktop, 9 для mobile
@@ -13,10 +13,7 @@ function BrandsSkeleton() {
       {/* Desktop Grid Skeleton */}
       <div className="hidden md:grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-x-8 gap-y-12 items-center justify-items-center">
         {Array.from({ length: 12 }).map((_, i) => (
-          <div
-            key={i}
-            className="w-full animate-pulse"
-          >
+          <div key={`desktop-skeleton-${i}`} className="w-full animate-pulse">
             <div className="relative w-full h-20 flex items-center justify-center p-4 rounded-lg bg-gray-100">
               <div className="bg-gray-200 rounded h-10 w-32" />
             </div>
@@ -27,10 +24,7 @@ function BrandsSkeleton() {
       <div className="md:hidden">
         <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide -mx-4 px-4">
           {Array.from({ length: 9 }).map((_, i) => (
-            <div
-              key={i}
-              className="flex-shrink-0 w-36 animate-pulse"
-            >
+            <div key={`mobile-skeleton-${i}`} className="flex-shrink-0 w-36 animate-pulse">
               <div className="relative h-20 flex items-center justify-center p-3 rounded-lg bg-gray-100">
                 <div className="bg-gray-200 rounded h-8 w-24" />
               </div>
@@ -46,18 +40,27 @@ export default function BrandsSection() {
   const trpc = useTRPC();
 
   // Создаем опции запроса для получения избранных брендов
-  const featuredBrandsQueryOptions = trpc.brands.getFeatured.queryOptions({ limit: 12 });
+  const featuredBrandsQueryOptions = trpc.brands.getFeatured.queryOptions({
+    limit: 12,
+  });
 
   // Используем опции с хуком useQuery
-  const { data: brands, isPending, error } = useQuery(featuredBrandsQueryOptions);
+  const {
+    data: brands,
+    isPending,
+    error,
+  } = useQuery(featuredBrandsQueryOptions);
 
   return (
     <section className="py-16 bg-white">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
-          <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-4">Наши бренды</h2>
+          <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-4">
+            Наши бренды
+          </h2>
           <p className="text-muted-foreground max-w-xl mx-auto">
-            Мы гордимся сотрудничеством с ведущими мировыми домами моды, предлагая вам только лучшее.
+            Мы гордимся сотрудничеством с ведущими мировыми домами моды,
+            предлагая вам только лучшее.
           </p>
         </div>
         {isPending ? (
@@ -68,7 +71,9 @@ export default function BrandsSection() {
           </div>
         ) : !brands || brands.length === 0 ? (
           <div className="flex justify-center">
-            <div className="text-muted-foreground">Избранные бренды пока не добавлены</div>
+            <div className="text-muted-foreground">
+              Избранные бренды пока не добавлены
+            </div>
           </div>
         ) : (
           <>
@@ -105,7 +110,9 @@ export default function BrandsSection() {
                   >
                     <div className="relative h-20 flex items-center justify-center p-3 rounded-lg transition-all duration-300 ease-in-out group-hover:shadow-md">
                       <Image
-                        src={brand.logo || "/placeholder.svg?width=100&height=40"}
+                        src={
+                          brand.logo || "/placeholder.svg?width=100&height=40"
+                        }
                         alt={`${brand.name} logo`}
                         width={100}
                         height={40}
@@ -120,5 +127,5 @@ export default function BrandsSection() {
         )}
       </div>
     </section>
-  )
+  );
 }

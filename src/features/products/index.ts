@@ -1,8 +1,8 @@
 // Components
-export * from "./components"
+export * from "./components";
 
 // Hooks
-export * from "./hooks"
+export * from "./hooks";
 
 // Types
-export * from "./types" 
+export * from "./types";

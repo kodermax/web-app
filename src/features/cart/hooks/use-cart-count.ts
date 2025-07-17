@@ -1,7 +1,7 @@
 "use client";
 
-import { useTRPC } from "@/trpc/react";
 import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/trpc/react";
 import { useCartSession } from "./use-cart-session";
 
 export function useCartCount() {
@@ -27,13 +27,13 @@ export function useCartCount() {
 // Безопасная версия хука для использования вне TRPCProvider
 export function useCartCountSafe() {
   try {
-    return useCartCount()
+    return useCartCount();
   } catch (error) {
     // Возвращаем fallback значения если tRPC недоступен
     return {
       itemCount: 0,
       isLoading: false,
       error: null,
-    }
+    };
   }
-} 
+}

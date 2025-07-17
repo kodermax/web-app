@@ -1,10 +1,10 @@
-import { useTRPC } from "@/trpc/react";
 import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/trpc/react";
 
 export function useCategoriesWithProducts() {
-    const trpc = useTRPC();
+  const trpc = useTRPC();
 
-    const queryOptions = trpc.categories.getWithProductsSimple.queryOptions();
+  const queryOptions = trpc.categories.getWithProductsSimple.queryOptions();
 
-    return useQuery(queryOptions);
-} 
+  return useQuery(queryOptions);
+}

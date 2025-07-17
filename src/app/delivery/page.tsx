@@ -1,13 +1,12 @@
-
-import Footer from "@/components/footer"
-import DeliveryPage from "@/components/delivery-page"
-import Breadcrumbs from "@/components/breadcrumbs"
+import Breadcrumbs from "@/components/breadcrumbs";
+import DeliveryPage from "@/components/delivery-page";
+import Footer from "@/components/footer";
 
 export default function Delivery() {
   const breadcrumbItems = [
     { label: "Главная", href: "/" },
     { label: "Доставка и оплата", href: "/delivery" },
-  ]
+  ];
 
   return (
     <div className="min-h-screen">
@@ -17,5 +16,5 @@ export default function Delivery() {
       </main>
       <Footer />
     </div>
-  )
+  );
 }

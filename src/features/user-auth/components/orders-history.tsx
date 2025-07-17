@@ -1,90 +1,102 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Image from "next/image"
-import Link from "next/link"
-import { Package, Truck, CheckCircle, Clock, Eye } from "lucide-react"
-import { Button } from "@qco/ui/components/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@qco/ui/components/card"
-import { Badge } from "@qco/ui/components/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@qco/ui/components/tabs"
-import { useTRPC } from "@/trpc/react"
-import { useQuery } from "@tanstack/react-query"
-import { OrdersFilterSchema, type AccountOrder } from "@qco/web-validators"
-import { Skeleton } from "@qco/ui/components/skeleton"
-import { Alert, AlertDescription } from "@qco/ui/components/alert"
+import { Alert, AlertDescription } from "@qco/ui/components/alert";
+import { Badge } from "@qco/ui/components/badge";
+import { Button } from "@qco/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@qco/ui/components/card";
+import { Skeleton } from "@qco/ui/components/skeleton";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@qco/ui/components/tabs";
+import { type AccountOrder, OrdersFilterSchema } from "@qco/web-validators";
+import { useQuery } from "@tanstack/react-query";
+import { CheckCircle, Clock, Eye, Package, Truck } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { useTRPC } from "@/trpc/react";
 
 const getStatusIcon = (status: string) => {
   switch (status) {
     case "processing":
-      return <Clock className="h-4 w-4" />
+      return <Clock className="h-4 w-4" />;
     case "shipping":
-      return <Truck className="h-4 w-4" />
+      return <Truck className="h-4 w-4" />;
     case "delivered":
-      return <CheckCircle className="h-4 w-4" />
+      return <CheckCircle className="h-4 w-4" />;
     default:
-      return <Package className="h-4 w-4" />
+      return <Package className="h-4 w-4" />;
   }
-}
+};
 
 const getStatusColor = (status: string) => {
   switch (status) {
     case "processing":
-      return "bg-yellow-100 text-yellow-800"
+      return "bg-yellow-100 text-yellow-800";
     case "shipping":
-      return "bg-blue-100 text-blue-800"
+      return "bg-blue-100 text-blue-800";
     case "delivered":
-      return "bg-green-100 text-green-800"
+      return "bg-green-100 text-green-800";
     default:
-      return "bg-gray-100 text-gray-800"
+      return "bg-gray-100 text-gray-800";
   }
-}
+};
 
 const getStatusText = (status: string) => {
   switch (status) {
     case "processing":
-      return "Обрабатывается"
+      return "Обрабатывается";
     case "shipping":
-      return "В пути"
+      return "В пути";
     case "delivered":
-      return "Доставлен"
+      return "Доставлен";
     case "cancelled":
-      return "Отменен"
+      return "Отменен";
     default:
-      return status
+      return status;
   }
-}
+};
 
 const formatDate = (date: Date) => {
   return new Intl.DateTimeFormat("ru-RU", {
     day: "numeric",
     month: "long",
     year: "numeric",
-  }).format(new Date(date))
-}
+  }).format(new Date(date));
+};
 
 export default function OrdersHistory() {
-  const [selectedTab, setSelectedTab] = useState("all")
-  const trpc = useTRPC()
+  const [selectedTab, setSelectedTab] = useState("all");
+  const trpc = useTRPC();
 
   // Подготавливаем параметры для запроса
   const filterParams = OrdersFilterSchema.parse({
     status: selectedTab === "all" ? undefined : selectedTab,
     sortBy: "date-desc",
     limit: 20,
-  })
+  });
 
   // Получаем данные заказов через tRPC
-  const queryOptions = trpc.account.getOrders.queryOptions(filterParams)
-  const { data, isLoading, error } = useQuery(queryOptions)
+  const queryOptions = trpc.account.getOrders.queryOptions(filterParams);
+  const { data, isLoading, error } = useQuery(queryOptions);
 
-  const orders = data?.orders || []
+  const orders = data?.orders || [];
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold mb-2">История заказов</h2>
-        <p className="text-muted-foreground">Отслеживайте статус ваших заказов</p>
+        <p className="text-muted-foreground">
+          Отслеживайте статус ваших заказов
+        </p>
       </div>
 
       <Tabs value={selectedTab} onValueChange={setSelectedTab}>
@@ -145,15 +157,23 @@ export default function OrdersHistory() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div>
-                      <CardTitle className="text-lg">{order.orderNumber}</CardTitle>
-                      <p className="text-sm text-muted-foreground">{formatDate(order.date)}</p>
+                      <CardTitle className="text-lg">
+                        {order.orderNumber}
+                      </CardTitle>
+                      <p className="text-sm text-muted-foreground">
+                        {formatDate(order.date)}
+                      </p>
                     </div>
                     <div className="text-right">
                       <Badge className={getStatusColor(order.status)}>
                         {getStatusIcon(order.status)}
-                        <span className="ml-1">{getStatusText(order.status)}</span>
+                        <span className="ml-1">
+                          {getStatusText(order.status)}
+                        </span>
                       </Badge>
-                      <p className="text-lg font-semibold mt-1">{order.total.toLocaleString("ru-RU")} ₽</p>
+                      <p className="text-lg font-semibold mt-1">
+                        {order.total.toLocaleString("ru-RU")} ₽
+                      </p>
                     </div>
                   </div>
                 </CardHeader>
@@ -172,18 +192,23 @@ export default function OrdersHistory() {
                             />
                           </div>
                           <div className="flex-1">
-                            <Link href={`/products/${item.id}`} className="font-medium hover:underline">
+                            <Link
+                              href={`/products/${item.id}`}
+                              className="font-medium hover:underline"
+                            >
                               {item.name}
                             </Link>
-                            {item.attributes && typeof item.attributes === "object" && (
-                              <div className="text-xs text-muted-foreground">
-                                {Object.entries(item.attributes)
-                                  .map(([key, value]) => `${key}: ${value}`)
-                                  .join(", ")}
-                              </div>
-                            )}
+                            {item.attributes &&
+                              typeof item.attributes === "object" && (
+                                <div className="text-xs text-muted-foreground">
+                                  {Object.entries(item.attributes)
+                                    .map(([key, value]) => `${key}: ${value}`)
+                                    .join(", ")}
+                                </div>
+                              )}
                             <p className="text-sm">
-                              {item.price.toLocaleString("ru-RU")} ₽ × {item.quantity}
+                              {item.price.toLocaleString("ru-RU")} ₽ ×{" "}
+                              {item.quantity}
                             </p>
                           </div>
                         </div>
@@ -194,8 +219,12 @@ export default function OrdersHistory() {
                     {order.trackingNumber && (
                       <div className="flex items-center justify-between pt-4 border-t">
                         <div>
-                          <p className="text-sm font-medium">Номер отслеживания</p>
-                          <p className="text-sm text-muted-foreground">{order.trackingNumber}</p>
+                          <p className="text-sm font-medium">
+                            Номер отслеживания
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {order.trackingNumber}
+                          </p>
                         </div>
                         <div className="flex gap-2">
                           <Button variant="outline" size="sm">
@@ -219,5 +248,5 @@ export default function OrdersHistory() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

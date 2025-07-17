@@ -1,26 +1,30 @@
-"use client"
+"use client";
 
-import { useTRPC } from "@/trpc/react"
-import { useQuery } from "@tanstack/react-query"
-import type { RouterOutputs } from "@qco/web-api"
+import type { RouterOutputs } from "@qco/web-api";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/trpc/react";
 
-type CategoryData = RouterOutputs["categories"]["getBySlug"]
+type CategoryData = RouterOutputs["categories"]["getBySlug"];
 
 export function useCategoryData(categorySlug?: string) {
-  const trpc = useTRPC()
-  
+  const trpc = useTRPC();
+
   const categoryQueryOptions = trpc.categories.getBySlug.queryOptions({
     slug: categorySlug || "",
-  })
+  });
 
-  const { data: categoryData, isLoading, error } = useQuery({
+  const {
+    data: categoryData,
+    isLoading,
+    error,
+  } = useQuery({
     ...categoryQueryOptions,
     enabled: !!categorySlug,
-  })
+  });
 
   return {
     categoryData,
     isLoading,
     error,
-  }
-} 
+  };
+}

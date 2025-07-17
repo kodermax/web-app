@@ -1,13 +1,12 @@
-
-import Footer from "@/components/footer"
-import HelpPage from "@/components/help-page"
-import Breadcrumbs from "@/components/breadcrumbs"
+import Breadcrumbs from "@/components/breadcrumbs";
+import Footer from "@/components/footer";
+import HelpPage from "@/components/help-page";
 
 export default function Help() {
   const breadcrumbItems = [
     { label: "Главная", href: "/" },
     { label: "Помощь", href: "/help" },
-  ]
+  ];
 
   return (
     <div className="min-h-screen">
@@ -17,5 +16,5 @@ export default function Help() {
       </main>
       <Footer />
     </div>
-  )
+  );
 }

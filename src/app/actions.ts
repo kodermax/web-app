@@ -13,9 +13,9 @@ webpush.setVapidDetails(
   env.VAPID_PRIVATE_KEY,
 );
 
-let subscription: any = null;
+let subscription: webpush.PushSubscription | null = null;
 
-export async function subscribeUser(sub: any) {
+export async function subscribeUser(sub: webpush.PushSubscription) {
   subscription = sub;
   // В продакшене здесь нужно сохранять подписку в базу данных
   // Например: await db.subscriptions.create({ data: sub })

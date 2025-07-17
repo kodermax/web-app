@@ -1,12 +1,12 @@
-import Footer from "@/components/footer"
-import FavoritesPage from "@/features/favorites/components/favorites-page"
-import Breadcrumbs from "@/components/breadcrumbs"
+import Breadcrumbs from "@/components/breadcrumbs";
+import Footer from "@/components/footer";
+import FavoritesPage from "@/features/favorites/components/favorites-page";
 
 export default function Favorites() {
   const breadcrumbItems = [
     { label: "Главная", href: "/" },
     { label: "Избранное", href: "/favorites" },
-  ]
+  ];
 
   return (
     <div className="min-h-screen">
@@ -16,5 +16,5 @@ export default function Favorites() {
       </main>
       <Footer />
     </div>
-  )
+  );
 }

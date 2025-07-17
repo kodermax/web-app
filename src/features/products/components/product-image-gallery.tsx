@@ -1,35 +1,42 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Image from "next/image"
-import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react"
-import { Button } from "@qco/ui/components/button"
-import { Dialog, DialogContent, DialogTrigger } from "@qco/ui/components/dialog"
+import { Button } from "@qco/ui/components/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+} from "@qco/ui/components/dialog";
+import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import Image from "next/image";
+import { useState } from "react";
 
 interface ProductImageGalleryProps {
-  images: string[]
-  productName: string
+  images: string[];
+  productName: string;
 }
 
-export default function ProductImageGallery({ images, productName }: ProductImageGalleryProps) {
-  const [currentImage, setCurrentImage] = useState(0)
-  const [isModalOpen, setIsModalOpen] = useState(false)
+export default function ProductImageGallery({
+  images,
+  productName,
+}: ProductImageGalleryProps) {
+  const [currentImage, setCurrentImage] = useState(0);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const nextImage = () => {
-    setCurrentImage((prev) => (prev + 1) % images.length)
-  }
+    setCurrentImage((prev) => (prev + 1) % images.length);
+  };
 
   const prevImage = () => {
-    setCurrentImage((prev) => (prev - 1 + images.length) % images.length)
-  }
+    setCurrentImage((prev) => (prev - 1 + images.length) % images.length);
+  };
 
   const handleModalOpen = (open: boolean) => {
-    setIsModalOpen(open)
+    setIsModalOpen(open);
     if (!open) {
       // Сброс к исходному изображению при закрытии модального окна
-      setCurrentImage(0)
+      setCurrentImage(0);
     }
-  }
+  };
 
   return (
     <div className="space-y-3 sm:space-y-4">
@@ -129,8 +136,11 @@ export default function ProductImageGallery({ images, productName }: ProductImag
                     <button
                       key={index}
                       onClick={() => setCurrentImage(index)}
-                      className={`w-3 h-3 sm:w-4 sm:h-4 rounded-full transition-colors ${index === currentImage ? "bg-white" : "bg-white/50 hover:bg-white/75"
-                        }`}
+                      className={`w-3 h-3 sm:w-4 sm:h-4 rounded-full transition-colors ${
+                        index === currentImage
+                          ? "bg-white"
+                          : "bg-white/50 hover:bg-white/75"
+                      }`}
                     />
                   ))}
                 </div>
@@ -153,8 +163,9 @@ export default function ProductImageGallery({ images, productName }: ProductImag
               <button
                 key={index}
                 onClick={() => setCurrentImage(index)}
-                className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full transition-colors ${index === currentImage ? "bg-white" : "bg-white/50"
-                  }`}
+                className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full transition-colors ${
+                  index === currentImage ? "bg-white" : "bg-white/50"
+                }`}
               />
             ))}
           </div>
@@ -168,8 +179,11 @@ export default function ProductImageGallery({ images, productName }: ProductImag
             <button
               key={index}
               onClick={() => setCurrentImage(index)}
-              className={`relative aspect-square bg-gray-100 rounded-md overflow-hidden border-2 transition-colors ${index === currentImage ? "border-black" : "border-transparent hover:border-gray-300"
-                }`}
+              className={`relative aspect-square bg-gray-100 rounded-md overflow-hidden border-2 transition-colors ${
+                index === currentImage
+                  ? "border-black"
+                  : "border-transparent hover:border-gray-300"
+              }`}
             >
               <Image
                 src={image || "/placeholder.svg"}
@@ -182,5 +196,5 @@ export default function ProductImageGallery({ images, productName }: ProductImag
         </div>
       )}
     </div>
-  )
+  );
 }

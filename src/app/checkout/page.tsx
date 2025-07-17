@@ -1,14 +1,13 @@
-
-import Footer from "@/components/footer"
-import CheckoutPage from "@/features/checkout/components/checkout-page"
-import Breadcrumbs from "@/components/breadcrumbs"
+import Breadcrumbs from "@/components/breadcrumbs";
+import Footer from "@/components/footer";
+import CheckoutPage from "@/features/checkout/components/checkout-page";
 
 export default function Checkout() {
   const breadcrumbItems = [
     { label: "Главная", href: "/" },
     { label: "Корзина", href: "/cart" },
     { label: "Оформление заказа", href: "/checkout" },
-  ]
+  ];
 
   return (
     <div className="min-h-screen">
@@ -18,5 +17,5 @@ export default function Checkout() {
       </main>
       <Footer />
     </div>
-  )
+  );
 }

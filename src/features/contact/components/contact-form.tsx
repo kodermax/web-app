@@ -1,23 +1,36 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { useForm, type SubmitHandler } from "react-hook-form"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@qco/ui/components/form"
-import { Input } from "@qco/ui/components/input"
-import { Textarea } from "@qco/ui/components/textarea"
-import { Button } from "@qco/ui/components/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@qco/ui/components/select"
-import { toast } from "sonner"
+import { Button } from "@qco/ui/components/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@qco/ui/components/form";
+import { Input } from "@qco/ui/components/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@qco/ui/components/select";
+import { Textarea } from "@qco/ui/components/textarea";
+import { useState } from "react";
+import { type SubmitHandler, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 type Inputs = {
-  name: string
-  email: string
-  subject: string
-  message: string
-}
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+};
 
 const ContactForm = () => {
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false);
 
   const form = useForm<Inputs>({
     defaultValues: {
@@ -26,22 +39,22 @@ const ContactForm = () => {
       subject: "",
       message: "",
     },
-  })
+  });
 
   const onSubmit: SubmitHandler<Inputs> = async (values) => {
-    setLoading(true)
+    setLoading(true);
     try {
       // Simulate an API call
-      await new Promise((resolve) => setTimeout(resolve, 2000))
+      await new Promise((resolve) => setTimeout(resolve, 2000));
 
-      toast.success("Message sent successfully!")
-      form.reset()
+      toast.success("Message sent successfully!");
+      form.reset();
     } catch (error) {
-      toast.error("Failed to send message. Please try again.")
+      toast.error("Failed to send message. Please try again.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <Form {...form}>
@@ -88,13 +101,20 @@ const ContactForm = () => {
             <FormItem>
               <FormLabel>Subject</FormLabel>
               <FormControl>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                >
                   <SelectTrigger className="border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
                     <SelectValue placeholder="Choose a subject" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="General Inquiry">General Inquiry</SelectItem>
-                    <SelectItem value="Support Request">Support Request</SelectItem>
+                    <SelectItem value="General Inquiry">
+                      General Inquiry
+                    </SelectItem>
+                    <SelectItem value="Support Request">
+                      Support Request
+                    </SelectItem>
                     <SelectItem value="Feedback">Feedback</SelectItem>
                   </SelectContent>
                 </Select>
@@ -129,7 +149,7 @@ const ContactForm = () => {
         </Button>
       </form>
     </Form>
-  )
-}
+  );
+};
 
-export default ContactForm
+export default ContactForm;

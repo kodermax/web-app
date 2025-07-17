@@ -1,20 +1,26 @@
-"use client"
+"use client";
 
-import { useTRPC } from "@/trpc/react"
-import { useQuery } from "@tanstack/react-query"
-import type { ProductItem } from "@qco/web-validators"
+import type { ProductItem } from "@qco/web-validators";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/trpc/react";
 
 interface UseProductSearchOptions {
-  query: string
-  categoryId?: string
-  brandId?: string
-  minPrice?: number
-  maxPrice?: number
-  sort?: "relevance" | "newest" | "price-asc" | "price-desc" | "name-asc" | "name-desc"
-  limit?: number
-  offset?: number
-  inStock?: boolean
-  onSale?: boolean
+  query: string;
+  categoryId?: string;
+  brandId?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  sort?:
+    | "relevance"
+    | "newest"
+    | "price-asc"
+    | "price-desc"
+    | "name-asc"
+    | "name-desc";
+  limit?: number;
+  offset?: number;
+  inStock?: boolean;
+  onSale?: boolean;
 }
 
 export function useProductSearch({
@@ -27,9 +33,9 @@ export function useProductSearch({
   limit = 20,
   offset = 0,
   inStock,
-  onSale
+  onSale,
 }: UseProductSearchOptions) {
-  const trpc = useTRPC()
+  const trpc = useTRPC();
 
   // Создаем опции запроса для поиска продуктов
   const searchQueryOptions = trpc.products.search.queryOptions({
@@ -42,18 +48,18 @@ export function useProductSearch({
     limit,
     offset,
     inStock,
-    onSale
-  })
+    onSale,
+  });
 
   // Используем опции с хуком useQuery
   const { data, isPending, error } = useQuery({
     ...searchQueryOptions,
     enabled: !!query.trim(), // Запрос выполняется только если есть поисковый запрос
-  })
+  });
 
   // Преобразуем данные в формат ProductItem
-  const products: ProductItem[] = (data?.products || [])
-    .map((product: any) => ({
+  const products: ProductItem[] = (data?.products || []).map(
+    (product: any) => ({
       id: product.id,
       name: product.name,
       slug: product.slug,
@@ -69,12 +75,13 @@ export function useProductSearch({
       isNew: product.isNew || false,
       rating: product.rating || 0,
       reviewCount: product.reviewCount || 0,
-    }))
+    }),
+  );
 
   return {
     products,
     totalCount: data?.totalCount || 0,
     isLoading: isPending,
     error,
-  }
-} 
+  };
+}

@@ -1,7 +1,11 @@
 import { authClient } from "@qco/web-auth/client";
 
 export function useSession() {
-  const { data: session, isPending: sessionLoading, error: sessionError } = authClient.useSession();
+  const {
+    data: session,
+    isPending: sessionLoading,
+    error: sessionError,
+  } = authClient.useSession();
 
   return {
     session,
@@ -9,4 +13,4 @@ export function useSession() {
     sessionError,
     isAuthenticated: !!session?.user,
   };
-} 
+}

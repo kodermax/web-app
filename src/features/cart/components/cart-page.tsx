@@ -1,23 +1,28 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Image from "next/image"
-import Link from "next/link"
-import { Minus, Plus, X, ShoppingBag, ArrowRight, Heart } from "lucide-react"
-import { Button } from "@qco/ui/components/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@qco/ui/components/card"
-import { Input } from "@qco/ui/components/input"
-import { Separator } from "@qco/ui/components/separator"
-import { useFavorites } from "@/features/favorites/hooks/use-favorites"
-import { useCart } from "@/features/cart/hooks/use-cart"
-import { CartItemOptions } from "./cart-item-options"
-import { CartItemVariantInfo } from "./cart-item-variant-info"
-import { CartItemPrice } from "./cart-item-price"
-import { formatPrice } from "../utils/price-formatting"
+import { Button } from "@qco/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@qco/ui/components/card";
+import { Input } from "@qco/ui/components/input";
+import { Separator } from "@qco/ui/components/separator";
+import { ArrowRight, Heart, Minus, Plus, ShoppingBag, X } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { useCart } from "@/features/cart/hooks/use-cart";
+import { useFavorites } from "@/features/favorites/hooks/use-favorites";
+import { formatPrice } from "../utils/price-formatting";
+import { CartItemOptions } from "./cart-item-options";
+import { CartItemPrice } from "./cart-item-price";
+import { CartItemVariantInfo } from "./cart-item-variant-info";
 
 export default function CartPage() {
-  const [promoCode, setPromoCode] = useState("")
-  const { isFavorite, toggleFavorite } = useFavorites()
+  const [promoCode, setPromoCode] = useState("");
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   // Используем хук корзины с tRPC API
   const {
@@ -32,9 +37,7 @@ export default function CartPage() {
     removeFromCart,
     isUpdatingItem,
     isRemovingItem,
-  } = useCart()
-
-
+  } = useCart();
 
   // Показываем состояние загрузки
   if (isLoading) {
@@ -43,19 +46,21 @@ export default function CartPage() {
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4" />
         <p className="text-muted-foreground">Загрузка корзины...</p>
       </div>
-    )
+    );
   }
 
   // Показываем ошибку
   if (error) {
     return (
       <div className="text-center py-16">
-        <p className="text-red-500 mb-4">Ошибка загрузки корзины: {error.message}</p>
+        <p className="text-red-500 mb-4">
+          Ошибка загрузки корзины: {error.message}
+        </p>
         <Button asChild>
           <Link href="/catalog">Перейти к покупкам</Link>
         </Button>
       </div>
-    )
+    );
   }
 
   // Показываем пустую корзину
@@ -63,19 +68,25 @@ export default function CartPage() {
     return (
       <div className="text-center py-16">
         <ShoppingBag className="h-16 w-16 mx-auto text-gray-400 mb-6" />
-        <h1 className="font-playfair text-3xl font-bold mb-4">Ваша корзина пуста</h1>
-        <p className="text-muted-foreground mb-8">Добавьте товары в корзину, чтобы продолжить покупки</p>
+        <h1 className="font-playfair text-3xl font-bold mb-4">
+          Ваша корзина пуста
+        </h1>
+        <p className="text-muted-foreground mb-8">
+          Добавьте товары в корзину, чтобы продолжить покупки
+        </p>
         <Button asChild size="lg">
           <Link href="/catalog">Перейти к покупкам</Link>
         </Button>
       </div>
-    )
+    );
   }
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Корзина</h1>
+        <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
+          Корзина
+        </h1>
         <p className="text-muted-foreground">{itemCount} товар(ов) в корзине</p>
       </div>
 
@@ -98,10 +109,15 @@ export default function CartPage() {
                   <div className="flex-1 space-y-2">
                     <div className="flex justify-between">
                       <div>
-                        <Link href={`/products/${item.product?.slug}`} className="font-medium hover:underline">
+                        <Link
+                          href={`/products/${item.product?.slug}`}
+                          className="font-medium hover:underline"
+                        >
                           {item.product?.name}
                         </Link>
-                        <p className="text-sm text-muted-foreground">{item.product?.brand?.name}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {item.product?.brand?.name}
+                        </p>
                         <CartItemVariantInfo variant={item.variant} />
                       </div>
                       <div className="flex gap-2">
@@ -111,7 +127,9 @@ export default function CartPage() {
                           onClick={() => toggleFavorite(item.productId)}
                           className="text-gray-400 hover:text-red-500"
                         >
-                          <Heart className={`h-4 w-4 ${isFavorite(item.productId) ? "fill-red-500 text-red-500" : ""}`} />
+                          <Heart
+                            className={`h-4 w-4 ${isFavorite(item.productId) ? "fill-red-500 text-red-500" : ""}`}
+                          />
                         </Button>
                         <Button
                           size="icon"
@@ -136,17 +154,23 @@ export default function CartPage() {
                           size="icon"
                           variant="ghost"
                           className="h-8 w-8"
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          onClick={() =>
+                            updateQuantity(item.id, item.quantity - 1)
+                          }
                           disabled={isUpdatingItem}
                         >
                           <Minus className="h-3 w-3" />
                         </Button>
-                        <span className="px-3 py-1 text-sm">{item.quantity}</span>
+                        <span className="px-3 py-1 text-sm">
+                          {item.quantity}
+                        </span>
                         <Button
                           size="icon"
                           variant="ghost"
                           className="h-8 w-8"
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          onClick={() =>
+                            updateQuantity(item.id, item.quantity + 1)
+                          }
                           disabled={isUpdatingItem}
                         >
                           <Plus className="h-3 w-3" />
@@ -187,7 +211,11 @@ export default function CartPage() {
 
               <div className="space-y-3">
                 <div className="flex gap-2">
-                  <Input placeholder="Промокод" value={promoCode} onChange={(e) => setPromoCode(e.target.value)} />
+                  <Input
+                    placeholder="Промокод"
+                    value={promoCode}
+                    onChange={(e) => setPromoCode(e.target.value)}
+                  />
                   <Button variant="outline">Применить</Button>
                 </div>
               </div>
@@ -210,5 +238,5 @@ export default function CartPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

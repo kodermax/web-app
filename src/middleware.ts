@@ -1,5 +1,5 @@
-import { type NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
+import { type NextRequest, NextResponse } from "next/server";
 
 // Роуты, которые требуют авторизации
 const protectedRoutes = [
@@ -13,23 +13,19 @@ const protectedRoutes = [
 ];
 
 // Роуты аутентификации (не должны быть доступны авторизованным пользователям)
-const authRoutes = [
-  "/auth/login",
-  "/auth/register",
-  "/auth/forgot-password",
-];
+const authRoutes = ["/auth/login", "/auth/register", "/auth/forgot-password"];
 
 export async function middleware(request: NextRequest) {
   const sessionCookie = getSessionCookie(request);
 
   // Проверяем, является ли роут защищенным
-  const isProtectedRoute = protectedRoutes.some(route => 
-    request.nextUrl.pathname.startsWith(route)
+  const isProtectedRoute = protectedRoutes.some((route) =>
+    request.nextUrl.pathname.startsWith(route),
   );
 
   // Проверяем, является ли роут аутентификации
-  const isAuthRoute = authRoutes.some(route => 
-    request.nextUrl.pathname.startsWith(route)
+  const isAuthRoute = authRoutes.some((route) =>
+    request.nextUrl.pathname.startsWith(route),
   );
 
   // Если это защищенный роут и пользователь не авторизован
@@ -59,4 +55,4 @@ export const config = {
      */
     "/((?!api|_next/static|_next/image|favicon.ico|public).*)",
   ],
-}; 
+};

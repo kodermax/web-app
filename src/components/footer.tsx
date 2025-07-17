@@ -1,22 +1,32 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import Link from "next/link"
-import Image from "next/image"
-import { Facebook, Instagram, Twitter, Youtube, ChevronDown } from "lucide-react"
-import { Button } from "@qco/ui/components/button"
+import { Button } from "@qco/ui/components/button";
+import {
+  ChevronDown,
+  Facebook,
+  Instagram,
+  Twitter,
+  Youtube,
+} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function Footer() {
-  const [openSections, setOpenSections] = useState<string[]>([])
-  const [isMounted, setIsMounted] = useState(false)
+  const [openSections, setOpenSections] = useState<string[]>([]);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true)
-  }, [])
+    setIsMounted(true);
+  }, []);
 
   const toggleSection = (sectionId: string) => {
-    setOpenSections((prev) => (prev.includes(sectionId) ? prev.filter((id) => id !== sectionId) : [...prev, sectionId]))
-  }
+    setOpenSections((prev) =>
+      prev.includes(sectionId)
+        ? prev.filter((id) => id !== sectionId)
+        : [...prev, sectionId],
+    );
+  };
 
   const footerSections = [
     {
@@ -41,7 +51,7 @@ export default function Footer() {
         { label: "Помощь", href: "/help" },
       ],
     },
-  ]
+  ];
 
   return (
     <footer className="bg-black text-white">
@@ -57,19 +67,36 @@ export default function Footer() {
               className="h-20 w-auto brightness-0 invert"
             />
             <p className="text-gray-400 text-sm leading-relaxed">
-              Роскошный универмаг с более чем 160-летней историей. Эксклюзивные коллекции от ведущих мировых брендов.
+              Роскошный универмаг с более чем 160-летней историей. Эксклюзивные
+              коллекции от ведущих мировых брендов.
             </p>
             <div className="flex space-x-4">
-              <Button size="icon" variant="ghost" className="text-gray-400 hover:text-white hover:bg-transparent">
+              <Button
+                size="icon"
+                variant="ghost"
+                className="text-gray-400 hover:text-white hover:bg-transparent"
+              >
                 <Instagram className="h-5 w-5" />
               </Button>
-              <Button size="icon" variant="ghost" className="text-gray-400 hover:text-white hover:bg-transparent">
+              <Button
+                size="icon"
+                variant="ghost"
+                className="text-gray-400 hover:text-white hover:bg-transparent"
+              >
                 <Facebook className="h-5 w-5" />
               </Button>
-              <Button size="icon" variant="ghost" className="text-gray-400 hover:text-white hover:bg-transparent">
+              <Button
+                size="icon"
+                variant="ghost"
+                className="text-gray-400 hover:text-white hover:bg-transparent"
+              >
                 <Twitter className="h-5 w-5" />
               </Button>
-              <Button size="icon" variant="ghost" className="text-gray-400 hover:text-white hover:bg-transparent">
+              <Button
+                size="icon"
+                variant="ghost"
+                className="text-gray-400 hover:text-white hover:bg-transparent"
+              >
                 <Youtube className="h-5 w-5" />
               </Button>
             </div>
@@ -80,6 +107,7 @@ export default function Footer() {
             <div key={section.id} className="md:space-y-4">
               {/* Mobile Accordion Header */}
               <button
+                type="button"
                 onClick={() => toggleSection(section.id)}
                 className="flex items-center justify-between w-full py-3 md:py-0 md:pointer-events-none border-b border-gray-700 md:border-0"
               >
@@ -93,13 +121,21 @@ export default function Footer() {
               {/* Links - Hidden on mobile unless expanded */}
               <div
                 className={`space-y-2 text-sm overflow-hidden transition-all duration-300 ${openSections.includes(section.id) ||
-                    (isMounted && typeof window !== "undefined" && window.innerWidth >= 768)
-                    ? "max-h-96 opacity-100 pb-4 md:pb-0"
-                    : "max-h-0 opacity-0 md:max-h-96 md:opacity-100"
+                  (
+                    isMounted &&
+                    typeof window !== "undefined" &&
+                    window.innerWidth >= 768
+                  )
+                  ? "max-h-96 opacity-100 pb-4 md:pb-0"
+                  : "max-h-0 opacity-0 md:max-h-96 md:opacity-100"
                   }`}
               >
                 {section.links.map((link) => (
-                  <Link key={link.href} href={link.href} className="block text-gray-400 hover:text-white">
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="block text-gray-400 hover:text-white"
+                  >
                     {link.label}
                   </Link>
                 ))}
@@ -110,7 +146,9 @@ export default function Footer() {
 
         <div className="border-t border-gray-800 mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-            <div className="text-sm text-gray-400">© 2024 Eleganter. Все права защищены.</div>
+            <div className="text-sm text-gray-400">
+              © 2024 Eleganter. Все права защищены.
+            </div>
             <div className="flex space-x-6 text-sm text-gray-400">
               <Link href="/privacy" className="hover:text-white">
                 Политика конфиденциальности
@@ -123,5 +161,5 @@ export default function Footer() {
         </div>
       </div>
     </footer>
-  )
+  );
 }

@@ -1,10 +1,14 @@
-'use client'
+"use client";
+import type {
+  LoginFormValues,
+  NewPasswordFormValues,
+  PasswordResetFormValues,
+  RegisterFormValues,
+} from "@qco/web-validators";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import type { LoginFormValues, RegisterFormValues, PasswordResetFormValues, NewPasswordFormValues } from "@qco/web-validators";
-import { useSession } from "./use-session";
 import { authClient } from "@/lib/auth-client";
-
+import { useSession } from "./use-session";
 
 export function useAuth() {
   const router = useRouter();
@@ -12,113 +16,145 @@ export function useAuth() {
   const { session, sessionLoading: isSessionLoading } = useSession();
 
   // Вход в систему
-  const signIn = async (data: LoginFormValues): Promise<{ success: boolean; error?: string }> => {
+  const signIn = async (
+    data: LoginFormValues,
+  ): Promise<{ success: boolean; error?: string }> => {
     return new Promise((resolve) => {
-      authClient.signIn.email({
-        email: data.email,
-        password: data.password,
-        callbackURL: "/profile",
-        rememberMe: false,
-      }, {
-        onSuccess: () => {
-          toast.success("Вход выполнен", {
-            description: "Добро пожаловать в Eleganter!",
-          });
-
-          // Проверяем, есть ли параметр redirect
-          const redirectTo = searchParams.get("redirect");
-          if (redirectTo) {
-            router.push(redirectTo);
-          } else {
-            router.push("/profile");
-          }
-          resolve({ success: true });
+      authClient.signIn.email(
+        {
+          email: data.email,
+          password: data.password,
+          callbackURL: "/profile",
+          rememberMe: false,
         },
-        onError: (ctx) => {
-          let errorMessage = "Неверный email или пароль. Пожалуйста, проверьте введенные данные и попробуйте снова.";
+        {
+          onSuccess: () => {
+            toast.success("Вход выполнен", {
+              description: "Добро пожаловать в Eleganter!",
+            });
 
-          // Обработка различных типов ошибок
-          if (ctx.error.status === 403) {
-            errorMessage = "Пожалуйста, подтвердите ваш email перед входом в систему.";
-          } else if (ctx.error.status === 401) {
-            errorMessage = "Неверный email или пароль. Пожалуйста, проверьте введенные данные и попробуйте снова.";
-          } else if (ctx.error.status === 429) {
-            errorMessage = "Слишком много попыток входа. Пожалуйста, подождите несколько минут и попробуйте снова.";
-          } else if (ctx.error.status === 500) {
-            errorMessage = "Внутренняя ошибка сервера. Пожалуйста, попробуйте позже или обратитесь в службу поддержки.";
-          } else if (ctx.error.status === 503) {
-            errorMessage = "Сервис временно недоступен. Пожалуйста, попробуйте позже.";
-          } else if (ctx.error.message) {
-            errorMessage = ctx.error.message;
-          }
+            // Проверяем, есть ли параметр redirect
+            const redirectTo = searchParams.get("redirect");
+            if (redirectTo) {
+              router.push(redirectTo);
+            } else {
+              router.push("/profile");
+            }
+            resolve({ success: true });
+          },
+          onError: (ctx) => {
+            let errorMessage =
+              "Неверный email или пароль. Пожалуйста, проверьте введенные данные и попробуйте снова.";
 
-          resolve({ success: false, error: errorMessage });
+            // Обработка различных типов ошибок
+            if (ctx.error.status === 403) {
+              errorMessage =
+                "Пожалуйста, подтвердите ваш email перед входом в систему.";
+            } else if (ctx.error.status === 401) {
+              errorMessage =
+                "Неверный email или пароль. Пожалуйста, проверьте введенные данные и попробуйте снова.";
+            } else if (ctx.error.status === 429) {
+              errorMessage =
+                "Слишком много попыток входа. Пожалуйста, подождите несколько минут и попробуйте снова.";
+            } else if (ctx.error.status === 500) {
+              errorMessage =
+                "Внутренняя ошибка сервера. Пожалуйста, попробуйте позже или обратитесь в службу поддержки.";
+            } else if (ctx.error.status === 503) {
+              errorMessage =
+                "Сервис временно недоступен. Пожалуйста, попробуйте позже.";
+            } else if (ctx.error.message) {
+              errorMessage = ctx.error.message;
+            }
+
+            resolve({ success: false, error: errorMessage });
+          },
         },
-      });
+      );
     });
   };
 
   // Регистрация
-  const signUp = async (data: RegisterFormValues): Promise<{ success: boolean; error?: string }> => {
+  const signUp = async (
+    data: RegisterFormValues,
+  ): Promise<{ success: boolean; error?: string }> => {
     return new Promise((resolve) => {
-      const fullName = data.lastName ? `${data.firstName} ${data.lastName}` : data.firstName;
+      const fullName = data.lastName
+        ? `${data.firstName} ${data.lastName}`
+        : data.firstName;
 
-      authClient.signUp.email({
-        email: data.email,
-        password: data.password,
-        name: fullName,
-        callbackURL: "/auth/email-verified",
-      }, {
-        onSuccess: () => {
-          toast.success("Регистрация успешна", {
-            description: "Пожалуйста, проверьте вашу почту для подтверждения email.",
-          });
-          router.push("/auth/verify-request");
-          resolve({ success: true });
+      authClient.signUp.email(
+        {
+          email: data.email,
+          password: data.password,
+          name: fullName,
+          callbackURL: "/auth/email-verified",
         },
-        onError: (ctx) => {
-          let errorMessage = "Произошла ошибка при регистрации.";
+        {
+          onSuccess: () => {
+            toast.success("Регистрация успешна", {
+              description:
+                "Пожалуйста, проверьте вашу почту для подтверждения email.",
+            });
+            router.push("/auth/verify-request");
+            resolve({ success: true });
+          },
+          onError: (ctx) => {
+            let errorMessage = "Произошла ошибка при регистрации.";
 
-          // Обработка различных типов ошибок
-          if (ctx.error.status === 409) {
-            errorMessage = "Пользователь с таким email уже существует. Попробуйте войти в систему или используйте другой email.";
-          } else if (ctx.error.status === 400) {
-            if (ctx.error.message?.includes("email")) {
-              errorMessage = "Некорректный email адрес. Пожалуйста, проверьте правильность написания.";
-            } else if (ctx.error.message?.includes("password")) {
-              errorMessage = "Пароль не соответствует требованиям безопасности. Пароль должен содержать минимум 8 символов, включая буквы и цифры.";
-            } else if (ctx.error.message?.includes("name")) {
-              errorMessage = "Имя должно содержать минимум 2 символа и не превышать 50 символов.";
-            } else {
-              errorMessage = "Проверьте правильность введенных данных.";
+            // Обработка различных типов ошибок
+            if (ctx.error.status === 409) {
+              errorMessage =
+                "Пользователь с таким email уже существует. Попробуйте войти в систему или используйте другой email.";
+            } else if (ctx.error.status === 400) {
+              if (ctx.error.message?.includes("email")) {
+                errorMessage =
+                  "Некорректный email адрес. Пожалуйста, проверьте правильность написания.";
+              } else if (ctx.error.message?.includes("password")) {
+                errorMessage =
+                  "Пароль не соответствует требованиям безопасности. Пароль должен содержать минимум 8 символов, включая буквы и цифры.";
+              } else if (ctx.error.message?.includes("name")) {
+                errorMessage =
+                  "Имя должно содержать минимум 2 символа и не превышать 50 символов.";
+              } else {
+                errorMessage = "Проверьте правильность введенных данных.";
+              }
+            } else if (ctx.error.status === 422) {
+              // Проверяем, связана ли ошибка с существующим email
+              if (
+                ctx.error.message?.toLowerCase().includes("existing") ||
+                ctx.error.message?.toLowerCase().includes("already exists") ||
+                ctx.error.message?.toLowerCase().includes("duplicate")
+              ) {
+                errorMessage =
+                  "Пользователь с таким email уже существует. Попробуйте войти в систему или используйте другой email.";
+              } else {
+                errorMessage =
+                  "Данные не прошли валидацию. Пожалуйста, проверьте правильность введенной информации.";
+              }
+            } else if (ctx.error.status === 429) {
+              errorMessage =
+                "Слишком много попыток регистрации. Пожалуйста, подождите несколько минут и попробуйте снова.";
+            } else if (ctx.error.status === 500) {
+              errorMessage =
+                "Внутренняя ошибка сервера. Пожалуйста, попробуйте позже или обратитесь в службу поддержки.";
+            } else if (ctx.error.status === 503) {
+              errorMessage =
+                "Сервис временно недоступен. Пожалуйста, попробуйте позже.";
+            } else if (ctx.error.message) {
+              errorMessage = ctx.error.message;
             }
-          } else if (ctx.error.status === 422) {
-            // Проверяем, связана ли ошибка с существующим email
-            if (ctx.error.message?.toLowerCase().includes("existing") ||
-              ctx.error.message?.toLowerCase().includes("already exists") ||
-              ctx.error.message?.toLowerCase().includes("duplicate")) {
-              errorMessage = "Пользователь с таким email уже существует. Попробуйте войти в систему или используйте другой email.";
-            } else {
-              errorMessage = "Данные не прошли валидацию. Пожалуйста, проверьте правильность введенной информации.";
-            }
-          } else if (ctx.error.status === 429) {
-            errorMessage = "Слишком много попыток регистрации. Пожалуйста, подождите несколько минут и попробуйте снова.";
-          } else if (ctx.error.status === 500) {
-            errorMessage = "Внутренняя ошибка сервера. Пожалуйста, попробуйте позже или обратитесь в службу поддержки.";
-          } else if (ctx.error.status === 503) {
-            errorMessage = "Сервис временно недоступен. Пожалуйста, попробуйте позже.";
-          } else if (ctx.error.message) {
-            errorMessage = ctx.error.message;
-          }
 
-          resolve({ success: false, error: errorMessage });
+            resolve({ success: false, error: errorMessage });
+          },
         },
-      });
+      );
     });
   };
 
   // Сброс пароля
-  const resetPassword = async (data: PasswordResetFormValues): Promise<{ success: boolean; error?: string }> => {
+  const resetPassword = async (
+    data: PasswordResetFormValues,
+  ): Promise<{ success: boolean; error?: string }> => {
     return new Promise((resolve) => {
       authClient.requestPasswordReset(
         {
@@ -133,36 +169,45 @@ export function useAuth() {
             resolve({ success: true });
           },
           onError: (ctx: any) => {
-            let errorMessage = "Не удалось отправить инструкции по сбросу пароля.";
+            let errorMessage =
+              "Не удалось отправить инструкции по сбросу пароля.";
 
             // Обработка различных типов ошибок
             if (ctx.error.status === 404) {
-              errorMessage = "Пользователь с таким email не найден. Проверьте правильность email адреса.";
+              errorMessage =
+                "Пользователь с таким email не найден. Проверьте правильность email адреса.";
             } else if (ctx.error.status === 400) {
               if (ctx.error.message?.includes("email")) {
-                errorMessage = "Некорректный email адрес. Пожалуйста, проверьте правильность написания.";
+                errorMessage =
+                  "Некорректный email адрес. Пожалуйста, проверьте правильность написания.";
               } else {
                 errorMessage = "Проверьте правильность введенных данных.";
               }
             } else if (ctx.error.status === 429) {
-              errorMessage = "Слишком много попыток сброса пароля. Пожалуйста, подождите несколько минут и попробуйте снова.";
+              errorMessage =
+                "Слишком много попыток сброса пароля. Пожалуйста, подождите несколько минут и попробуйте снова.";
             } else if (ctx.error.status === 500) {
-              errorMessage = "Внутренняя ошибка сервера. Пожалуйста, попробуйте позже или обратитесь в службу поддержки.";
+              errorMessage =
+                "Внутренняя ошибка сервера. Пожалуйста, попробуйте позже или обратитесь в службу поддержки.";
             } else if (ctx.error.status === 503) {
-              errorMessage = "Сервис временно недоступен. Пожалуйста, попробуйте позже.";
+              errorMessage =
+                "Сервис временно недоступен. Пожалуйста, попробуйте позже.";
             } else if (ctx.error.message) {
               errorMessage = ctx.error.message;
             }
 
             resolve({ success: false, error: errorMessage });
           },
-        }
+        },
       );
     });
   };
 
   // Сброс пароля с токеном
-  const resetPasswordWithToken = async (token: string, password: string): Promise<{ success: boolean; error?: string }> => {
+  const resetPasswordWithToken = async (
+    token: string,
+    password: string,
+  ): Promise<{ success: boolean; error?: string }> => {
     return new Promise((resolve) => {
       authClient.resetPassword(
         {
@@ -182,29 +227,36 @@ export function useAuth() {
             // Обработка различных типов ошибок
             if (ctx.error.status === 400) {
               if (ctx.error.message?.includes("token")) {
-                errorMessage = "Недействительный или истекший токен. Запросите новую ссылку для сброса пароля.";
+                errorMessage =
+                  "Недействительный или истекший токен. Запросите новую ссылку для сброса пароля.";
               } else if (ctx.error.message?.includes("password")) {
-                errorMessage = "Пароль не соответствует требованиям безопасности. Пароль должен содержать минимум 8 символов, включая буквы и цифры.";
+                errorMessage =
+                  "Пароль не соответствует требованиям безопасности. Пароль должен содержать минимум 8 символов, включая буквы и цифры.";
               } else {
                 errorMessage = "Проверьте правильность введенных данных.";
               }
             } else if (ctx.error.status === 404) {
-              errorMessage = "Токен не найден или уже использован. Запросите новую ссылку для сброса пароля.";
+              errorMessage =
+                "Токен не найден или уже использован. Запросите новую ссылку для сброса пароля.";
             } else if (ctx.error.status === 410) {
-              errorMessage = "Ссылка для сброса пароля истекла. Запросите новую ссылку.";
+              errorMessage =
+                "Ссылка для сброса пароля истекла. Запросите новую ссылку.";
             } else if (ctx.error.status === 429) {
-              errorMessage = "Слишком много попыток сброса пароля. Пожалуйста, подождите несколько минут и попробуйте снова.";
+              errorMessage =
+                "Слишком много попыток сброса пароля. Пожалуйста, подождите несколько минут и попробуйте снова.";
             } else if (ctx.error.status === 500) {
-              errorMessage = "Внутренняя ошибка сервера. Пожалуйста, попробуйте позже или обратитесь в службу поддержки.";
+              errorMessage =
+                "Внутренняя ошибка сервера. Пожалуйста, попробуйте позже или обратитесь в службу поддержки.";
             } else if (ctx.error.status === 503) {
-              errorMessage = "Сервис временно недоступен. Пожалуйста, попробуйте позже.";
+              errorMessage =
+                "Сервис временно недоступен. Пожалуйста, попробуйте позже.";
             } else if (ctx.error.message) {
               errorMessage = ctx.error.message;
             }
 
             resolve({ success: false, error: errorMessage });
           },
-        }
+        },
       );
     });
   };
@@ -244,4 +296,4 @@ export function useAuth() {
     resetPasswordWithToken,
     isAuthenticated: !!session?.user,
   };
-} 
+}

@@ -62,9 +62,7 @@ export const products = [
       "Серийный номер: включен",
       "Сертификат подлинности: прилагается",
     ],
-    sizes: [
-      { name: "35 см", value: "35", inStock: true },
-    ],
+    sizes: [{ name: "35 см", value: "35", inStock: true }],
     colors: [
       { name: "Черный (Noir)", value: "noir", hex: "#000000" },
       { name: "Золотистый (Gold)", value: "gold", hex: "#D4AF37" },
@@ -105,12 +103,18 @@ export const products = [
       "Коллекция: Flora",
       "Дизайнер: Vittorio Accornero",
     ],
-    sizes: [
-      { name: "90x90 см", value: "90x90", inStock: true },
-    ],
+    sizes: [{ name: "90x90 см", value: "90x90", inStock: true }],
     colors: [
-      { name: "Мультиколор на белом", value: "multicolor-white", hex: "#FFFFFF" },
-      { name: "Мультиколор на черном", value: "multicolor-black", hex: "#000000" },
+      {
+        name: "Мультиколор на белом",
+        value: "multicolor-white",
+        hex: "#FFFFFF",
+      },
+      {
+        name: "Мультиколор на черном",
+        value: "multicolor-black",
+        hex: "#000000",
+      },
       { name: "Розовый Flora", value: "pink-flora", hex: "#FFB6C1" },
     ],
     images: [
@@ -246,12 +250,8 @@ export const products = [
       "Сертификат: прилагается",
       "Фирменная упаковка: включена",
     ],
-    sizes: [
-      { name: "Один размер", value: "one-size", inStock: true },
-    ],
-    colors: [
-      { name: "Розовое золото", value: "rose-gold", hex: "#E8B4B8" },
-    ],
+    sizes: [{ name: "Один размер", value: "one-size", inStock: true }],
+    colors: [{ name: "Розовое золото", value: "rose-gold", hex: "#E8B4B8" }],
     images: [
       "/placeholder.svg?height=600&width=500&text=Tiffany+Серьги+1",
       "/placeholder.svg?height=600&width=500&text=Tiffany+Серьги+2",
@@ -266,24 +266,24 @@ export const products = [
     isNew: false,
     slug: "sergi-t-wire-s-brilliantami",
   },
-]
+];
 
 export const getProduct = (id: string) => {
-  return products.find((product) => product.id === id) || null
-}
+  return products.find((product) => product.id === id) || null;
+};
 
 export const getProductsByCategory = (category: string) => {
-  return products.filter((product) => product.category === category)
-}
+  return products.filter((product) => product.category === category);
+};
 
 export const getFeaturedProducts = () => {
-  return products.slice(0, 4)
-}
+  return products.slice(0, 4);
+};
 
 export const getNewProducts = () => {
-  return products.filter((product) => product.isNew)
-}
+  return products.filter((product) => product.isNew);
+};
 
 export const getSaleProducts = () => {
-  return products.filter((product) => product.onSale)
-}
+  return products.filter((product) => product.onSale);
+};

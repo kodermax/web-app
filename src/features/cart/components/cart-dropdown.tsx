@@ -1,11 +1,17 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Image from "next/image"
-import { ShoppingBag, X, Plus, Minus } from "lucide-react"
-import { Button } from "@qco/ui/components/button"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@qco/ui/components/sheet"
-import { Separator } from "@qco/ui/components/separator"
+import { Button } from "@qco/ui/components/button";
+import { Separator } from "@qco/ui/components/separator";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@qco/ui/components/sheet";
+import { Minus, Plus, ShoppingBag, X } from "lucide-react";
+import Image from "next/image";
+import { useState } from "react";
 
 const cartItems = [
   {
@@ -25,20 +31,27 @@ const cartItems = [
     quantity: 1,
     image: "/placeholder.svg?height=100&width=80",
   },
-]
+];
 
 export default function CartDropdown() {
-  const [items, setItems] = useState(cartItems)
+  const [items, setItems] = useState(cartItems);
 
   const updateQuantity = (id: string, newQuantity: number) => {
     if (newQuantity === 0) {
-      setItems(items.filter((item) => item.id !== id))
+      setItems(items.filter((item) => item.id !== id));
     } else {
-      setItems(items.map((item) => (item.id === id ? { ...item, quantity: newQuantity } : item)))
+      setItems(
+        items.map((item) =>
+          item.id === id ? { ...item, quantity: newQuantity } : item,
+        ),
+      );
     }
-  }
+  };
 
-  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  const total = items.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0,
+  );
 
   return (
     <Sheet>
@@ -70,14 +83,23 @@ export default function CartDropdown() {
                 {items.map((item) => (
                   <div key={item.id} className="flex gap-4">
                     <div className="relative w-20 h-24 bg-gray-100 rounded-md overflow-hidden">
-                      <Image src={item.image || "/placeholder.svg"} alt={item.name} fill className="object-cover" />
+                      <Image
+                        src={item.image || "/placeholder.svg"}
+                        alt={item.name}
+                        fill
+                        className="object-cover"
+                      />
                     </div>
 
                     <div className="flex-1 space-y-2">
                       <div>
                         <h3 className="font-medium text-sm">{item.name}</h3>
                         <p className="text-xs text-gray-500">{item.brand}</p>
-                        {item.size && <p className="text-xs text-gray-500">Размер: {item.size}</p>}
+                        {item.size && (
+                          <p className="text-xs text-gray-500">
+                            Размер: {item.size}
+                          </p>
+                        )}
                       </div>
 
                       <div className="flex items-center justify-between">
@@ -86,16 +108,22 @@ export default function CartDropdown() {
                             size="icon"
                             variant="outline"
                             className="h-6 w-6"
-                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                            onClick={() =>
+                              updateQuantity(item.id, item.quantity - 1)
+                            }
                           >
                             <Minus className="h-3 w-3" />
                           </Button>
-                          <span className="text-sm w-8 text-center">{item.quantity}</span>
+                          <span className="text-sm w-8 text-center">
+                            {item.quantity}
+                          </span>
                           <Button
                             size="icon"
                             variant="outline"
                             className="h-6 w-6"
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                            onClick={() =>
+                              updateQuantity(item.id, item.quantity + 1)
+                            }
                           >
                             <Plus className="h-3 w-3" />
                           </Button>
@@ -103,13 +131,21 @@ export default function CartDropdown() {
 
                         <div className="text-right">
                           <p className="font-medium text-sm">
-                            {(item.price * item.quantity).toLocaleString("ru-RU")} ₽
+                            {(item.price * item.quantity).toLocaleString(
+                              "ru-RU",
+                            )}{" "}
+                            ₽
                           </p>
                         </div>
                       </div>
                     </div>
 
-                    <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => updateQuantity(item.id, 0)}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-6 w-6"
+                      onClick={() => updateQuantity(item.id, 0)}
+                    >
                       <X className="h-4 w-4" />
                     </Button>
                   </div>
@@ -138,5 +174,5 @@ export default function CartDropdown() {
         </div>
       </SheetContent>
     </Sheet>
-  )
+  );
 }

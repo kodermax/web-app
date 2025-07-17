@@ -1,1 +1,1 @@
-export * from "./price-calculator" 
+export * from "./price-calculator";

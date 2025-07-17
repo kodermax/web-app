@@ -1,33 +1,39 @@
-import Footer from "@/components/footer"
-import CatalogPageLayout from "@/features/products/components/catalog-page-layout"
-import { Suspense } from "react"
-import { Skeleton } from "@qco/ui/components/skeleton"
-import { CategoryBreadcrumbs } from "@/features/products/components/category-breadcrumbs"
+import { Skeleton } from "@qco/ui/components/skeleton";
+import { Suspense } from "react";
+import Footer from "@/components/footer";
+import CatalogPageLayout from "@/features/products/components/catalog-page-layout";
+import { CategoryBreadcrumbs } from "@/features/products/components/category-breadcrumbs";
 
 interface CategoryPageProps {
   params: Promise<{
-    slug: string
-  }>
+    slug: string;
+  }>;
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
-  const { slug } = await params
+  const { slug } = await params;
 
   // Разбираем slug для определения категории и подкатегории
   // Формат может быть: "zhenshchinam" или "zhenshchinam-odezhda"
-  const slugParts = slug.split('-')
-  let category = slugParts[0]
-  let subcategory: string | undefined
+  const slugParts = slug.split("-");
+  let category = slugParts[0];
+  let subcategory: string | undefined;
 
   // Если есть несколько частей, то это может быть подкатегория
   if (slugParts.length > 1) {
     // Проверяем, является ли первая часть известной категорией
-    const knownCategories = ['zhenshchinam', 'muzhchinam', 'detyam', 'aksessuary', 'krasota']
+    const knownCategories = [
+      "zhenshchinam",
+      "muzhchinam",
+      "detyam",
+      "aksessuary",
+      "krasota",
+    ];
     if (knownCategories.includes(category)) {
-      subcategory = slugParts.slice(1).join('-')
+      subcategory = slugParts.slice(1).join("-");
     } else {
       // Если первая часть не известная категория, то весь slug - это категория
-      category = slug
+      category = slug;
     }
   }
 
@@ -35,7 +41,10 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     <div className="min-h-screen">
       <main className="container mx-auto px-4 py-8">
         <Suspense fallback={<BreadcrumbsSkeleton />}>
-          <CategoryBreadcrumbs categorySlug={category} subcategorySlug={subcategory} />
+          <CategoryBreadcrumbs
+            categorySlug={category}
+            subcategorySlug={subcategory}
+          />
         </Suspense>
         <Suspense fallback={<CategoryPageSkeleton />}>
           <CatalogPageLayout category={category} subcategory={subcategory} />
@@ -43,7 +52,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       </main>
       <Footer />
     </div>
-  )
+  );
 }
 
 function BreadcrumbsSkeleton() {
@@ -55,7 +64,7 @@ function BreadcrumbsSkeleton() {
       <Skeleton className="h-4 w-4" />
       <Skeleton className="h-4 w-24" />
     </div>
-  )
+  );
 }
 
 function CategoryPageSkeleton() {
@@ -84,11 +93,11 @@ function CategoryPageSkeleton() {
         <div className="lg:col-span-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
             {Array.from({ length: 9 }).map((_, i) => (
-              <Skeleton key={i} className="h-96 w-full" />
+              <Skeleton key={`skeleton-product-${i}`} className="h-96 w-full" />
             ))}
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }

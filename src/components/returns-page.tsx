@@ -1,13 +1,26 @@
-import { RotateCcw, Clock, CheckCircle, AlertCircle, Package, CreditCard } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@qco/ui/components/card"
-import { Badge } from "@qco/ui/components/badge"
-import { Separator } from "@qco/ui/components/separator"
+import { Badge } from "@qco/ui/components/badge";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@qco/ui/components/card";
+import { Separator } from "@qco/ui/components/separator";
+import {
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  CreditCard,
+  Package,
+  RotateCcw,
+} from "lucide-react";
 
 const returnSteps = [
   {
     step: 1,
     title: "Подача заявки",
-    description: "Оформите возврат в личном кабинете или обратитесь к консультанту",
+    description:
+      "Оформите возврат в личном кабинете или обратитесь к консультанту",
     icon: Package,
   },
   {
@@ -28,7 +41,7 @@ const returnSteps = [
     description: "Деньги поступят на вашу карту в течение 5-10 рабочих дней",
     icon: CreditCard,
   },
-]
+];
 
 const returnConditions = [
   {
@@ -49,7 +62,7 @@ const returnConditions = [
     icon: AlertCircle,
     color: "text-orange-600",
   },
-]
+];
 
 const nonReturnableItems = [
   "Нижнее белье и купальники",
@@ -57,26 +70,33 @@ const nonReturnableItems = [
   "Украшения по индивидуальному заказу",
   "Товары с персональной гравировкой",
   "Подарочные карты",
-]
+];
 
 export default function ReturnsPage() {
   return (
     <div className="space-y-12">
       <div className="text-center space-y-4">
-        <h1 className="font-playfair text-4xl md:text-5xl font-bold">Возврат и обмен</h1>
+        <h1 className="font-playfair text-4xl md:text-5xl font-bold">
+          Возврат и обмен
+        </h1>
         <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-          Мы гарантируем простой и удобный процесс возврата товаров в течение 14 дней
+          Мы гарантируем простой и удобный процесс возврата товаров в течение 14
+          дней
         </p>
       </div>
 
       {/* Return Conditions */}
       <section className="grid md:grid-cols-3 gap-6">
         {returnConditions.map((condition) => {
-          const Icon = condition.icon
+          const Icon = condition.icon;
           return (
             <Card key={condition.title} className="text-center">
               <CardHeader>
-                <div className={"w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4"}>
+                <div
+                  className={
+                    "w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4"
+                  }
+                >
                   <Icon className={`h-6 w-6 ${condition.color}`} />
                 </div>
                 <CardTitle className="text-lg">{condition.title}</CardTitle>
@@ -85,16 +105,18 @@ export default function ReturnsPage() {
                 <p className="text-muted-foreground">{condition.description}</p>
               </CardContent>
             </Card>
-          )
+          );
         })}
       </section>
 
       {/* Return Process */}
       <section className="space-y-8">
-        <h2 className="font-playfair text-3xl font-bold text-center">Как оформить возврат</h2>
+        <h2 className="font-playfair text-3xl font-bold text-center">
+          Как оформить возврат
+        </h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {returnSteps.map((step) => {
-            const Icon = step.icon
+            const _Icon = step.icon;
             return (
               <Card key={step.step} className="relative">
                 <CardHeader className="text-center">
@@ -104,13 +126,15 @@ export default function ReturnsPage() {
                   <CardTitle className="text-lg">{step.title}</CardTitle>
                 </CardHeader>
                 <CardContent className="text-center">
-                  <p className="text-muted-foreground text-sm">{step.description}</p>
+                  <p className="text-muted-foreground text-sm">
+                    {step.description}
+                  </p>
                 </CardContent>
                 {step.step < returnSteps.length && (
                   <div className="hidden lg:block absolute top-1/2 -right-3 w-6 h-0.5 bg-gray-300" />
                 )}
               </Card>
-            )
+            );
           })}
         </div>
       </section>
@@ -133,7 +157,9 @@ export default function ReturnsPage() {
                 </Badge>
                 <div>
                   <p className="font-medium">Товар в идеальном состоянии</p>
-                  <p className="text-sm text-muted-foreground">Без следов использования, в оригинальной упаковке</p>
+                  <p className="text-sm text-muted-foreground">
+                    Без следов использования, в оригинальной упаковке
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -142,7 +168,9 @@ export default function ReturnsPage() {
                 </Badge>
                 <div>
                   <p className="font-medium">Все бирки и этикетки</p>
-                  <p className="text-sm text-muted-foreground">Фирменные бирки должны быть сохранены</p>
+                  <p className="text-sm text-muted-foreground">
+                    Фирменные бирки должны быть сохранены
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -151,7 +179,9 @@ export default function ReturnsPage() {
                 </Badge>
                 <div>
                   <p className="font-medium">Документ о покупке</p>
-                  <p className="text-sm text-muted-foreground">Чек, счет или подтверждение заказа</p>
+                  <p className="text-sm text-muted-foreground">
+                    Чек, счет или подтверждение заказа
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -160,7 +190,9 @@ export default function ReturnsPage() {
                 </Badge>
                 <div>
                   <p className="font-medium">Срок возврата</p>
-                  <p className="text-sm text-muted-foreground">В течение 14 дней с момента получения</p>
+                  <p className="text-sm text-muted-foreground">
+                    В течение 14 дней с момента получения
+                  </p>
                 </div>
               </div>
             </div>
@@ -178,7 +210,7 @@ export default function ReturnsPage() {
           <CardContent>
             <div className="space-y-3">
               {nonReturnableItems.map((item, index) => (
-                <div key={index} className="flex items-start gap-3">
+                <div key={`non-returnable-${index}`} className="flex items-start gap-3">
                   <Badge variant="destructive" className="mt-0.5">
                     ✗
                   </Badge>
@@ -188,7 +220,8 @@ export default function ReturnsPage() {
             </div>
             <Separator className="my-4" />
             <p className="text-xs text-muted-foreground">
-              * Согласно Закону РФ "О защите прав потребителей" и санитарно-эпидемиологическим требованиям
+              * Согласно Закону РФ "О защите прав потребителей" и
+              санитарно-эпидемиологическим требованиям
             </p>
           </CardContent>
         </Card>
@@ -196,7 +229,9 @@ export default function ReturnsPage() {
 
       {/* Exchange Information */}
       <section className="space-y-6">
-        <h2 className="font-playfair text-3xl font-bold text-center">Обмен товаров</h2>
+        <h2 className="font-playfair text-3xl font-bold text-center">
+          Обмен товаров
+        </h2>
         <div className="grid md:grid-cols-2 gap-8">
           <Card>
             <CardHeader>
@@ -226,7 +261,9 @@ export default function ReturnsPage() {
 
       {/* Contact Information */}
       <section className="bg-gray-50 rounded-lg p-8 text-center">
-        <h3 className="font-playfair text-2xl font-bold mb-4">Нужна помощь с возвратом?</h3>
+        <h3 className="font-playfair text-2xl font-bold mb-4">
+          Нужна помощь с возвратом?
+        </h3>
         <p className="text-muted-foreground mb-6">
           Наши консультанты помогут оформить возврат и ответят на все вопросы
         </p>
@@ -237,9 +274,11 @@ export default function ReturnsPage() {
           <Separator orientation="vertical" className="hidden sm:block h-6" />
           <span className="text-muted-foreground">returns@eleganter.ru</span>
           <Separator orientation="vertical" className="hidden sm:block h-6" />
-          <span className="text-muted-foreground">Ежедневно с 10:00 до 22:00</span>
+          <span className="text-muted-foreground">
+            Ежедневно с 10:00 до 22:00
+          </span>
         </div>
       </section>
     </div>
-  )
+  );
 }

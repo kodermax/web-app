@@ -1,13 +1,12 @@
-
-import Footer from "@/components/footer"
-import ReturnsPage from "@/components/returns-page"
-import Breadcrumbs from "@/components/breadcrumbs"
+import Breadcrumbs from "@/components/breadcrumbs";
+import Footer from "@/components/footer";
+import ReturnsPage from "@/components/returns-page";
 
 export default function Returns() {
   const breadcrumbItems = [
     { label: "Главная", href: "/" },
     { label: "Возврат и обмен", href: "/returns" },
-  ]
+  ];
 
   return (
     <div className="min-h-screen">
@@ -17,5 +16,5 @@ export default function Returns() {
       </main>
       <Footer />
     </div>
-  )
+  );
 }

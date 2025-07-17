@@ -1,7 +1,7 @@
 "use client";
 
 import { getCookie, setCookie } from "cookies-next";
-import { useEffect, useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { env } from "../../../env";
 
 const CART_SESSION_ID_KEY = "cart_session_id";

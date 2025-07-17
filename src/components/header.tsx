@@ -1,16 +1,15 @@
-"use client"
+"use client";
 
-import type React from "react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { Search, User, Heart, ShoppingBag, MapPin } from "lucide-react"
-import { Button } from "@qco/ui/components/button"
-import { CategoryDropdown } from "@/features/categories/components/category-dropdown"
+import { Button } from "@qco/ui/components/button";
+import { Heart, MapPin, Search, ShoppingBag, User } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CartBadge } from "@/features/cart/components";
-import { useActiveRootCategory } from "@/hooks/use-active-root-category"
+import { CategoryDropdown } from "@/features/categories/components/category-dropdown";
+import { useActiveRootCategory } from "@/hooks/use-active-root-category";
 
 export default function Header() {
-  const pathname = usePathname()
+  const pathname = usePathname();
 
   // Определяем slug товара, если мы находимся на странице товара
   let productSlug: string | undefined;
@@ -24,20 +23,26 @@ export default function Header() {
 
   // Определяем активный пункт меню на основе pathname (для обычных страниц)
   const getActiveFromPathname = () => {
-    if (pathname === "/" ||
+    if (
+      pathname === "/" ||
       pathname.startsWith("/women") ||
       pathname.startsWith("/catalog/women") ||
-      pathname.startsWith("/catalog/zhenschinam")) {
+      pathname.startsWith("/catalog/zhenschinam")
+    ) {
       return "women";
     }
-    if (pathname.startsWith("/men") ||
+    if (
+      pathname.startsWith("/men") ||
       pathname.startsWith("/catalog/men") ||
-      pathname.startsWith("/catalog/muzhchinam")) {
+      pathname.startsWith("/catalog/muzhchinam")
+    ) {
       return "men";
     }
-    if (pathname.startsWith("/kids") ||
+    if (
+      pathname.startsWith("/kids") ||
       pathname.startsWith("/catalog/kids") ||
-      pathname.startsWith("/catalog/detyam")) {
+      pathname.startsWith("/catalog/detyam")
+    ) {
       return "kids";
     }
     return null;
@@ -57,13 +62,41 @@ export default function Header() {
             <span className="ml-4">8 800 333 49 29</span>
           </div>
           <div className="flex items-center gap-4">
-            <a href="https://t.me/yourtelegram" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+            <a
+              href="https://t.me/yourtelegram"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Telegram"
+            >
               {/* Lucide Telegram icon, fallback to SVG if not present */}
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M22 4L12 20l-3-7-7-3z" /></svg>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path d="M22 4L12 20l-3-7-7-3z" />
+              </svg>
             </a>
-            <a href="https://instagram.com/yourinstagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <a
+              href="https://instagram.com/yourinstagram"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+            >
               {/* Lucide Instagram icon, fallback to SVG if not present */}
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="5" /><circle cx="17" cy="7" r="1.5" /></svg>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <rect x="2" y="2" width="20" height="20" rx="5" />
+                <circle cx="12" cy="12" r="5" />
+                <circle cx="17" cy="7" r="1.5" />
+              </svg>
             </a>
           </div>
         </div>
@@ -109,7 +142,10 @@ export default function Header() {
                 d="M0 34.0186H17.0412V31.3913H2.65335V21.8882H15.4031V19.236H2.65335V3.6646H17.0412V1.00621H0V34.0186Z"
                 fill="black"
               />
-              <path d="M29.3675 1.00621H26.6892V34.0186H29.3675V1.00621Z" fill="black" />
+              <path
+                d="M29.3675 1.00621H26.6892V34.0186H29.3675V1.00621Z"
+                fill="black"
+              />
               <path
                 d="M57.1342 12.7143C55.602 11.3478 53.7023 10.3478 51.5659 9.87578C45.6115 8.57143 39.5947 11.7764 37.4085 17.4162C35.2223 23.0559 37.5331 29.4286 42.8336 32.4037C48.1278 35.3789 54.8172 34.0683 58.5793 29.3354C58.3924 29.1863 56.6173 27.7826 56.5052 27.6957C54.0574 30.7826 49.959 32.0807 46.1596 30.9627C42.3602 29.8447 39.6321 26.5466 39.2833 22.6335H61.189C61.4631 18.764 59.8748 15.1491 57.1342 12.7019V12.7143ZM39.4141 20.0186C40.2736 15.4907 44.2599 12.2174 48.9064 12.2174C53.5528 12.2174 55.2159 13.8944 56.9598 16.4969C57.6574 17.5404 58.1557 18.7267 58.3986 20.0186H39.4141Z"
                 fill="black"
@@ -131,12 +167,17 @@ export default function Header() {
 
           {/* Right - Actions */}
           <div className="flex items-center space-x-2">
-            <Button variant="ghost" size="icon" >
+            <Button variant="ghost" size="icon">
               <Search className="h-5 w-5" />
             </Button>
 
             {/* Mobile Cart Button */}
-            <Button variant="ghost" size="icon" asChild className="md:hidden relative">
+            <Button
+              variant="ghost"
+              size="icon"
+              asChild
+              className="md:hidden relative"
+            >
               <Link href="/cart">
                 <ShoppingBag className="h-5 w-5" />
                 <CartBadge />
@@ -194,9 +235,7 @@ export default function Header() {
             </div>
           </div>
         </div>
-
-
       </div>
     </header>
-  )
+  );
 }

@@ -1,11 +1,11 @@
 "use client";
 
-import { useTRPC } from "@/trpc/react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { useCallback, useEffect } from "react";
-import type { TRPCClientErrorLike } from "@trpc/client";
 import type { AppRouter } from "@qco/web-api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { TRPCClientErrorLike } from "@trpc/client";
+import { useCallback, useEffect } from "react";
+import { toast } from "sonner";
+import { useTRPC } from "@/trpc/react";
 import { useCartSession } from "./use-cart-session";
 
 export function useCart() {
@@ -14,14 +14,17 @@ export function useCart() {
   const { sessionId, cartId, updateCartId } = useCartSession();
 
   // Получение корзины с оптимизированными настройками кэширования
-  const cartQueryOptions = trpc.cart.getCart.queryOptions({
-    cartId,
-    sessionId,
-  }, {
-    staleTime: 2 * 60 * 1000, // 2 минуты
-    gcTime: 5 * 60 * 1000, // 5 минут
-    refetchOnWindowFocus: false,
-  });
+  const cartQueryOptions = trpc.cart.getCart.queryOptions(
+    {
+      cartId,
+      sessionId,
+    },
+    {
+      staleTime: 2 * 60 * 1000, // 2 минуты
+      gcTime: 5 * 60 * 1000, // 5 минут
+      refetchOnWindowFocus: false,
+    },
+  );
 
   const { data: cart, isLoading, error } = useQuery(cartQueryOptions);
 
@@ -48,7 +51,9 @@ export function useCart() {
     },
   });
 
-  const { mutate: addItem, isPending: isAddingItem } = useMutation(addItemMutationOptions);
+  const { mutate: addItem, isPending: isAddingItem } = useMutation(
+    addItemMutationOptions,
+  );
 
   // Обновление количества товара
   const updateItemMutationOptions = trpc.cart.updateItem.mutationOptions({
@@ -62,7 +67,9 @@ export function useCart() {
     },
   });
 
-  const { mutate: updateItem, isPending: isUpdatingItem } = useMutation(updateItemMutationOptions);
+  const { mutate: updateItem, isPending: isUpdatingItem } = useMutation(
+    updateItemMutationOptions,
+  );
 
   // Удаление товара из корзины
   const removeItemMutationOptions = trpc.cart.removeItem.mutationOptions({
@@ -77,7 +84,9 @@ export function useCart() {
     },
   });
 
-  const { mutate: removeItem, isPending: isRemovingItem } = useMutation(removeItemMutationOptions);
+  const { mutate: removeItem, isPending: isRemovingItem } = useMutation(
+    removeItemMutationOptions,
+  );
 
   // Очистка корзины
   const clearCartMutationOptions = trpc.cart.clearCart.mutationOptions({
@@ -92,7 +101,9 @@ export function useCart() {
     },
   });
 
-  const { mutate: clearCart, isPending: isClearingCart } = useMutation(clearCartMutationOptions);
+  const { mutate: clearCart, isPending: isClearingCart } = useMutation(
+    clearCartMutationOptions,
+  );
 
   // Используем total с сервера, который уже правильно вычислен с приоритетом salePrice
   const subtotal = cart?.total || 0;
@@ -105,27 +116,41 @@ export function useCart() {
   const total = subtotal; // Итого без учета доставки
 
   // Функции для работы с корзиной
-  const addToCart = useCallback((productId: string, quantity = 1, variantId?: string, attributes?: Record<string, string>) => {
-    addItem({
-      cartId,
-      productId,
-      quantity,
-      variantId,
-      attributes,
-    });
-  }, [addItem, cartId]);
+  const addToCart = useCallback(
+    (
+      productId: string,
+      quantity = 1,
+      variantId?: string,
+      attributes?: Record<string, string>,
+    ) => {
+      addItem({
+        cartId,
+        productId,
+        quantity,
+        variantId,
+        attributes,
+      });
+    },
+    [addItem, cartId],
+  );
 
-  const updateQuantity = useCallback((cartItemId: string, quantity: number) => {
-    if (quantity === 0) {
+  const updateQuantity = useCallback(
+    (cartItemId: string, quantity: number) => {
+      if (quantity === 0) {
+        removeItem({ cartItemId });
+      } else {
+        updateItem({ cartItemId, quantity });
+      }
+    },
+    [updateItem, removeItem],
+  );
+
+  const removeFromCart = useCallback(
+    (cartItemId: string) => {
       removeItem({ cartItemId });
-    } else {
-      updateItem({ cartItemId, quantity });
-    }
-  }, [updateItem, removeItem]);
-
-  const removeFromCart = useCallback((cartItemId: string) => {
-    removeItem({ cartItemId });
-  }, [removeItem]);
+    },
+    [removeItem],
+  );
 
   return {
     cart,
@@ -149,7 +174,7 @@ export function useCart() {
 // Безопасная версия хука для использования вне TRPCProvider
 export function useCartSafe() {
   try {
-    return useCart()
+    return useCart();
   } catch (error) {
     // Возвращаем fallback значения если tRPC недоступен
     return {
@@ -160,14 +185,14 @@ export function useCartSafe() {
       shipping: 0,
       total: 0,
       itemCount: 0,
-      addToCart: () => { },
-      updateQuantity: () => { },
-      removeFromCart: () => { },
-      clearCart: () => { },
+      addToCart: () => {},
+      updateQuantity: () => {},
+      removeFromCart: () => {},
+      clearCart: () => {},
       isAddingItem: false,
       isUpdatingItem: false,
       isRemovingItem: false,
       isClearingCart: false,
-    }
+    };
   }
-} 
+}

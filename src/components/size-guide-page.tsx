@@ -1,18 +1,64 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Ruler, User, Shirt, Footprints } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@qco/ui/components/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@qco/ui/components/tabs"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@qco/ui/components/card";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@qco/ui/components/tabs";
+import { Footprints, Ruler, Shirt, User } from "lucide-react";
+import { useState } from "react";
 
 const womenClothingSizes = [
-  { size: "XS", bust: "80-84", waist: "60-64", hips: "86-90", international: "32-34" },
-  { size: "S", bust: "84-88", waist: "64-68", hips: "90-94", international: "34-36" },
-  { size: "M", bust: "88-92", waist: "68-72", hips: "94-98", international: "36-38" },
-  { size: "L", bust: "92-96", waist: "72-76", hips: "98-102", international: "38-40" },
-  { size: "XL", bust: "96-100", waist: "76-80", hips: "102-106", international: "40-42" },
-  { size: "XXL", bust: "100-104", waist: "80-84", hips: "106-110", international: "42-44" },
-]
+  {
+    size: "XS",
+    bust: "80-84",
+    waist: "60-64",
+    hips: "86-90",
+    international: "32-34",
+  },
+  {
+    size: "S",
+    bust: "84-88",
+    waist: "64-68",
+    hips: "90-94",
+    international: "34-36",
+  },
+  {
+    size: "M",
+    bust: "88-92",
+    waist: "68-72",
+    hips: "94-98",
+    international: "36-38",
+  },
+  {
+    size: "L",
+    bust: "92-96",
+    waist: "72-76",
+    hips: "98-102",
+    international: "38-40",
+  },
+  {
+    size: "XL",
+    bust: "96-100",
+    waist: "76-80",
+    hips: "102-106",
+    international: "40-42",
+  },
+  {
+    size: "XXL",
+    bust: "100-104",
+    waist: "80-84",
+    hips: "106-110",
+    international: "42-44",
+  },
+];
 
 const menClothingSizes = [
   { size: "XS", chest: "86-90", waist: "76-80", international: "44-46" },
@@ -21,7 +67,7 @@ const menClothingSizes = [
   { size: "L", chest: "98-102", waist: "88-92", international: "50-52" },
   { size: "XL", chest: "102-106", waist: "92-96", international: "52-54" },
   { size: "XXL", chest: "106-110", waist: "96-100", international: "54-56" },
-]
+];
 
 const womenShoesSizes = [
   { eu: "35", us: "5", uk: "2.5", cm: "22.5" },
@@ -37,7 +83,7 @@ const womenShoesSizes = [
   { eu: "40", us: "10", uk: "7.5", cm: "27.5" },
   { eu: "40.5", us: "10.5", uk: "8", cm: "28" },
   { eu: "41", us: "11", uk: "8.5", cm: "28.5" },
-]
+];
 
 const menShoesSizes = [
   { eu: "39", us: "6.5", uk: "6", cm: "25" },
@@ -51,12 +97,13 @@ const menShoesSizes = [
   { eu: "44.5", us: "10.5", uk: "10", cm: "29" },
   { eu: "45", us: "11", uk: "10.5", cm: "29.5" },
   { eu: "46", us: "12", uk: "11.5", cm: "30" },
-]
+];
 
 const measurementTips = [
   {
     title: "Обхват груди/грудной клетки",
-    description: "Измеряйте по самой выступающей части груди, держа сантиметр горизонтально",
+    description:
+      "Измеряйте по самой выступающей части груди, держа сантиметр горизонтально",
     icon: User,
   },
   {
@@ -66,23 +113,27 @@ const measurementTips = [
   },
   {
     title: "Обхват бедер",
-    description: "Измеряйте по самой широкой части бедер, примерно на 20 см ниже талии",
+    description:
+      "Измеряйте по самой широкой части бедер, примерно на 20 см ниже талии",
     icon: Shirt,
   },
   {
     title: "Длина стопы",
-    description: "Измеряйте от пятки до кончика большого пальца, стоя на листе бумаги",
+    description:
+      "Измеряйте от пятки до кончика большого пальца, стоя на листе бумаги",
     icon: Footprints,
   },
-]
+];
 
 export default function SizeGuidePage() {
-  const [activeTab, setActiveTab] = useState("women-clothing")
+  const [activeTab, setActiveTab] = useState("women-clothing");
 
   return (
     <div className="space-y-12">
       <div className="text-center space-y-4">
-        <h1 className="font-playfair text-4xl md:text-5xl font-bold">Размерная сетка</h1>
+        <h1 className="font-playfair text-4xl md:text-5xl font-bold">
+          Размерная сетка
+        </h1>
         <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
           Подробные таблицы размеров для правильного выбора одежды и обуви
         </p>
@@ -91,7 +142,7 @@ export default function SizeGuidePage() {
       {/* Measurement Tips */}
       <section className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
         {measurementTips.map((tip) => {
-          const Icon = tip.icon
+          const Icon = tip.icon;
           return (
             <Card key={tip.title} className="text-center">
               <CardHeader>
@@ -101,10 +152,12 @@ export default function SizeGuidePage() {
                 <CardTitle className="text-lg">{tip.title}</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-muted-foreground">{tip.description}</p>
+                <p className="text-sm text-muted-foreground">
+                  {tip.description}
+                </p>
               </CardContent>
             </Card>
-          )
+          );
         })}
       </section>
 
@@ -129,9 +182,15 @@ export default function SizeGuidePage() {
                     <thead>
                       <tr className="border-b">
                         <th className="text-left py-3 px-2">Размер</th>
-                        <th className="text-left py-3 px-2">Обхват груди (см)</th>
-                        <th className="text-left py-3 px-2">Обхват талии (см)</th>
-                        <th className="text-left py-3 px-2">Обхват бедер (см)</th>
+                        <th className="text-left py-3 px-2">
+                          Обхват груди (см)
+                        </th>
+                        <th className="text-left py-3 px-2">
+                          Обхват талии (см)
+                        </th>
+                        <th className="text-left py-3 px-2">
+                          Обхват бедер (см)
+                        </th>
                         <th className="text-left py-3 px-2">Международный</th>
                       </tr>
                     </thead>
@@ -163,8 +222,12 @@ export default function SizeGuidePage() {
                     <thead>
                       <tr className="border-b">
                         <th className="text-left py-3 px-2">Размер</th>
-                        <th className="text-left py-3 px-2">Обхват груди (см)</th>
-                        <th className="text-left py-3 px-2">Обхват талии (см)</th>
+                        <th className="text-left py-3 px-2">
+                          Обхват груди (см)
+                        </th>
+                        <th className="text-left py-3 px-2">
+                          Обхват талии (см)
+                        </th>
                         <th className="text-left py-3 px-2">Международный</th>
                       </tr>
                     </thead>
@@ -197,7 +260,9 @@ export default function SizeGuidePage() {
                         <th className="text-left py-3 px-2">EU</th>
                         <th className="text-left py-3 px-2">US</th>
                         <th className="text-left py-3 px-2">UK</th>
-                        <th className="text-left py-3 px-2">Длина стопы (см)</th>
+                        <th className="text-left py-3 px-2">
+                          Длина стопы (см)
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -229,7 +294,9 @@ export default function SizeGuidePage() {
                         <th className="text-left py-3 px-2">EU</th>
                         <th className="text-left py-3 px-2">US</th>
                         <th className="text-left py-3 px-2">UK</th>
-                        <th className="text-left py-3 px-2">Длина стопы (см)</th>
+                        <th className="text-left py-3 px-2">
+                          Длина стопы (см)
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -252,7 +319,9 @@ export default function SizeGuidePage() {
 
       {/* Brand-specific information */}
       <section className="space-y-6">
-        <h2 className="font-playfair text-3xl font-bold text-center">Особенности размеров брендов</h2>
+        <h2 className="font-playfair text-3xl font-bold text-center">
+          Особенности размеров брендов
+        </h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           <Card>
             <CardHeader>
@@ -291,7 +360,9 @@ export default function SizeGuidePage() {
 
       {/* Help section */}
       <section className="bg-gray-50 rounded-lg p-8 text-center">
-        <h3 className="font-playfair text-2xl font-bold mb-4">Нужна помощь с выбором размера?</h3>
+        <h3 className="font-playfair text-2xl font-bold mb-4">
+          Нужна помощь с выбором размера?
+        </h3>
         <p className="text-muted-foreground mb-6">
           Наши консультанты помогут подобрать идеальный размер для любого товара
         </p>
@@ -304,5 +375,5 @@ export default function SizeGuidePage() {
         </div>
       </section>
     </div>
-  )
+  );
 }

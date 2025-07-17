@@ -1,25 +1,25 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import { ChevronDown, ChevronRight } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { ChevronDown, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
 
 interface CategorySidebarProps {
-  activeCategory?: string
-  activeSubcategory?: string
+  activeCategory?: string;
+  activeSubcategory?: string;
 }
 
 interface Category {
-  name: string
-  slug: string
-  subcategories: Subcategory[]
+  name: string;
+  slug: string;
+  subcategories: Subcategory[];
 }
 
 interface Subcategory {
-  name: string
-  slug: string
-  items?: string[]
+  name: string;
+  slug: string;
+  items?: string[];
 }
 
 const categories: Category[] = [
@@ -31,12 +31,28 @@ const categories: Category[] = [
       {
         name: "Одежда",
         slug: "clothing",
-        items: ["Платья", "Блузы", "Юбки", "Брюки", "Жакеты", "Пальто", "Свитеры", "Футболки"],
+        items: [
+          "Платья",
+          "Блузы",
+          "Юбки",
+          "Брюки",
+          "Жакеты",
+          "Пальто",
+          "Свитеры",
+          "Футболки",
+        ],
       },
       {
         name: "Обувь",
         slug: "shoes",
-        items: ["Туфли", "Сапоги", "Ботинки", "Кроссовки", "Санд����лии", "Лоферы"],
+        items: [
+          "Туфли",
+          "Сапоги",
+          "Ботинки",
+          "Кроссовки",
+          "Санд����лии",
+          "Лоферы",
+        ],
       },
       {
         name: "Сумки",
@@ -63,7 +79,15 @@ const categories: Category[] = [
       {
         name: "Одежда",
         slug: "clothing",
-        items: ["Костюмы", "Рубашки", "Джинсы", "Свитеры", "Куртки", "Пальто", "Футболки"],
+        items: [
+          "Костюмы",
+          "Рубашки",
+          "Джинсы",
+          "Свитеры",
+          "Куртки",
+          "Пальто",
+          "Футболки",
+        ],
       },
       {
         name: "Обувь",
@@ -99,30 +123,43 @@ const categories: Category[] = [
       },
     ],
   },
-]
+];
 
-export default function CategorySidebar({ activeCategory, activeSubcategory }: CategorySidebarProps) {
-  const [expandedCategories, setExpandedCategories] = useState<string[]>([])
-  const [expandedSubcategories, setExpandedSubcategories] = useState<string[]>([])
+export default function CategorySidebar({
+  activeCategory,
+  activeSubcategory,
+}: CategorySidebarProps) {
+  const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
+  const [expandedSubcategories, setExpandedSubcategories] = useState<string[]>(
+    [],
+  );
 
   const toggleCategory = (slug: string) => {
-    setExpandedCategories((prev) => (prev.includes(slug) ? prev.filter((item) => item !== slug) : [...prev, slug]))
-  }
+    setExpandedCategories((prev) =>
+      prev.includes(slug)
+        ? prev.filter((item) => item !== slug)
+        : [...prev, slug],
+    );
+  };
 
   const toggleSubcategory = (slug: string) => {
-    setExpandedSubcategories((prev) => (prev.includes(slug) ? prev.filter((item) => item !== slug) : [...prev, slug]))
-  }
+    setExpandedSubcategories((prev) =>
+      prev.includes(slug)
+        ? prev.filter((item) => item !== slug)
+        : [...prev, slug],
+    );
+  };
 
   // Auto-expand active category and subcategory
   useState(() => {
     if (activeCategory) {
-      setExpandedCategories([activeCategory])
+      setExpandedCategories([activeCategory]);
 
       if (activeSubcategory) {
-        setExpandedSubcategories([activeSubcategory])
+        setExpandedSubcategories([activeSubcategory]);
       }
     }
-  })
+  });
 
   return (
     <div className="space-y-1">
@@ -130,8 +167,8 @@ export default function CategorySidebar({ activeCategory, activeSubcategory }: C
 
       <div className="space-y-1">
         {categories.map((category) => {
-          const isActive = activeCategory === category.slug
-          const isExpanded = expandedCategories.includes(category.slug)
+          const isActive = activeCategory === category.slug;
+          const isExpanded = expandedCategories.includes(category.slug);
 
           return (
             <div key={category.slug} className="space-y-1">
@@ -140,12 +177,17 @@ export default function CategorySidebar({ activeCategory, activeSubcategory }: C
                   href={`/catalog/${category.slug}`}
                   className={cn(
                     "text-sm hover:text-foreground transition-colors flex-1",
-                    isActive ? "font-medium text-foreground" : "text-muted-foreground",
+                    isActive
+                      ? "font-medium text-foreground"
+                      : "text-muted-foreground",
                   )}
                 >
                   {category.name}
                 </Link>
-                <button onClick={() => toggleCategory(category.slug)} className="p-1 rounded-md hover:bg-accent">
+                <button
+                  onClick={() => toggleCategory(category.slug)}
+                  className="p-1 rounded-md hover:bg-accent"
+                >
                   {isExpanded ? (
                     <ChevronDown className="h-4 w-4 text-muted-foreground" />
                   ) : (
@@ -157,8 +199,10 @@ export default function CategorySidebar({ activeCategory, activeSubcategory }: C
               {isExpanded && (
                 <div className="pl-4 space-y-1">
                   {category.subcategories.map((subcategory) => {
-                    const isSubActive = activeSubcategory === subcategory.slug
-                    const isSubExpanded = expandedSubcategories.includes(subcategory.slug)
+                    const isSubActive = activeSubcategory === subcategory.slug;
+                    const isSubExpanded = expandedSubcategories.includes(
+                      subcategory.slug,
+                    );
 
                     return (
                       <div key={subcategory.slug} className="space-y-1">
@@ -167,14 +211,18 @@ export default function CategorySidebar({ activeCategory, activeSubcategory }: C
                             href={`/catalog/${category.slug}/${subcategory.slug}`}
                             className={cn(
                               "text-sm hover:text-foreground transition-colors flex-1",
-                              isSubActive ? "font-medium text-foreground" : "text-muted-foreground",
+                              isSubActive
+                                ? "font-medium text-foreground"
+                                : "text-muted-foreground",
                             )}
                           >
                             {subcategory.name}
                           </Link>
                           {subcategory.items && (
                             <button
-                              onClick={() => toggleSubcategory(subcategory.slug)}
+                              onClick={() =>
+                                toggleSubcategory(subcategory.slug)
+                              }
                               className="p-1 rounded-md hover:bg-accent"
                             >
                               {isSubExpanded ? (
@@ -200,14 +248,14 @@ export default function CategorySidebar({ activeCategory, activeSubcategory }: C
                           </div>
                         )}
                       </div>
-                    )
+                    );
                   })}
                 </div>
               )}
             </div>
-          )
+          );
         })}
       </div>
     </div>
-  )
+  );
 }

@@ -1,49 +1,62 @@
-"use client"
+"use client";
 
-import { useState, useRef } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
-import { useQuery } from "@tanstack/react-query"
-import { Button } from "@qco/ui/components/button"
-import ProductCard from "./product-card"
-import { ProductGridSkeleton, ProductRowSkeleton, ProductSkeleton } from "./product-skeleton"
-import { useTRPC } from "@/trpc/react"
+import { Button } from "@qco/ui/components/button";
+import { useQuery } from "@tanstack/react-query";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRef, useState } from "react";
+import { useTRPC } from "@/trpc/react";
+import ProductCard from "./product-card";
+import {
+  ProductGridSkeleton,
+  ProductRowSkeleton,
+  ProductSkeleton,
+} from "./product-skeleton";
 
 interface ProductGridProps {
   categorySlug?: string;
 }
 
 export default function ProductGrid({ categorySlug }: ProductGridProps) {
-  const [scrollPosition, setScrollPosition] = useState(0)
-  const scrollContainerRef = useRef<HTMLDivElement>(null)
-  const trpc = useTRPC()
+  const [scrollPosition, setScrollPosition] = useState(0);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const trpc = useTRPC();
 
   // Создаем опции запросов с помощью queryOptions
   const newProductsQueryOptions = trpc.products.getNewArrivals.queryOptions({
     limit: 10,
-    categorySlug
-  })
+    categorySlug,
+  });
   const featuredProductsQueryOptions = trpc.products.getFeatured.queryOptions({
     limit: 8,
-    categorySlug
-  })
+    categorySlug,
+  });
 
   // Используем опции с хуком useQuery
-  const { data: newProducts, isPending: isNewProductsLoading, error: newProductsError } = useQuery(newProductsQueryOptions)
-  const { data: featuredProducts, isPending: isFeaturedProductsLoading, error: featuredProductsError } = useQuery(featuredProductsQueryOptions)
+  const {
+    data: newProducts,
+    isPending: isNewProductsLoading,
+    error: newProductsError,
+  } = useQuery(newProductsQueryOptions);
+  const {
+    data: featuredProducts,
+    isPending: isFeaturedProductsLoading,
+    error: featuredProductsError,
+  } = useQuery(featuredProductsQueryOptions);
   const scroll = (direction: "left" | "right") => {
     if (scrollContainerRef.current) {
-      const scrollAmount = 220
-      const newPosition = direction === "left" ? scrollPosition - scrollAmount : scrollPosition + scrollAmount
+      const scrollAmount = 220;
+      const newPosition =
+        direction === "left"
+          ? scrollPosition - scrollAmount
+          : scrollPosition + scrollAmount;
 
       scrollContainerRef.current.scrollTo({
         left: newPosition,
         behavior: "smooth",
-      })
-      setScrollPosition(newPosition)
+      });
+      setScrollPosition(newPosition);
     }
-  }
-
-
+  };
 
   return (
     <section className="py-16 overflow-hidden">
@@ -51,7 +64,9 @@ export default function ProductGrid({ categorySlug }: ProductGridProps) {
         {/* Новинки - горизонтальный скролл */}
         <div className="mb-16">
           <div className="text-center mb-8">
-            <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-4">Новинки</h2>
+            <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-4">
+              Новинки
+            </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Откройте для себя последние поступления от ведущих мировых брендов
             </p>
@@ -87,7 +102,10 @@ export default function ProductGrid({ categorySlug }: ProductGridProps) {
               ) : (
                 <div className="flex gap-6 w-max">
                   {newProducts?.map((product, index) => (
-                    <div key={`new-${product.id}-${index}`} className="w-52 flex-shrink-0 first:ml-4 last:mr-4">
+                    <div
+                      key={`new-${product.id}-${index}`}
+                      className="w-52 flex-shrink-0 first:ml-4 last:mr-4"
+                    >
                       <ProductCard product={product} />
                     </div>
                   ))}
@@ -101,7 +119,10 @@ export default function ProductGrid({ categorySlug }: ProductGridProps) {
             {isNewProductsLoading ? (
               <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
                 {Array.from({ length: 10 }).map((_, index) => (
-                  <div key={`new-mobile-skeleton-${index}`} className="w-44 flex-shrink-0">
+                  <div
+                    key={`new-mobile-skeleton-${index}`}
+                    className="w-44 flex-shrink-0"
+                  >
                     <ProductSkeleton />
                   </div>
                 ))}
@@ -113,7 +134,10 @@ export default function ProductGrid({ categorySlug }: ProductGridProps) {
             ) : (
               <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
                 {newProducts?.map((product, index) => (
-                  <div key={`new-mobile-${product.id}-${index}`} className="w-44 flex-shrink-0">
+                  <div
+                    key={`new-mobile-${product.id}-${index}`}
+                    className="w-44 flex-shrink-0"
+                  >
                     <ProductCard product={product} />
                   </div>
                 ))}
@@ -130,9 +154,12 @@ export default function ProductGrid({ categorySlug }: ProductGridProps) {
 
         {/* Избранные товары */}
         <div className="text-center mb-12">
-          <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-4">Избранные товары</h2>
+          <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-4">
+            Избранные товары
+          </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Откройте для себя нашу тщательно отобранную коллекцию роскошных товаров от ведущих мировых брендов
+            Откройте для себя нашу тщательно отобранную коллекцию роскошных
+            товаров от ведущих мировых брендов
           </p>
         </div>
 
@@ -157,5 +184,5 @@ export default function ProductGrid({ categorySlug }: ProductGridProps) {
         </div>
       </div>
     </section>
-  )
+  );
 }

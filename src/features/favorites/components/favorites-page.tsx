@@ -1,39 +1,50 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Heart, ShoppingBag, X, Grid, List, LogIn } from "lucide-react"
-import { Button } from "@qco/ui/components/button"
-import { Card, CardContent } from "@qco/ui/components/card"
-import ProductCard from "@/features/products/components/product-card"
-import { useFavorites } from "@/features/favorites/hooks/use-favorites"
-import Link from "next/link"
+import { Button } from "@qco/ui/components/button";
+import { Card, CardContent } from "@qco/ui/components/card";
+import { Grid, Heart, List, LogIn, ShoppingBag, X } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { useFavorites } from "@/features/favorites/hooks/use-favorites";
+import ProductCard from "@/features/products/components/product-card";
 
 export default function FavoritesPage() {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
-  const { favorites, isLoading, error, removeFromFavorites, clearFavorites, isLocal } = useFavorites()
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const {
+    favorites,
+    isLoading,
+    error,
+    removeFromFavorites,
+    clearFavorites,
+    isLocal,
+  } = useFavorites();
 
   const removeFavorite = (productId: string) => {
-    removeFromFavorites(productId)
-  }
+    removeFromFavorites(productId);
+  };
 
   const clearAllFavorites = () => {
-    clearFavorites()
-  }
+    clearFavorites();
+  };
 
   if (isLoading) {
     return (
       <div className="text-center py-8 sm:py-16">
         <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-b-2 border-gray-900 mx-auto mb-3 sm:mb-4" />
-        <p className="text-sm sm:text-base text-muted-foreground">Загрузка избранного...</p>
+        <p className="text-sm sm:text-base text-muted-foreground">
+          Загрузка избранного...
+        </p>
       </div>
-    )
+    );
   }
 
   if (error) {
     return (
       <div className="text-center py-8 sm:py-16">
         <Heart className="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-gray-400 mb-4 sm:mb-6" />
-        <h1 className="font-playfair text-2xl sm:text-3xl font-bold mb-3 sm:mb-4">Ошибка загрузки</h1>
+        <h1 className="font-playfair text-2xl sm:text-3xl font-bold mb-3 sm:mb-4">
+          Ошибка загрузки
+        </h1>
         <p className="text-sm sm:text-base text-muted-foreground mb-6 sm:mb-8 px-4">
           Не удалось загрузить список избранного
         </p>
@@ -41,14 +52,16 @@ export default function FavoritesPage() {
           Попробовать снова
         </Button>
       </div>
-    )
+    );
   }
 
   if (favorites.length === 0) {
     return (
       <div className="text-center py-8 sm:py-16">
         <Heart className="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-gray-400 mb-4 sm:mb-6" />
-        <h1 className="font-playfair text-2xl sm:text-3xl font-bold mb-3 sm:mb-4">Ваш список избранного пуст</h1>
+        <h1 className="font-playfair text-2xl sm:text-3xl font-bold mb-3 sm:mb-4">
+          Ваш список избранного пуст
+        </h1>
         <p className="text-sm sm:text-base text-muted-foreground mb-6 sm:mb-8 px-4">
           Добавляйте товары в избранное, чтобы не потерять понравившиеся вещи
         </p>
@@ -56,15 +69,19 @@ export default function FavoritesPage() {
           <a href="/catalog">Перейти к покупкам</a>
         </Button>
       </div>
-    )
+    );
   }
 
   return (
     <div className="space-y-6 sm:space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-0">
         <div className="space-y-2 sm:space-y-3">
-          <h1 className="font-playfair text-2xl sm:text-3xl md:text-4xl font-bold">Избранное</h1>
-          <p className="text-sm sm:text-base text-muted-foreground">{favorites.length} товар(ов) в избранном</p>
+          <h1 className="font-playfair text-2xl sm:text-3xl md:text-4xl font-bold">
+            Избранное
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground">
+            {favorites.length} товар(ов) в избранном
+          </p>
 
           {/* Показываем предупреждение для гостей */}
           {isLocal && (
@@ -76,7 +93,8 @@ export default function FavoritesPage() {
                     Вы используете локальное избранное
                   </p>
                   <p className="text-xs sm:text-sm text-blue-700 mt-1">
-                    Войдите в аккаунт, чтобы синхронизировать избранное между устройствами
+                    Войдите в аккаунт, чтобы синхронизировать избранное между
+                    устройствами
                   </p>
                   <Button asChild size="sm" className="mt-2">
                     <Link href="/auth/login">Войти в аккаунт</Link>
@@ -90,15 +108,28 @@ export default function FavoritesPage() {
         <div className="flex items-center gap-2 sm:gap-4">
           {/* View Mode - скрываем на мобильных */}
           <div className="hidden md:flex border rounded-lg">
-            <Button variant={viewMode === "grid" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("grid")}>
+            <Button
+              variant={viewMode === "grid" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("grid")}
+            >
               <Grid className="h-4 w-4" />
             </Button>
-            <Button variant={viewMode === "list" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("list")}>
+            <Button
+              variant={viewMode === "list" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("list")}
+            >
               <List className="h-4 w-4" />
             </Button>
           </div>
 
-          <Button variant="outline" size="sm" className="sm:text-sm" onClick={clearAllFavorites}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="sm:text-sm"
+            onClick={clearAllFavorites}
+          >
             Очистить все
           </Button>
         </div>
@@ -158,12 +189,17 @@ export default function FavoritesPage() {
 
                   <div className="flex-1 space-y-3 sm:space-y-4">
                     <div>
-                      <h3 className="font-medium text-base sm:text-lg">{favorite.name || "Товар"}</h3>
+                      <h3 className="font-medium text-base sm:text-lg">
+                        {favorite.name || "Товар"}
+                      </h3>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-lg sm:text-xl">
-                        {favorite.price ? favorite.price.toLocaleString("ru-RU") : "0"} ₽
+                        {favorite.price
+                          ? favorite.price.toLocaleString("ru-RU")
+                          : "0"}{" "}
+                        ₽
                       </span>
                     </div>
 
@@ -172,7 +208,12 @@ export default function FavoritesPage() {
                         <ShoppingBag className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
                         <span className="text-xs sm:text-sm">В корзину</span>
                       </Button>
-                      <Button size="sm" variant="outline" asChild className="flex-1 sm:flex-none">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        asChild
+                        className="flex-1 sm:flex-none"
+                      >
                         <a href={`/products/${favorite.productId}`}>
                           <span className="text-xs sm:text-sm">Подробнее</span>
                         </a>
@@ -195,5 +236,5 @@ export default function FavoritesPage() {
         </div>
       )}
     </div>
-  )
+  );
 }

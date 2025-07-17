@@ -1,15 +1,15 @@
-'use client'
-import { useTRPC } from "@/trpc/react"
-import { useQuery } from "@tanstack/react-query"
-import type { BrandListItem } from "../types"
+"use client";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/trpc/react";
+import type { BrandListItem } from "../types";
 
 interface UseBrandsOptions {
-  limit?: number
-  page?: number
-  sortBy?: "name" | "createdAt" | "isFeatured"
-  sortOrder?: "asc" | "desc"
-  search?: string
-  featured?: boolean
+  limit?: number;
+  page?: number;
+  sortBy?: "name" | "createdAt" | "isFeatured";
+  sortOrder?: "asc" | "desc";
+  search?: string;
+  featured?: boolean;
 }
 
 export function useBrands(options: UseBrandsOptions = {}) {
@@ -19,10 +19,10 @@ export function useBrands(options: UseBrandsOptions = {}) {
     sortBy = "name",
     sortOrder = "asc",
     search,
-    featured
-  } = options
+    featured,
+  } = options;
 
-  const trpc = useTRPC()
+  const trpc = useTRPC();
 
   const queryOptions = trpc.brands.getAll.queryOptions({
     limit,
@@ -30,10 +30,10 @@ export function useBrands(options: UseBrandsOptions = {}) {
     sortBy,
     sortOrder,
     search,
-    featured
-  })
+    featured,
+  });
 
-  const { data, isPending, error } = useQuery(queryOptions)
+  const { data, isPending, error } = useQuery(queryOptions);
 
   return {
     brands: (data?.brands || []) as BrandListItem[],
@@ -43,5 +43,5 @@ export function useBrands(options: UseBrandsOptions = {}) {
     currentPage: data?.pagination?.page || 1,
     isLoading: isPending,
     error,
-  }
-} 
+  };
+}

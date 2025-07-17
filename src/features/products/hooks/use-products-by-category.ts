@@ -1,5 +1,5 @@
-import { useTRPC } from "@/trpc/react";
 import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/trpc/react";
 import type { ProductListItem } from "../types/product-list";
 
 interface UseProductsByCategoryParams {
@@ -24,16 +24,16 @@ export function useProductsByCategory({
   sort = "newest",
 }: UseProductsByCategoryParams): UseProductsByCategoryResult {
   const trpc = useTRPC();
-  
+
   const queryOptions = trpc.products.getByCategory.queryOptions({
     categorySlug,
     limit,
     offset,
     sort,
   });
-  
+
   const { data, isPending, error, refetch } = useQuery(queryOptions);
-  
+
   return {
     products: (data?.products as ProductListItem[]) || [],
     total: data?.totalCount || 0,
@@ -41,4 +41,4 @@ export function useProductsByCategory({
     error,
     refetch,
   };
-} 
+}

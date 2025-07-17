@@ -1,12 +1,11 @@
-"use client"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { Home, Heart, ShoppingBag, Grid3X3, User } from "lucide-react"
-import { useCartCountSafe } from "@/features/cart/hooks/use-cart-count"
-import { useState } from "react"
-import MobileCatalogOverlay from "./mobile-catalog-overlay"
-import { useAccountStatsSafe } from "@/features/user-auth/hooks/use-account-stats"
-import { useFavoritesCount } from "@/features/favorites/hooks/use-favorites-count"
+"use client";
+import { Grid3X3, Heart, Home, ShoppingBag, User } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { useCartCountSafe } from "@/features/cart/hooks/use-cart-count";
+import { useAccountStatsSafe } from "@/features/user-auth/hooks/use-account-stats";
+import MobileCatalogOverlay from "./mobile-catalog-overlay";
 
 const navItems = [
   {
@@ -39,31 +38,32 @@ const navItems = [
     href: "/profile",
     id: "profile",
   },
-]
+];
 
 export default function MobileBottomNav() {
-  const pathname = usePathname()
-  const favoritesCount = 0
-  const { itemCount } = useCartCountSafe()
-  const [isCatalogOpen, setIsCatalogOpen] = useState(false)
+  const pathname = usePathname();
+  const favoritesCount = 0;
+  const { itemCount } = useCartCountSafe();
+  const [isCatalogOpen, setIsCatalogOpen] = useState(false);
 
   // Получаем статистику аккаунта для отображения количества избранных товаров
-  const { stats: accountStats } = useAccountStatsSafe()
+  const { stats: accountStats } = useAccountStatsSafe();
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 md:hidden">
       <div className="grid grid-cols-5 h-16">
         {navItems.map((item) => {
-          const Icon = item.icon
-          const isActive = pathname === item.href || (item.id === "home" && pathname === "/")
+          const Icon = item.icon;
+          const isActive =
+            pathname === item.href || (item.id === "home" && pathname === "/");
 
           // Определяем количество для бейджа
-          let badge = 0
+          let badge = 0;
           if (item.id === "favorites") {
             // Используем данные из статистики аккаунта, если доступны, иначе из локального состояния
-            badge = accountStats?.favorites || favoritesCount || 0
+            badge = accountStats?.favorites || favoritesCount || 0;
           } else if (item.id === "cart") {
-            badge = itemCount || 0
+            badge = itemCount || 0;
           }
 
           return item.id === "catalog" ? (
@@ -71,7 +71,9 @@ export default function MobileBottomNav() {
               type="button"
               key={item.id}
               onClick={() => setIsCatalogOpen(true)}
-              className={`flex flex-col items-center justify-center space-y-1 transition-colors relative ${isActive ? "text-primary" : "text-gray-500 hover:text-gray-700 active:text-primary"
+              className={`flex flex-col items-center justify-center space-y-1 transition-colors relative ${isActive
+                  ? "text-primary"
+                  : "text-gray-500 hover:text-gray-700 active:text-primary"
                 }`}
             >
               <div className="relative">
@@ -82,7 +84,11 @@ export default function MobileBottomNav() {
                   </span>
                 )}
               </div>
-              <span className={`text-xs font-medium ${isActive ? "text-black" : ""}`}>{item.label}</span>
+              <span
+                className={`text-xs font-medium ${isActive ? "text-black" : ""}`}
+              >
+                {item.label}
+              </span>
               {isActive && (
                 <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-6 h-0.5 bg-black rounded-full" />
               )}
@@ -91,7 +97,9 @@ export default function MobileBottomNav() {
             <Link
               key={item.id}
               href={item.href}
-              className={`flex flex-col items-center justify-center space-y-1 transition-colors relative ${isActive ? "text-primary" : "text-gray-500 hover:text-gray-700 active:text-primary"
+              className={`flex flex-col items-center justify-center space-y-1 transition-colors relative ${isActive
+                  ? "text-primary"
+                  : "text-gray-500 hover:text-gray-700 active:text-primary"
                 }`}
             >
               <div className="relative">
@@ -102,15 +110,22 @@ export default function MobileBottomNav() {
                   </span>
                 )}
               </div>
-              <span className={`text-xs font-medium ${isActive ? "text-black" : ""}`}>{item.label}</span>
+              <span
+                className={`text-xs font-medium ${isActive ? "text-black" : ""}`}
+              >
+                {item.label}
+              </span>
               {isActive && (
                 <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-6 h-0.5 bg-black rounded-full" />
               )}
             </Link>
-          )
+          );
         })}
       </div>
-      <MobileCatalogOverlay isOpen={isCatalogOpen} onClose={() => setIsCatalogOpen(false)} />
+      <MobileCatalogOverlay
+        isOpen={isCatalogOpen}
+        onClose={() => setIsCatalogOpen(false)}
+      />
     </nav>
-  )
+  );
 }

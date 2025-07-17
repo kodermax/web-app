@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { Home, Search, ArrowLeft } from "lucide-react"
-import { Button } from "@qco/ui/components/button"
-import Footer from "@/components/footer"
+import { Button } from "@qco/ui/components/button";
+import { ArrowLeft, Home, Search } from "lucide-react";
+import Link from "next/link";
+import Footer from "@/components/footer";
 
 export default function NotFound() {
   return (
@@ -11,10 +11,15 @@ export default function NotFound() {
       <main className="container mx-auto px-4 py-16">
         <div className="text-center space-y-8 max-w-2xl mx-auto">
           <div className="space-y-4">
-            <h1 className="font-playfair text-8xl md:text-9xl font-bold text-gray-200">404</h1>
-            <h2 className="font-playfair text-3xl md:text-4xl font-bold">Страница не найдена</h2>
+            <h1 className="font-playfair text-8xl md:text-9xl font-bold text-gray-200">
+              404
+            </h1>
+            <h2 className="font-playfair text-3xl md:text-4xl font-bold">
+              Страница не найдена
+            </h2>
             <p className="text-muted-foreground text-lg">
-              К сожалению, запрашиваемая страница не существует или была перемещена
+              К сожалению, запрашиваемая страница не существует или была
+              перемещена
             </p>
           </div>
 
@@ -31,20 +36,32 @@ export default function NotFound() {
                 Каталог товаров
               </Link>
             </Button>
-            <Button variant="ghost" size="lg" onClick={() => window.history.back()}>
+            <Button
+              variant="ghost"
+              size="lg"
+              onClick={() => window.history.back()}
+            >
               <ArrowLeft className="h-4 w-4 mr-2" />
               Назад
             </Button>
           </div>
 
           <div className="pt-8 border-t">
-            <p className="text-sm text-muted-foreground mb-4">Популярные разделы:</p>
+            <p className="text-sm text-muted-foreground mb-4">
+              Популярные разделы:
+            </p>
             <div className="flex flex-wrap gap-2 justify-center">
-              <Link href="/catalog/zhenschinam" className="text-sm hover:underline">
+              <Link
+                href="/catalog/zhenschinam"
+                className="text-sm hover:underline"
+              >
                 Женщинам
               </Link>
               <span className="text-gray-300">•</span>
-              <Link href="/catalog/muzhchinam" className="text-sm hover:underline">
+              <Link
+                href="/catalog/muzhchinam"
+                className="text-sm hover:underline"
+              >
                 Мужчинам
               </Link>
               <span className="text-gray-300">•</span>
@@ -61,5 +78,5 @@ export default function NotFound() {
       </main>
       <Footer />
     </div>
-  )
+  );
 }

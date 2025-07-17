@@ -1,10 +1,9 @@
-
-import HeroSection from "@/components/hero-section"
-import CategoriesSection from "@/components/categories-section"
-import ProductGrid from "@/features/products/components/product-grid"
-import Footer from "@/components/footer"
-import BlogSection from "@/components/blog-section"
-import { BrandsByCategory } from "@/features/brands"
+import BlogSection from "@/components/blog-section";
+import CategoriesSection from "@/components/categories-section";
+import Footer from "@/components/footer";
+import HeroSection from "@/components/hero-section";
+import { BrandsByCategory } from "@/features/brands";
+import ProductGrid from "@/features/products/components/product-grid";
 
 export default function HomePage() {
   return (
@@ -18,5 +17,5 @@ export default function HomePage() {
       </main>
       <Footer />
     </div>
-  )
+  );
 }

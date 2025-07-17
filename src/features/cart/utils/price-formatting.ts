@@ -4,17 +4,18 @@
  * @returns отформатированная строка цены
  */
 export function formatPrice(price: number | string | null | undefined): string {
-    if (price === null || price === undefined) {
-        return "0 ₽";
-    }
+  if (price === null || price === undefined) {
+    return "0 ₽";
+  }
 
-    const numericPrice = typeof price === "string" ? Number.parseFloat(price) : price;
+  const numericPrice =
+    typeof price === "string" ? Number.parseFloat(price) : price;
 
-    if (isNaN(numericPrice)) {
-        return "0 ₽";
-    }
+  if (Number.isNaN(numericPrice)) {
+    return "0 ₽";
+  }
 
-    return `${numericPrice.toLocaleString("ru-RU")} ₽`;
+  return `${numericPrice.toLocaleString("ru-RU")} ₽`;
 }
 
 /**
@@ -22,16 +23,19 @@ export function formatPrice(price: number | string | null | undefined): string {
  * @param price - цена для форматирования
  * @returns отформатированная строка цены без символа валюты
  */
-export function formatPriceNumber(price: number | string | null | undefined): string {
-    if (price === null || price === undefined) {
-        return "0";
-    }
+export function formatPriceNumber(
+  price: number | string | null | undefined,
+): string {
+  if (price === null || price === undefined) {
+    return "0";
+  }
 
-    const numericPrice = typeof price === "string" ? Number.parseFloat(price) : price;
+  const numericPrice =
+    typeof price === "string" ? Number.parseFloat(price) : price;
 
-    if (isNaN(numericPrice)) {
-        return "0";
-    }
+  if (Number.isNaN(numericPrice)) {
+    return "0";
+  }
 
-    return numericPrice.toLocaleString("ru-RU");
-} 
+  return numericPrice.toLocaleString("ru-RU");
+}

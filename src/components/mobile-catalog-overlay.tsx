@@ -1,11 +1,14 @@
-"use client"
-import { MobileCategoryNavigator } from "@/components/mobile-category-navigator"
+"use client";
+import { MobileCategoryNavigator } from "@/components/mobile-category-navigator";
 
 interface MobileCatalogOverlayProps {
-  isOpen: boolean
-  onClose: () => void
+  isOpen: boolean;
+  onClose: () => void;
 }
 
-export default function MobileCatalogOverlay({ isOpen, onClose }: MobileCatalogOverlayProps) {
-  return <MobileCategoryNavigator isOpen={isOpen} onClose={onClose} />
+export default function MobileCatalogOverlay({
+  isOpen,
+  onClose,
+}: MobileCatalogOverlayProps) {
+  return <MobileCategoryNavigator isOpen={isOpen} onClose={onClose} />;
 }

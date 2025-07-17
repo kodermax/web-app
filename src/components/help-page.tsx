@@ -1,11 +1,27 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Search, ChevronDown, ChevronRight, MessageCircle, Phone, Mail } from "lucide-react"
-import { Input } from "@qco/ui/components/input"
-import { Card, CardContent, CardHeader, CardTitle } from "@qco/ui/components/card"
-import { Button } from "@qco/ui/components/button"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@qco/ui/components/collapsible"
+import { Button } from "@qco/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@qco/ui/components/card";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@qco/ui/components/collapsible";
+import { Input } from "@qco/ui/components/input";
+import {
+  ChevronDown,
+  ChevronRight,
+  Mail,
+  MessageCircle,
+  Phone,
+  Search,
+} from "lucide-react";
+import { useState } from "react";
 
 const faqCategories = [
   {
@@ -98,7 +114,7 @@ const faqCategories = [
       },
     ],
   },
-]
+];
 
 const contactOptions = [
   {
@@ -119,15 +135,19 @@ const contactOptions = [
     subtitle: "Ответим в течение 24 часов",
     icon: Mail,
   },
-]
+];
 
 export default function HelpPage() {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [openItems, setOpenItems] = useState<string[]>([])
+  const [searchQuery, setSearchQuery] = useState("");
+  const [openItems, setOpenItems] = useState<string[]>([]);
 
   const toggleItem = (itemId: string) => {
-    setOpenItems((prev) => (prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]))
-  }
+    setOpenItems((prev) =>
+      prev.includes(itemId)
+        ? prev.filter((id) => id !== itemId)
+        : [...prev, itemId],
+    );
+  };
 
   const filteredCategories = faqCategories
     .map((category) => ({
@@ -138,14 +158,17 @@ export default function HelpPage() {
           q.answer.toLowerCase().includes(searchQuery.toLowerCase()),
       ),
     }))
-    .filter((category) => category.questions.length > 0)
+    .filter((category) => category.questions.length > 0);
 
   return (
     <div className="space-y-12">
       <div className="text-center space-y-6">
-        <h1 className="font-playfair text-4xl md:text-5xl font-bold">Центр поддержки</h1>
+        <h1 className="font-playfair text-4xl md:text-5xl font-bold">
+          Центр поддержки
+        </h1>
         <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-          Найдите ответы на часто задаваемые вопросы или свяжитесь с нашей службой поддержки
+          Найдите ответы на часто задаваемые вопросы или свяжитесь с нашей
+          службой поддержки
         </p>
 
         {/* Search */}
@@ -163,9 +186,12 @@ export default function HelpPage() {
       {/* Contact Options */}
       <section className="grid md:grid-cols-3 gap-6">
         {contactOptions.map((option) => {
-          const Icon = option.icon
+          const Icon = option.icon;
           return (
-            <Card key={option.title} className="text-center hover:shadow-lg transition-shadow cursor-pointer">
+            <Card
+              key={option.title}
+              className="text-center hover:shadow-lg transition-shadow cursor-pointer"
+            >
               <CardHeader>
                 <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Icon className="h-6 w-6 text-primary" />
@@ -174,22 +200,32 @@ export default function HelpPage() {
               </CardHeader>
               <CardContent>
                 <p className="font-semibold mb-1">{option.description}</p>
-                <p className="text-sm text-muted-foreground">{option.subtitle}</p>
+                <p className="text-sm text-muted-foreground">
+                  {option.subtitle}
+                </p>
               </CardContent>
             </Card>
-          )
+          );
         })}
       </section>
 
       {/* FAQ */}
       <section className="space-y-8">
-        <h2 className="font-playfair text-3xl font-bold text-center">Часто задаваемые вопросы</h2>
+        <h2 className="font-playfair text-3xl font-bold text-center">
+          Часто задаваемые вопросы
+        </h2>
 
         {filteredCategories.length === 0 ? (
           <Card>
             <CardContent className="text-center py-12">
-              <p className="text-muted-foreground">По вашему запросу ничего не найдено</p>
-              <Button variant="outline" className="mt-4" onClick={() => setSearchQuery("")}>
+              <p className="text-muted-foreground">
+                По вашему запросу ничего не найдено
+              </p>
+              <Button
+                variant="outline"
+                className="mt-4"
+                onClick={() => setSearchQuery("")}
+              >
                 Показать все вопросы
               </Button>
             </CardContent>
@@ -206,23 +242,27 @@ export default function HelpPage() {
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {category.questions.map((faq, index) => {
-                    const itemId = `${category.title}-${index}`
-                    const isOpen = openItems.includes(itemId)
+                    const itemId = `${category.title}-${index}`;
+                    const isOpen = openItems.includes(itemId);
 
                     return (
-                      <Collapsible key={index}>
+                      <Collapsible key={`faq-${category.title}-${index}`}>
                         <CollapsibleTrigger
                           className="flex items-center justify-between w-full p-4 text-left hover:bg-gray-50 rounded-lg transition-colors"
                           onClick={() => toggleItem(itemId)}
                         >
                           <span className="font-medium">{faq.question}</span>
-                          <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                          />
                         </CollapsibleTrigger>
                         <CollapsibleContent className="px-4 pb-4">
-                          <p className="text-muted-foreground leading-relaxed">{faq.answer}</p>
+                          <p className="text-muted-foreground leading-relaxed">
+                            {faq.answer}
+                          </p>
                         </CollapsibleContent>
                       </Collapsible>
-                    )
+                    );
                   })}
                 </CardContent>
               </Card>
@@ -233,8 +273,12 @@ export default function HelpPage() {
 
       {/* Still Need Help */}
       <section className="bg-gray-50 rounded-lg p-8 text-center">
-        <h3 className="font-playfair text-2xl font-bold mb-4">Не нашли ответ на свой вопрос?</h3>
-        <p className="text-muted-foreground mb-6">Наши консультанты готовы помочь вам в любое время</p>
+        <h3 className="font-playfair text-2xl font-bold mb-4">
+          Не нашли ответ на свой вопрос?
+        </h3>
+        <p className="text-muted-foreground mb-6">
+          Наши консультанты готовы помочь вам в любое время
+        </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button size="lg">
             <Phone className="h-4 w-4 mr-2" />
@@ -247,5 +291,5 @@ export default function HelpPage() {
         </div>
       </section>
     </div>
-  )
+  );
 }

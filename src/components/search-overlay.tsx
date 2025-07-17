@@ -1,23 +1,22 @@
-"use client"
+"use client";
 
-import type React from "react"
-
-import { useState, useEffect } from "react"
-import { Search, X, Clock } from "lucide-react"
-import { Button } from "@qco/ui/components/button"
-import { Input } from "@qco/ui/components/input"
-import Image from "next/image"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { Button } from "@qco/ui/components/button";
+import { Input } from "@qco/ui/components/input";
+import { Clock, Search, X } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type React from "react";
+import { useEffect, useState } from "react";
 
 interface SearchOverlayProps {
-  isOpen: boolean
-  onClose: () => void
+  isOpen: boolean;
+  onClose: () => void;
 }
 
-const recentSearches = ["платье"]
+const recentSearches = ["платье"];
 
-const popularSearches = ["premiata", "платье", "сумка", "кроссовки"]
+const popularSearches = ["premiata", "платье", "сумка", "кроссовки"];
 
 const popularProducts = [
   {
@@ -54,46 +53,46 @@ const popularProducts = [
     image: "/placeholder.svg?height=400&width=300",
     href: "/products/4",
   },
-]
+];
 
 export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [activeTab, setActiveTab] = useState<"history" | "popular">("history")
-  const [recentSearchesList, setRecentSearchesList] = useState(recentSearches)
-  const router = useRouter()
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState<"history" | "popular">("history");
+  const [recentSearchesList, setRecentSearchesList] = useState(recentSearches);
+  const router = useRouter();
 
   useEffect(() => {
     if (isOpen) {
-      document.body.style.overflow = "hidden"
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = "unset"
+      document.body.style.overflow = "unset";
     }
 
     return () => {
-      document.body.style.overflow = "unset"
-    }
-  }, [isOpen])
+      document.body.style.overflow = "unset";
+    };
+  }, [isOpen]);
 
   const handleSearch = (query: string) => {
     if (query.trim()) {
-      router.push(`/search?q=${encodeURIComponent(query.trim())}`)
-      onClose()
+      router.push(`/search?q=${encodeURIComponent(query.trim())}`);
+      onClose();
     }
-  }
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
-      handleSearch(searchQuery)
+      handleSearch(searchQuery);
     } else if (e.key === "Escape") {
-      onClose()
+      onClose();
     }
-  }
+  };
 
   const clearHistory = () => {
-    setRecentSearchesList([])
-  }
+    setRecentSearchesList([]);
+  };
 
-  if (!isOpen) return null
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-[200] bg-white">
@@ -150,7 +149,12 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                   <Clock className="h-4 w-4 text-gray-400" />
                   <span className="text-sm text-gray-600">Недавние поиски</span>
                 </div>
-                <Button variant="ghost" size="sm" onClick={clearHistory} className="text-gray-500 hover:text-gray-700">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearHistory}
+                  className="text-gray-500 hover:text-gray-700"
+                >
                   Очистить
                 </Button>
               </div>
@@ -175,7 +179,9 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
 
             {/* Popular Searches in History Tab */}
             <div className="mt-8">
-              <h3 className="text-sm font-medium text-gray-900 mb-4">ЧАСТО ИЩУТ</h3>
+              <h3 className="text-sm font-medium text-gray-900 mb-4">
+                ЧАСТО ИЩУТ
+              </h3>
               <div className="space-y-2">
                 {popularSearches.map((search, index) => (
                   <button
@@ -212,12 +218,20 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                     />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="font-medium text-sm text-gray-900 uppercase tracking-wide">{product.brand}</h3>
-                    <p className="text-sm text-gray-600 line-clamp-2">{product.name}</p>
+                    <h3 className="font-medium text-sm text-gray-900 uppercase tracking-wide">
+                      {product.brand}
+                    </h3>
+                    <p className="text-sm text-gray-600 line-clamp-2">
+                      {product.name}
+                    </p>
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-sm">{product.price}</span>
+                      <span className="font-medium text-sm">
+                        {product.price}
+                      </span>
                       {product.originalPrice && (
-                        <span className="text-sm text-gray-500 line-through">{product.originalPrice}</span>
+                        <span className="text-sm text-gray-500 line-through">
+                          {product.originalPrice}
+                        </span>
                       )}
                     </div>
                   </div>
@@ -228,5 +242,5 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
         )}
       </div>
     </div>
-  )
+  );
 }

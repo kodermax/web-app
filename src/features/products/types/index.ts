@@ -1,2 +1,2 @@
-export type { Product } from "./product"
-export type { CatalogFilters } from "./catalog" 
+export type { CatalogFilters } from "./catalog";
+export type { Product } from "./product";

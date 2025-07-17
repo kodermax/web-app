@@ -1,4 +1,4 @@
-import type { Product, CategoryTree } from "@/features/products/types/catalog"
+import type { CategoryTree, Product } from "@/features/products/types/catalog";
 
 export const catalogProducts: Product[] = [
   {
@@ -147,7 +147,7 @@ export const catalogProducts: Product[] = [
     inStock: true,
     tags: ["watches", "luxury", "swiss"],
   },
-]
+];
 
 export const categoryTree: CategoryTree[] = [
   {
@@ -177,8 +177,18 @@ export const categoryTree: CategoryTree[] = [
         children: [
           { id: "heels", name: "Туфли", slug: "heels", productCount: 89 },
           { id: "boots", name: "Сапоги", slug: "boots", productCount: 67 },
-          { id: "sneakers", name: "Кроссовки", slug: "sneakers", productCount: 45 },
-          { id: "sandals", name: "Сандалии", slug: "sandals", productCount: 33 },
+          {
+            id: "sneakers",
+            name: "Кроссовки",
+            slug: "sneakers",
+            productCount: 45,
+          },
+          {
+            id: "sandals",
+            name: "Сандалии",
+            slug: "sandals",
+            productCount: 33,
+          },
         ],
       },
       {
@@ -188,8 +198,18 @@ export const categoryTree: CategoryTree[] = [
         productCount: 157,
         children: [
           { id: "handbags", name: "Сумки", slug: "handbags", productCount: 89 },
-          { id: "clutches", name: "Клатчи", slug: "clutches", productCount: 34 },
-          { id: "backpacks", name: "Рюкзаки", slug: "backpacks", productCount: 34 },
+          {
+            id: "clutches",
+            name: "Клатчи",
+            slug: "clutches",
+            productCount: 34,
+          },
+          {
+            id: "backpacks",
+            name: "Рюкзаки",
+            slug: "backpacks",
+            productCount: 34,
+          },
         ],
       },
     ],
@@ -209,7 +229,12 @@ export const categoryTree: CategoryTree[] = [
           { id: "suits", name: "Костюмы", slug: "suits", productCount: 89 },
           { id: "shirts", name: "Рубашки", slug: "shirts", productCount: 234 },
           { id: "pants", name: "Брюки", slug: "pants", productCount: 187 },
-          { id: "jackets", name: "Пиджаки", slug: "jackets", productCount: 124 },
+          {
+            id: "jackets",
+            name: "Пиджаки",
+            slug: "jackets",
+            productCount: 124,
+          },
         ],
       },
       {
@@ -218,8 +243,18 @@ export const categoryTree: CategoryTree[] = [
         slug: "shoes",
         productCount: 158,
         children: [
-          { id: "dress-shoes", name: "Классические", slug: "dress-shoes", productCount: 67 },
-          { id: "sneakers", name: "Кроссовки", slug: "sneakers", productCount: 45 },
+          {
+            id: "dress-shoes",
+            name: "Классические",
+            slug: "dress-shoes",
+            productCount: 67,
+          },
+          {
+            id: "sneakers",
+            name: "Кроссовки",
+            slug: "sneakers",
+            productCount: 45,
+          },
           { id: "boots", name: "Ботинки", slug: "boots", productCount: 46 },
         ],
       },
@@ -248,9 +283,19 @@ export const categoryTree: CategoryTree[] = [
         slug: "girls",
         productCount: 234,
         children: [
-          { id: "girls-dresses", name: "Платья", slug: "dresses", productCount: 89 },
+          {
+            id: "girls-dresses",
+            name: "Платья",
+            slug: "dresses",
+            productCount: 89,
+          },
           { id: "girls-tops", name: "Топы", slug: "tops", productCount: 67 },
-          { id: "girls-bottoms", name: "Низ", slug: "bottoms", productCount: 78 },
+          {
+            id: "girls-bottoms",
+            name: "Низ",
+            slug: "bottoms",
+            productCount: 78,
+          },
         ],
       },
       {
@@ -259,9 +304,19 @@ export const categoryTree: CategoryTree[] = [
         slug: "boys",
         productCount: 222,
         children: [
-          { id: "boys-shirts", name: "Рубашки", slug: "shirts", productCount: 89 },
+          {
+            id: "boys-shirts",
+            name: "Рубашки",
+            slug: "shirts",
+            productCount: 89,
+          },
           { id: "boys-pants", name: "Брюки", slug: "pants", productCount: 67 },
-          { id: "boys-suits", name: "Костюмы", slug: "suits", productCount: 66 },
+          {
+            id: "boys-suits",
+            name: "Костюмы",
+            slug: "suits",
+            productCount: 66,
+          },
         ],
       },
     ],
@@ -278,8 +333,18 @@ export const categoryTree: CategoryTree[] = [
         slug: "jewelry",
         productCount: 156,
         children: [
-          { id: "earrings", name: "Серьги", slug: "earrings", productCount: 45 },
-          { id: "necklaces", name: "Ожерелья", slug: "necklaces", productCount: 34 },
+          {
+            id: "earrings",
+            name: "Серьги",
+            slug: "earrings",
+            productCount: 45,
+          },
+          {
+            id: "necklaces",
+            name: "Ожерелья",
+            slug: "necklaces",
+            productCount: 34,
+          },
           { id: "rings", name: "Кольца", slug: "rings", productCount: 77 },
         ],
       },
@@ -291,7 +356,12 @@ export const categoryTree: CategoryTree[] = [
         children: [
           { id: "luxury", name: "Люкс", slug: "luxury", productCount: 34 },
           { id: "sport", name: "Спортивные", slug: "sport", productCount: 28 },
-          { id: "classic", name: "Классические", slug: "classic", productCount: 27 },
+          {
+            id: "classic",
+            name: "Классические",
+            slug: "classic",
+            productCount: 27,
+          },
         ],
       },
       {
@@ -319,7 +389,12 @@ export const categoryTree: CategoryTree[] = [
         productCount: 89,
         children: [
           { id: "perfume", name: "Духи", slug: "perfume", productCount: 45 },
-          { id: "cologne", name: "Туалетная вода", slug: "cologne", productCount: 44 },
+          {
+            id: "cologne",
+            name: "Туалетная вода",
+            slug: "cologne",
+            productCount: 44,
+          },
         ],
       },
       {
@@ -328,8 +403,18 @@ export const categoryTree: CategoryTree[] = [
         slug: "skincare",
         productCount: 78,
         children: [
-          { id: "cleansers", name: "Очищение", slug: "cleansers", productCount: 34 },
-          { id: "moisturizers", name: "Увлажнение", slug: "moisturizers", productCount: 44 },
+          {
+            id: "cleansers",
+            name: "Очищение",
+            slug: "cleansers",
+            productCount: 34,
+          },
+          {
+            id: "moisturizers",
+            name: "Увлажнение",
+            slug: "moisturizers",
+            productCount: 44,
+          },
         ],
       },
       {
@@ -338,10 +423,20 @@ export const categoryTree: CategoryTree[] = [
         slug: "makeup",
         productCount: 67,
         children: [
-          { id: "foundation", name: "Тональные средства", slug: "foundation", productCount: 23 },
-          { id: "lipstick", name: "Помады", slug: "lipstick", productCount: 44 },
+          {
+            id: "foundation",
+            name: "Тональные средства",
+            slug: "foundation",
+            productCount: 23,
+          },
+          {
+            id: "lipstick",
+            name: "Помады",
+            slug: "lipstick",
+            productCount: 44,
+          },
         ],
       },
     ],
   },
-]
+];

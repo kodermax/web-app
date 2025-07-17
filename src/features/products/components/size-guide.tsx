@@ -1,31 +1,50 @@
-"use client"
+"use client";
 
-import { Button } from "@qco/ui/components/button"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@qco/ui/components/dialog"
+import { Button } from "@qco/ui/components/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@qco/ui/components/dialog";
 
 export default function SizeGuide() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="link" className="p-0 h-auto text-xs sm:text-sm underline">
+        <Button
+          variant="link"
+          className="p-0 h-auto text-xs sm:text-sm underline"
+        >
           Таблица размеров
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-lg sm:text-xl">Таблица размеров</DialogTitle>
+          <DialogTitle className="text-lg sm:text-xl">
+            Таблица размеров
+          </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 sm:space-y-6">
           <div>
-            <h3 className="font-semibold mb-2 sm:mb-3 text-sm sm:text-base">Женская одежда</h3>
+            <h3 className="font-semibold mb-2 sm:mb-3 text-sm sm:text-base">
+              Женская одежда
+            </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b">
                     <th className="text-left py-1 sm:py-2">Размер</th>
-                    <th className="text-left py-1 sm:py-2">Обхват груди (см)</th>
-                    <th className="text-left py-1 sm:py-2">Обхват талии (см)</th>
-                    <th className="text-left py-1 sm:py-2">Обхват бедер (см)</th>
+                    <th className="text-left py-1 sm:py-2">
+                      Обхват груди (см)
+                    </th>
+                    <th className="text-left py-1 sm:py-2">
+                      Обхват талии (см)
+                    </th>
+                    <th className="text-left py-1 sm:py-2">
+                      Обхват бедер (см)
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -77,5 +96,5 @@ export default function SizeGuide() {
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

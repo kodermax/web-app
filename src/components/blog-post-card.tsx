@@ -1,11 +1,16 @@
-import Link from "next/link"
-import { Card, CardContent, CardFooter, CardTitle } from "@qco/ui/components/card"
-import { Button } from "@qco/ui/components/button"
-import type { BlogPost } from "@/types/blog"
-import Image from "next/image"
+import { Button } from "@qco/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardTitle,
+} from "@qco/ui/components/card";
+import Image from "next/image";
+import Link from "next/link";
+import type { BlogPost } from "@/types/blog";
 
 interface BlogPostCardProps {
-  post: BlogPost
+  post: BlogPost;
 }
 
 export default function BlogPostCard({ post }: BlogPostCardProps) {
@@ -21,12 +26,17 @@ export default function BlogPostCard({ post }: BlogPostCardProps) {
         />
       </div>
       <CardContent className="p-4 sm:p-6 flex-grow">
-        <Link href={`/blog/${post.slug}`} aria-label={`Read post: ${post.title}`}>
+        <Link
+          href={`/blog/${post.slug}`}
+          aria-label={`Read post: ${post.title}`}
+        >
           <CardTitle className="text-lg md:text-xl font-playfair mb-2 hover:text-primary transition-colors">
             {post.title}
           </CardTitle>
         </Link>
-        <p className="text-sm text-muted-foreground line-clamp-3 mb-4">{post.excerpt}</p>
+        <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
+          {post.excerpt}
+        </p>
       </CardContent>
       <CardFooter className="p-4 sm:p-6 pt-0">
         <Button variant="outline" asChild className="w-full sm:w-auto">
@@ -34,5 +44,5 @@ export default function BlogPostCard({ post }: BlogPostCardProps) {
         </Button>
       </CardFooter>
     </Card>
-  )
+  );
 }

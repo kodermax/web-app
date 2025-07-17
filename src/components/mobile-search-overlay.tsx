@@ -1,23 +1,32 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Search, X, Clock, TrendingUp } from "lucide-react"
-import { Button } from "@qco/ui/components/button"
-import { Input } from "@qco/ui/components/input"
+import { Button } from "@qco/ui/components/button";
+import { Input } from "@qco/ui/components/input";
+import { Clock, Search, TrendingUp, X } from "lucide-react";
+import { useState } from "react";
 
 interface MobileSearchOverlayProps {
-  isOpen: boolean
-  onClose: () => void
+  isOpen: boolean;
+  onClose: () => void;
 }
 
-const recentSearches = ["Черное платье", "Сумка Hermès", "Кроссовки", "Часы"]
+const recentSearches = ["Черное платье", "Сумка Hermès", "Кроссовки", "Часы"];
 
-const trendingSearches = ["Новая коллекция", "Распродажа", "Зимние пальто", "Украшения", "Парфюм"]
+const trendingSearches = [
+  "Новая коллекция",
+  "Распродажа",
+  "Зимние пальто",
+  "Украшения",
+  "Парфюм",
+];
 
-export default function MobileSearchOverlay({ isOpen, onClose }: MobileSearchOverlayProps) {
-  const [searchQuery, setSearchQuery] = useState("")
+export default function MobileSearchOverlay({
+  isOpen,
+  onClose,
+}: MobileSearchOverlayProps) {
+  const [searchQuery, setSearchQuery] = useState("");
 
-  if (!isOpen) return null
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 bg-white md:hidden">
@@ -45,12 +54,15 @@ export default function MobileSearchOverlay({ isOpen, onClose }: MobileSearchOve
           <div>
             <div className="flex items-center gap-2 mb-3">
               <Clock className="h-4 w-4 text-gray-400" />
-              <h3 className="text-sm font-medium text-gray-600">Недавние поиски</h3>
+              <h3 className="text-sm font-medium text-gray-600">
+                Недавние поиски
+              </h3>
             </div>
             <div className="space-y-2">
               {recentSearches.map((search, index) => (
                 <button
-                  key={index}
+                  type="button"
+                  key={`recent-search-${index}`}
                   onClick={() => setSearchQuery(search)}
                   className="flex items-center justify-between w-full p-2 text-left hover:bg-gray-50 rounded-lg"
                 >
@@ -66,12 +78,15 @@ export default function MobileSearchOverlay({ isOpen, onClose }: MobileSearchOve
         <div>
           <div className="flex items-center gap-2 mb-3">
             <TrendingUp className="h-4 w-4 text-gray-400" />
-            <h3 className="text-sm font-medium text-gray-600">Популярные запросы</h3>
+            <h3 className="text-sm font-medium text-gray-600">
+              Популярные запросы
+            </h3>
           </div>
           <div className="flex flex-wrap gap-2">
             {trendingSearches.map((search, index) => (
               <button
-                key={index}
+                type="button"
+                key={`trending-search-${index}`}
                 onClick={() => setSearchQuery(search)}
                 className="px-3 py-2 bg-gray-100 text-sm rounded-full hover:bg-gray-200 transition-colors"
               >
@@ -82,5 +97,5 @@ export default function MobileSearchOverlay({ isOpen, onClose }: MobileSearchOve
         </div>
       </div>
     </div>
-  )
+  );
 }

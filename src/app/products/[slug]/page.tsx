@@ -1,4 +1,3 @@
-
 import Footer from "@/components/footer";
 import ProductDetailPage from "@/features/products/components/product-detail-page";
 

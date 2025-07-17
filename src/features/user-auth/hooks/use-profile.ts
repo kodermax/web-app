@@ -1,18 +1,21 @@
-import { useTRPC } from "@/trpc/react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import type { AccountProfile, UpdateProfileInput } from "@qco/web-validators";
+import { getProfileInput, type updateProfileInput } from "@qco/web-validators";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { UpdateProfileInput, AccountProfile } from "@qco/web-validators";
-import { getProfileInput, type updateProfileInput } from '@qco/web-validators';
+import { useTRPC } from "@/trpc/react";
 
 export function useProfile(userId?: string) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
 
   // Получение профиля
-  const profileQueryOptions = trpc.profile.getProfile.queryOptions({ userId }, {
-    staleTime: 5 * 60 * 1000, // 5 минут
-    gcTime: 10 * 60 * 1000, // 10 минут
-  });
+  const profileQueryOptions = trpc.profile.getProfile.queryOptions(
+    { userId },
+    {
+      staleTime: 5 * 60 * 1000, // 5 минут
+      gcTime: 10 * 60 * 1000, // 10 минут
+    },
+  );
 
   const {
     data: profile,
@@ -21,30 +24,31 @@ export function useProfile(userId?: string) {
   } = useQuery(profileQueryOptions);
 
   // Обновление профиля
-  const updateProfileMutationOptions = trpc.profile.updateProfile.mutationOptions({
-    onSuccess: (updatedProfile: any) => {
-      // Инвалидируем кэш профиля
-      queryClient.invalidateQueries({
-        queryKey: trpc.profile.getProfile.queryKey(),
-      });
+  const updateProfileMutationOptions =
+    trpc.profile.updateProfile.mutationOptions({
+      onSuccess: (updatedProfile: any) => {
+        // Инвалидируем кэш профиля
+        queryClient.invalidateQueries({
+          queryKey: trpc.profile.getProfile.queryKey(),
+        });
 
-      // Обновляем данные в кэше
-      queryClient.setQueryData(
-        trpc.profile.getProfile.queryKey({ userId }),
-        updatedProfile,
-      );
+        // Обновляем данные в кэше
+        queryClient.setQueryData(
+          trpc.profile.getProfile.queryKey({ userId }),
+          updatedProfile,
+        );
 
-      toast.success("Профиль обновлен", {
-        description: "Ваши данные успешно сохранены",
-      });
-    },
-    onError: (error: any) => {
-      console.error("Failed to update profile:", error);
-      toast.error("Ошибка", {
-        description: error.message || "Не удалось обновить профиль",
-      });
-    },
-  });
+        toast.success("Профиль обновлен", {
+          description: "Ваши данные успешно сохранены",
+        });
+      },
+      onError: (error: any) => {
+        console.error("Failed to update profile:", error);
+        toast.error("Ошибка", {
+          description: error.message || "Не удалось обновить профиль",
+        });
+      },
+    });
 
   const { mutate: updateProfile, isPending: isUpdating } = useMutation(
     updateProfileMutationOptions,
@@ -68,7 +72,7 @@ export function useUpdateProfile() {
       trpc.profile.updateProfile.mutate(data),
     onSuccess: () => {
       // Инвалидируем кэш профиля
-      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
     },
   });
-} 
+}

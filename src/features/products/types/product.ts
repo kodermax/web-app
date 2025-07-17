@@ -70,9 +70,11 @@ export interface Product {
 export function transformProductDetail(productData: any): Product {
   return {
     ...productData,
-    onSale: productData.salePrice !== null && productData.salePrice < (productData.basePrice || 0),
+    onSale:
+      productData.salePrice !== null &&
+      productData.salePrice < (productData.basePrice || 0),
     details: productData.features || [],
     rating: 0, // По умолчанию
     reviewCount: 0, // По умолчанию
   };
-} 
+}

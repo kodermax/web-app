@@ -51,7 +51,7 @@ const nextConfig = {
           },
         ],
       },
- 
+
       {
         source: "/images/(.*)",
         headers: [
@@ -71,7 +71,7 @@ const nextConfig = {
         ],
       },
     ];
-  }
+  },
 };
 
 export default nextConfig;

@@ -1,13 +1,12 @@
-
-import Footer from "@/components/footer"
-import SizeGuidePage from "@/components/size-guide-page"
-import Breadcrumbs from "@/components/breadcrumbs"
+import Breadcrumbs from "@/components/breadcrumbs";
+import Footer from "@/components/footer";
+import SizeGuidePage from "@/components/size-guide-page";
 
 export default function SizeGuide() {
   const breadcrumbItems = [
     { label: "Главная", href: "/" },
     { label: "Размерная сетка", href: "/size-guide" },
-  ]
+  ];
 
   return (
     <div className="min-h-screen">
@@ -17,5 +16,5 @@ export default function SizeGuide() {
       </main>
       <Footer />
     </div>
-  )
+  );
 }

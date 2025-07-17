@@ -1,11 +1,8 @@
-import { useTRPC } from "@/trpc/react";
+import type { OrdersFilterInput } from "@qco/web-validators";
+import { getOrderByIdInput, getOrdersHistoryInput } from "@qco/web-validators";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { OrdersFilterInput } from "@qco/web-validators";
-import {
-  getOrdersHistoryInput,
-  getOrderByIdInput
-} from '@qco/web-validators';
+import { useTRPC } from "@/trpc/react";
 
 export function useOrders(filters?: OrdersFilterInput) {
   const trpc = useTRPC();
@@ -30,7 +27,7 @@ export function useOrders(filters?: OrdersFilterInput) {
       staleTime: 5 * 60 * 1000,
       gcTime: 10 * 60 * 1000,
       enabled: !!filters?.orderId,
-    }
+    },
   );
 
   const {
@@ -49,18 +46,21 @@ export function useOrders(filters?: OrdersFilterInput) {
   };
 }
 
-export function useOrdersHistory(status = 'all', limit = 10, offset = 0) {
+export function useOrdersHistory(status = "all", limit = 10, offset = 0) {
   const trpc = useTRPC();
 
   // Получение истории заказов
-  const ordersQueryOptions = trpc.profile.getOrdersHistory.queryOptions({
-    status,
-    limit,
-    offset
-  }, {
-    staleTime: 5 * 60 * 1000, // 5 минут
-    gcTime: 10 * 60 * 1000, // 10 минут
-  });
+  const ordersQueryOptions = trpc.profile.getOrdersHistory.queryOptions(
+    {
+      status,
+      limit,
+      offset,
+    },
+    {
+      staleTime: 5 * 60 * 1000, // 5 минут
+      gcTime: 10 * 60 * 1000, // 10 минут
+    },
+  );
 
   const {
     data: orders,
@@ -79,10 +79,13 @@ export function useOrderById(orderId: string) {
   const trpc = useTRPC();
 
   // Получение заказа по ID
-  const orderQueryOptions = trpc.profile.getOrderById.queryOptions({ orderId }, {
-    staleTime: 5 * 60 * 1000, // 5 минут
-    gcTime: 10 * 60 * 1000, // 10 минут
-  });
+  const orderQueryOptions = trpc.profile.getOrderById.queryOptions(
+    { orderId },
+    {
+      staleTime: 5 * 60 * 1000, // 5 минут
+      gcTime: 10 * 60 * 1000, // 10 минут
+    },
+  );
 
   const {
     data: order,
@@ -95,4 +98,4 @@ export function useOrderById(orderId: string) {
     orderLoading,
     orderError,
   };
-} 
+}

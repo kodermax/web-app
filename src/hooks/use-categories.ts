@@ -1,6 +1,6 @@
 "use client";
-import { useTRPC } from "@/trpc/react";
 import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/trpc/react";
 
 export function useCategories() {
   const trpc = useTRPC();

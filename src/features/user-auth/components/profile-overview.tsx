@@ -1,16 +1,26 @@
 "use client";
 
-import React from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@qco/ui/components/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@qco/ui/components/card";
 import { Separator } from "@qco/ui/components/separator";
 import { User as UserIcon } from "lucide-react";
+import React from "react";
 import { useProfile } from "../hooks/use-profile";
 import { AccountStats } from "./account-stats";
 
 function formatDate(date?: Date | string | null) {
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date) : date;
-  return d.toLocaleDateString("ru-RU", { year: "numeric", month: "long", day: "numeric" });
+  return d.toLocaleDateString("ru-RU", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 }
 
 export function ProfileOverview() {
@@ -38,9 +48,15 @@ export function ProfileOverview() {
     return null;
   }
 
-  const fullName = (profile.firstName || "") + (profile.lastName ? ` ${profile.lastName}` : "");
+  const fullName =
+    (profile.firstName || "") +
+    (profile.lastName ? ` ${profile.lastName}` : "");
   const displayName = fullName.trim() || profile.name || profile.email || "—";
-  const genderMap: Record<string, string> = { male: "Мужской", female: "Женский", other: "Другое" };
+  const genderMap: Record<string, string> = {
+    male: "Мужской",
+    female: "Женский",
+    other: "Другое",
+  };
 
   return (
     <Card className="border bg-white text-card-foreground shadow-sm">
@@ -63,8 +79,12 @@ export function ProfileOverview() {
                 <UserIcon className="h-8 w-8 text-gray-400" />
               </div>
             )}
-            <div className="font-semibold text-lg text-center">{displayName}</div>
-            <div className="text-sm text-muted-foreground text-center">{profile.email || "—"}</div>
+            <div className="font-semibold text-lg text-center">
+              {displayName}
+            </div>
+            <div className="text-sm text-muted-foreground text-center">
+              {profile.email || "—"}
+            </div>
           </div>
 
           {/* Информация о пользователе */}
@@ -79,7 +99,9 @@ export function ProfileOverview() {
             </div>
             <div>
               <span className="text-muted-foreground">Пол:</span>
-              <div>{profile.gender ? genderMap[profile.gender] || "—" : "—"}</div>
+              <div>
+                {profile.gender ? genderMap[profile.gender] || "—" : "—"}
+              </div>
             </div>
             <div>
               <span className="text-muted-foreground">Дата рождения:</span>
@@ -89,7 +111,9 @@ export function ProfileOverview() {
         </div>
         <Separator className="my-8" />
         <div>
-          <div className="font-semibold text-base mb-4">Статистика аккаунта</div>
+          <div className="font-semibold text-base mb-4">
+            Статистика аккаунта
+          </div>
           <AccountStats />
         </div>
       </CardContent>

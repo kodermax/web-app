@@ -1,32 +1,33 @@
-"use client"
+"use client";
 
-import { useTRPC } from "@/trpc/react"
-import { useQuery } from "@tanstack/react-query"
-import type { ProductItem } from "@qco/web-validators"
+import type { ProductItem } from "@qco/web-validators";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/trpc/react";
 
 interface UseRecommendedProductsOptions {
-  currentProductId: string
-  limit?: number
-  categorySlug?: string
+  currentProductId: string;
+  limit?: number;
+  categorySlug?: string;
 }
 
-export function useRecommendedProducts({ 
-  currentProductId, 
-  limit = 4, 
-  categorySlug 
+export function useRecommendedProducts({
+  currentProductId,
+  limit = 4,
+  categorySlug,
 }: UseRecommendedProductsOptions) {
-  const trpc = useTRPC()
+  const trpc = useTRPC();
 
   // Создаем опции запроса для получения рекомендуемых продуктов
-  const recommendedProductsQueryOptions = trpc.products.getByCategory.queryOptions({
-    categorySlug: categorySlug || "all",
-    limit: limit + 1, // Получаем на один больше, чтобы исключить текущий продукт
-    offset: 0,
-    sort: "popular",
-  })
+  const recommendedProductsQueryOptions =
+    trpc.products.getByCategory.queryOptions({
+      categorySlug: categorySlug || "all",
+      limit: limit + 1, // Получаем на один больше, чтобы исключить текущий продукт
+      offset: 0,
+      sort: "popular",
+    });
 
   // Используем опции с хуком useQuery
-  const { data, isPending, error } = useQuery(recommendedProductsQueryOptions)
+  const { data, isPending, error } = useQuery(recommendedProductsQueryOptions);
 
   // Фильтруем и преобразуем данные в формат ProductItem
   const recommendedProducts: ProductItem[] = (data?.products || [])
@@ -48,11 +49,11 @@ export function useRecommendedProducts({
       isNew: product.isNew || false,
       rating: product.rating || 0,
       reviewCount: product.reviewCount || 0,
-    }))
+    }));
 
   return {
     recommendedProducts,
     isLoading: isPending,
     error,
-  }
-} 
+  };
+}

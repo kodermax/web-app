@@ -1,16 +1,23 @@
-"use client"
+"use client";
 
-import type React from "react"
-
-import { useState } from "react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { User, ShoppingBag, Heart, MapPin, Settings, Bell, Truck } from "lucide-react"
-import { Separator } from "@qco/ui/components/separator"
-import { SignOutButton } from "./sign-out-button"
-import { useSession } from "../hooks/use-session"
-import { useProfileStats } from "../hooks/use-profile-stats"
+import { Separator } from "@qco/ui/components/separator";
+import {
+  Bell,
+  Heart,
+  MapPin,
+  Settings,
+  ShoppingBag,
+  Truck,
+  User,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type React from "react";
+import { useState } from "react";
+import { useProfileStats } from "../hooks/use-profile-stats";
+import { useSession } from "../hooks/use-session";
 import { ProfileSkeleton } from "./index";
+import { SignOutButton } from "./sign-out-button";
 
 const baseMenuItems = [
   {
@@ -51,23 +58,26 @@ const baseMenuItems = [
     icon: Settings,
     href: "/profile/settings",
   },
-]
+];
 
 interface ProfileLayoutProps {
-  children: React.ReactNode
+  children: React.ReactNode;
 }
 
 export function ProfileLayout({ children }: ProfileLayoutProps) {
-  const pathname = usePathname()
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const { session, sessionLoading } = useSession()
-  const { data: profileStats, isLoading: statsLoading } = useProfileStats()
+  const pathname = usePathname();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { session, sessionLoading } = useSession();
+  const { data: profileStats, isLoading: statsLoading } = useProfileStats();
 
   // Создаем динамические пункты меню с данными из API
-  const menuItems = baseMenuItems.map(item => ({
+  const menuItems = baseMenuItems.map((item) => ({
     ...item,
-    badge: item.badgeKey && profileStats ? profileStats[item.badgeKey as keyof typeof profileStats] : undefined,
-  }))
+    badge:
+      item.badgeKey && profileStats
+        ? profileStats[item.badgeKey as keyof typeof profileStats]
+        : undefined,
+  }));
 
   if (sessionLoading || statsLoading) {
     return <ProfileSkeleton />;
@@ -77,18 +87,24 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
     return (
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Доступ запрещен</h1>
+          <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
+            Доступ запрещен
+          </h1>
           <p className="text-muted-foreground">Пожалуйста, войдите в систему</p>
         </div>
       </div>
-    )
+    );
   }
 
   return (
     <div className="max-w-7xl mx-auto">
       <div className="mb-8">
-        <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">Мой профиль</h1>
-        <p className="text-muted-foreground">Управляйте своим аккаунтом и настройками</p>
+        <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
+          Мой профиль
+        </h1>
+        <p className="text-muted-foreground">
+          Управляйте своим аккаунтом и настройками
+        </p>
       </div>
 
       <div className="grid lg:grid-cols-4 gap-8">
@@ -100,8 +116,12 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
               <div className="w-20 h-20 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center">
                 <User className="h-8 w-8 text-gray-400" />
               </div>
-              <h3 className="font-semibold text-lg">{session.user.name || session.user.email}</h3>
-              <p className="text-sm text-muted-foreground">{session.user.email}</p>
+              <h3 className="font-semibold text-lg">
+                {session.user.name || session.user.email}
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                {session.user.email}
+              </p>
             </div>
 
             <Separator className="mb-6" />
@@ -109,15 +129,18 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
             {/* Navigation */}
             <nav className="space-y-2">
               {menuItems.map((item) => {
-                const Icon = item.icon
-                const isActive = pathname === item.href
+                const Icon = item.icon;
+                const isActive = pathname === item.href;
 
                 return (
                   <Link
                     key={item.id}
                     href={item.href}
-                    className={`flex items-center justify-between w-full p-3 rounded-lg text-sm font-medium transition-colors ${isActive ? "bg-black text-white" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                      }`}
+                    className={`flex items-center justify-between w-full p-3 rounded-lg text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-black text-white"
+                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                    }`}
                   >
                     <div className="flex items-center gap-3">
                       <Icon className="h-4 w-4" />
@@ -125,14 +148,17 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
                     </div>
                     {item.badge && item.badge > 0 && (
                       <span
-                        className={`text-xs px-2 py-1 rounded-full ${isActive ? "bg-white text-black" : "bg-gray-200 text-gray-600"
-                          }`}
+                        className={`text-xs px-2 py-1 rounded-full ${
+                          isActive
+                            ? "bg-white text-black"
+                            : "bg-gray-200 text-gray-600"
+                        }`}
                       >
                         {item.badge}
                       </span>
                     )}
                   </Link>
-                )
+                );
               })}
             </nav>
 
@@ -150,5 +176,5 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
         <div className="lg:col-span-3">{children}</div>
       </div>
     </div>
-  )
+  );
 }

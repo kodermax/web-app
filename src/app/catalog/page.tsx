@@ -2,13 +2,13 @@
 
 import Footer from "@/components/footer";
 import {
-  CatalogHeader,
   CatalogBanners,
-  CatalogCategories,
   CatalogBrands,
+  CatalogCategories,
+  CatalogHeader,
   CatalogLoading,
   CatalogNewProducts,
-  CatalogProducts
+  CatalogProducts,
 } from "@/features/catalog/components";
 import { useCatalogData } from "@/features/catalog/hooks/use-catalog-data";
 

@@ -1,8 +1,8 @@
-import { BrandsByCategory } from "@/features/brands"
-import BlogSection from "@/components/blog-section"
-import Footer from "@/components/footer"
-import HeroSection from "@/components/hero-section"
-import ProductGrid from "@/features/products/components/product-grid"
+import BlogSection from "@/components/blog-section";
+import Footer from "@/components/footer";
+import HeroSection from "@/components/hero-section";
+import { BrandsByCategory } from "@/features/brands";
+import ProductGrid from "@/features/products/components/product-grid";
 
 export default function MenPage() {
   return (
@@ -15,5 +15,5 @@ export default function MenPage() {
       </main>
       <Footer />
     </div>
-  )
+  );
 }

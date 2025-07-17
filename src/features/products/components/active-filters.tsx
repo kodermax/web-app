@@ -1,26 +1,30 @@
-"use client"
+"use client";
 
-import { Badge } from "@qco/ui/components/badge"
-import { Button } from "@qco/ui/components/button"
-import { X } from "lucide-react"
-import type { CatalogFilters } from "../types/catalog"
+import { Badge } from "@qco/ui/components/badge";
+import { Button } from "@qco/ui/components/button";
+import { X } from "lucide-react";
+import type { CatalogFilters } from "../types/catalog";
 
 interface ActiveFiltersProps {
-  filters: CatalogFilters
-  onRemoveFilter: (filterType: keyof CatalogFilters, value: string) => void
-  onClearAll: () => void
+  filters: CatalogFilters;
+  onRemoveFilter: (filterType: keyof CatalogFilters, value: string) => void;
+  onClearAll: () => void;
 }
 
-export default function ActiveFilters({ filters, onRemoveFilter, onClearAll }: ActiveFiltersProps) {
+export default function ActiveFilters({
+  filters,
+  onRemoveFilter,
+  onClearAll,
+}: ActiveFiltersProps) {
   const hasActiveFilters =
     filters.brands.length > 0 ||
     filters.sizes.length > 0 ||
     filters.colors.length > 0 ||
     filters.priceRange[0] > 0 ||
     filters.priceRange[1] < 500000 ||
-    filters.inStock
+    filters.inStock;
 
-  if (!hasActiveFilters) return null
+  if (!hasActiveFilters) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -29,7 +33,8 @@ export default function ActiveFilters({ filters, onRemoveFilter, onClearAll }: A
       {/* Цена */}
       {(filters.priceRange[0] > 0 || filters.priceRange[1] < 500000) && (
         <Badge variant="secondary" className="flex items-center gap-1">
-          {filters.priceRange[0].toLocaleString("ru-RU")} ₽ - {filters.priceRange[1].toLocaleString("ru-RU")} ₽
+          {filters.priceRange[0].toLocaleString("ru-RU")} ₽ -{" "}
+          {filters.priceRange[1].toLocaleString("ru-RU")} ₽
           <Button
             variant="ghost"
             size="icon"
@@ -58,7 +63,11 @@ export default function ActiveFilters({ filters, onRemoveFilter, onClearAll }: A
 
       {/* Бренды */}
       {filters.brands.map((brand) => (
-        <Badge key={brand} variant="secondary" className="flex items-center gap-1">
+        <Badge
+          key={brand}
+          variant="secondary"
+          className="flex items-center gap-1"
+        >
           {brand.toUpperCase()}
           <Button
             variant="ghost"
@@ -73,7 +82,11 @@ export default function ActiveFilters({ filters, onRemoveFilter, onClearAll }: A
 
       {/* Размеры */}
       {filters.sizes.map((size) => (
-        <Badge key={size} variant="secondary" className="flex items-center gap-1">
+        <Badge
+          key={size}
+          variant="secondary"
+          className="flex items-center gap-1"
+        >
           Размер: {size}
           <Button
             variant="ghost"
@@ -88,7 +101,11 @@ export default function ActiveFilters({ filters, onRemoveFilter, onClearAll }: A
 
       {/* Цвета */}
       {filters.colors.map((color) => (
-        <Badge key={color} variant="secondary" className="flex items-center gap-1">
+        <Badge
+          key={color}
+          variant="secondary"
+          className="flex items-center gap-1"
+        >
           Цвет: {color}
           <Button
             variant="ghost"
@@ -101,9 +118,14 @@ export default function ActiveFilters({ filters, onRemoveFilter, onClearAll }: A
         </Badge>
       ))}
 
-      <Button variant="ghost" size="sm" onClick={onClearAll} className="text-sm">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={onClearAll}
+        className="text-sm"
+      >
         Очистить все
       </Button>
     </div>
-  )
+  );
 }

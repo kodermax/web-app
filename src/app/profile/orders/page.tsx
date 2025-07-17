@@ -1,7 +1,7 @@
-import Footer from "@/components/footer"
-import { ProfileLayout } from "@/features/user-auth/components/profile-layout"
-import { AuthGuard } from "@/features/user-auth/components/auth-guard"
-import OrdersHistory from "@/features/user-auth/components/orders-history"
+import Footer from "@/components/footer";
+import { AuthGuard } from "@/features/user-auth/components/auth-guard";
+import OrdersHistory from "@/features/user-auth/components/orders-history";
+import { ProfileLayout } from "@/features/user-auth/components/profile-layout";
 
 export default function OrdersPage() {
   return (
@@ -15,5 +15,5 @@ export default function OrdersPage() {
         <Footer />
       </div>
     </AuthGuard>
-  )
+  );
 }

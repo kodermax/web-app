@@ -1,7 +1,7 @@
 import { appRouter, createTRPCContext } from "@qco/web-api";
+import { auth } from "@qco/web-auth";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import type { NextRequest } from "next/server";
-import { auth } from "@qco/web-auth";
 
 /**
  * Configure basic CORS headers
@@ -46,7 +46,7 @@ const handler = async (req: NextRequest) => {
           error: error.message,
           code: error.code,
           cause: error.cause,
-          ctx: ctx ? 'context available' : 'no context'
+          ctx: ctx ? "context available" : "no context",
         });
       },
     });
@@ -55,20 +55,20 @@ const handler = async (req: NextRequest) => {
     return response;
   } catch (error) {
     console.error(">>> tRPC Handler Error:", error);
-    
+
     const errorResponse = new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: "Internal Server Error",
-        message: "Stream closed or request failed"
+        message: "Stream closed or request failed",
       }),
       {
         status: 500,
         headers: {
           "Content-Type": "application/json",
         },
-      }
+      },
     );
-    
+
     setCorsHeaders(errorResponse);
     return errorResponse;
   }

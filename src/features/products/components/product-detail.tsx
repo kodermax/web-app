@@ -1,69 +1,76 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { Heart, Share2, Truck, Shield, RotateCcw, Loader2 } from "lucide-react"
-import { Button } from "@qco/ui/components/button"
-import { Badge } from "@qco/ui/components/badge"
-import { Separator } from "@qco/ui/components/separator"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@qco/ui/components/tabs"
-import ProductImageGallery from "./product-image-gallery"
-import ProductReviews from "./product-reviews"
-import SizeGuide from "./size-guide"
-import RelatedProducts from "./related-products"
-import { useAddToCart } from "../hooks/use-add-to-cart"
-import { FavoriteButton } from "@/features/favorites/components/favorite-button"
-import ProductSpecifications from "./product-specifications"
-import { useProductBySlug } from "../hooks/use-product-by-slug"
+import { Badge } from "@qco/ui/components/badge";
+import { Button } from "@qco/ui/components/button";
+import { Separator } from "@qco/ui/components/separator";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@qco/ui/components/tabs";
+import { Heart, Loader2, RotateCcw, Share2, Shield, Truck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { FavoriteButton } from "@/features/favorites/components/favorite-button";
+import { useAddToCart } from "../hooks/use-add-to-cart";
+import { useProductBySlug } from "../hooks/use-product-by-slug";
+import ProductImageGallery from "./product-image-gallery";
+import ProductReviews from "./product-reviews";
+import ProductSpecifications from "./product-specifications";
+import RelatedProducts from "./related-products";
+import SizeGuide from "./size-guide";
 
 interface ProductDetailProps {
-  slug: string
+  slug: string;
 }
 
 export default function ProductDetail({ slug }: ProductDetailProps) {
-  const { product, isLoading, error } = useProductBySlug(slug)
+  const { product, isLoading, error } = useProductBySlug(slug);
 
   if (isLoading) {
-    return <div>Загрузка...</div>
+    return <div>Загрузка...</div>;
   }
   if (error || !product) {
-    return <div>Ошибка загрузки продукта</div>
+    return <div>Ошибка загрузки продукта</div>;
   }
 
-  const [selectedSize, setSelectedSize] = useState<string>("")
-  const [selectedColor, setSelectedColor] = useState<string>("")
-  const [selectedVariant, setSelectedVariant] = useState(product.variants.find(v => v.isDefault) || product.variants[0] || null)
+  const [selectedSize, setSelectedSize] = useState<string>("");
+  const [selectedColor, setSelectedColor] = useState<string>("");
+  const [selectedVariant, setSelectedVariant] = useState(
+    product.variants.find((v) => v.isDefault) || product.variants[0] || null,
+  );
 
   // Автоматический выбор цвета и размера по умолчанию, если они единственные
   useEffect(() => {
     // Автоматически выбираем цвет, если он единственный
     if (product.colors.length === 1) {
-      const color = product.colors[0]
-      const colorName = typeof color === 'string' ? color : color.name
-      setSelectedColor(colorName)
+      const color = product.colors[0];
+      const colorName = typeof color === "string" ? color : color.name;
+      setSelectedColor(colorName);
     }
 
     // Автоматически выбираем размер, если он единственный и в наличии
     if (product.sizes.length === 1) {
-      const size = product.sizes[0]
-      const sizeValue = typeof size === 'string' ? size : size.value
-      const inStock = typeof size === 'string' ? true : size.inStock
+      const size = product.sizes[0];
+      const sizeValue = typeof size === "string" ? size : size.value;
+      const inStock = typeof size === "string" ? true : size.inStock;
 
       if (inStock) {
-        setSelectedSize(sizeValue)
+        setSelectedSize(sizeValue);
       }
     }
 
     // Автоматически выбираем вариант, если он единственный
     if (product.variants.length === 1) {
-      setSelectedVariant(product.variants[0])
+      setSelectedVariant(product.variants[0]);
     }
-  }, [product.colors, product.sizes, product.variants])
+  }, [product.colors, product.sizes, product.variants]);
 
   // Автоматический выбор варианта на основе выбранных цвета и размера
   useEffect(() => {
     // Ищем вариант, который соответствует выбранным атрибутам
     const findMatchingVariant = () => {
-      return product.variants.find(variant => {
+      return product.variants.find((variant) => {
         if (!variant.attributes) return false;
 
         let matchesColor = true;
@@ -71,26 +78,28 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
 
         // Проверяем цвет, если он выбран
         if (selectedColor) {
-          matchesColor = variant.attributes.some(attr => {
+          matchesColor = variant.attributes.some((attr) => {
             const optionName = attr.option.toLowerCase();
             const attrValue = attr.value.toLowerCase();
             const selectedColorLower = selectedColor.toLowerCase();
 
             // Универсальная проверка для цветов (любое название атрибута, связанное с цветом)
-            const isColorAttribute = optionName.includes('цвет') || optionName.includes('color');
+            const isColorAttribute =
+              optionName.includes("цвет") || optionName.includes("color");
             return isColorAttribute && attrValue === selectedColorLower;
           });
         }
 
         // Проверяем размер, если он выбран
         if (selectedSize) {
-          matchesSize = variant.attributes.some(attr => {
+          matchesSize = variant.attributes.some((attr) => {
             const optionName = attr.option.toLowerCase();
             const attrValue = attr.value.toLowerCase();
             const selectedSizeLower = selectedSize.toLowerCase();
 
             // Универсальная проверка для размеров (любое название атрибута, связанное с размером)
-            const isSizeAttribute = optionName.includes('размер') || optionName.includes('size');
+            const isSizeAttribute =
+              optionName.includes("размер") || optionName.includes("size");
             return isSizeAttribute && attrValue === selectedSizeLower;
           });
         }
@@ -106,19 +115,23 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
     } else if (selectedColor || selectedSize) {
       // Если не нашли точное совпадение, но есть выбранные атрибуты,
       // ищем вариант с частичным совпадением
-      const partialMatch = product.variants.find(variant => {
+      const partialMatch = product.variants.find((variant) => {
         if (!variant.attributes) return false;
 
-        return variant.attributes.some(attr => {
+        return variant.attributes.some((attr) => {
           const optionName = attr.option.toLowerCase();
           const attrValue = attr.value.toLowerCase();
 
           if (selectedColor) {
-            const isColorAttribute = optionName.includes('цвет') || optionName.includes('color');
-            return isColorAttribute && attrValue === selectedColor.toLowerCase();
+            const isColorAttribute =
+              optionName.includes("цвет") || optionName.includes("color");
+            return (
+              isColorAttribute && attrValue === selectedColor.toLowerCase()
+            );
           }
           if (selectedSize) {
-            const isSizeAttribute = optionName.includes('размер') || optionName.includes('size');
+            const isSizeAttribute =
+              optionName.includes("размер") || optionName.includes("size");
             return isSizeAttribute && attrValue === selectedSize.toLowerCase();
           }
           return false;
@@ -131,49 +144,47 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
     }
   }, [selectedColor, selectedSize, product.variants]);
 
-
-
   // Логика цен: приоритет у варианта, затем salePrice, затем basePrice
   const currentPrice = selectedVariant
-    ? (selectedVariant.salePrice || selectedVariant.price)
-    : (product.salePrice || product.basePrice || 0)
+    ? selectedVariant.salePrice || selectedVariant.price
+    : product.salePrice || product.basePrice || 0;
 
-  const originalPrice = selectedVariant?.compareAtPrice || product.basePrice
+  const originalPrice = selectedVariant?.compareAtPrice || product.basePrice;
   // Рассчитываем скидку
-  const discountPercentage = originalPrice && currentPrice && originalPrice > currentPrice
-    ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
-    : 0
+  const discountPercentage =
+    originalPrice && currentPrice && originalPrice > currentPrice
+      ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
+      : 0;
 
-  const { addToCart, isPending } = useAddToCart()
+  const { addToCart, isPending } = useAddToCart();
 
   // Получаем URL изображений для галереи
-  const imageUrls = product.images.map(img => img.url)
-
-
+  const imageUrls = product.images.map((img) => img.url);
 
   // Функция для получения объекта цвета по имени
   const getColorObject = (colorName: string) => {
-    return product.colors.find(color =>
-      typeof color === 'string' ? color === colorName : color.name === colorName
-    )
-  }
+    return product.colors.find((color) =>
+      typeof color === "string"
+        ? color === colorName
+        : color.name === colorName,
+    );
+  };
 
   // Функция для получения объекта размера по значению
   const getSizeObject = (sizeValue: string) => {
-    return product.sizes.find(size =>
-      typeof size === 'string' ? size === sizeValue : size.value === sizeValue
-    )
-  }
+    return product.sizes.find((size) =>
+      typeof size === "string" ? size === sizeValue : size.value === sizeValue,
+    );
+  };
 
   // Функция для получения hex цвета
   const getColorHex = (colorName: string) => {
-    const colorObj = getColorObject(colorName)
-    if (typeof colorObj === 'object' && colorObj.hex) {
-      return colorObj.hex
+    const colorObj = getColorObject(colorName);
+    if (typeof colorObj === "object" && colorObj.hex) {
+      return colorObj.hex;
     }
-    return "#000000" // Дефолтный цвет
-  }
-
+    return "#000000"; // Дефолтный цвет
+  };
 
   return (
     <div className="grid lg:grid-cols-2 gap-6 sm:gap-12">
@@ -187,39 +198,57 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
         {/* Заголовок и цена */}
         <div className="space-y-3 sm:space-y-4">
           <div className="flex items-center gap-2">
-            {product.isNew && <Badge className="bg-black text-white text-xs sm:text-sm">Новинка</Badge>}
-            {discountPercentage > 0 && <Badge variant="destructive" className="text-xs sm:text-sm">-{discountPercentage}%</Badge>}
+            {product.isNew && (
+              <Badge className="bg-black text-white text-xs sm:text-sm">
+                Новинка
+              </Badge>
+            )}
+            {discountPercentage > 0 && (
+              <Badge variant="destructive" className="text-xs sm:text-sm">
+                -{discountPercentage}%
+              </Badge>
+            )}
           </div>
 
           <div>
-            <p className="text-muted-foreground mb-1 sm:mb-2 text-sm sm:text-base">{product.brand}</p>
-            <h1 className="font-playfair text-xl sm:text-2xl lg:text-3xl font-bold mb-3 sm:mb-4 leading-tight">{product.name}</h1>
+            <p className="text-muted-foreground mb-1 sm:mb-2 text-sm sm:text-base">
+              {product.brand}
+            </p>
+            <h1 className="font-playfair text-xl sm:text-2xl lg:text-3xl font-bold mb-3 sm:mb-4 leading-tight">
+              {product.name}
+            </h1>
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="flex items-center gap-2">
-              <span className="text-xl sm:text-2xl font-bold">{currentPrice.toLocaleString("ru-RU")} ₽</span>
+              <span className="text-xl sm:text-2xl font-bold">
+                {currentPrice.toLocaleString("ru-RU")} ₽
+              </span>
               {originalPrice && originalPrice > currentPrice && (
                 <span className="text-base sm:text-lg text-muted-foreground line-through">
                   {originalPrice.toLocaleString("ru-RU")} ₽
                 </span>
               )}
             </div>
-
           </div>
         </div>
 
         <Separator />
 
-
         {/* Выбор цвета */}
         {product.colors.length > 0 && (
           <div className="space-y-2 sm:space-y-3">
-            <h3 className="font-medium text-sm sm:text-base">Цвет: {selectedColor || "Выберите цвет"}</h3>
+            <h3 className="font-medium text-sm sm:text-base">
+              Цвет: {selectedColor || "Выберите цвет"}
+            </h3>
             <div className="flex gap-2">
               {product.colors.map((color) => {
-                const colorName = typeof color === 'string' ? color : color.name
-                const colorHex = typeof color === 'string' ? "#000000" : (color.hex || "#000000")
+                const colorName =
+                  typeof color === "string" ? color : color.name;
+                const colorHex =
+                  typeof color === "string"
+                    ? "#000000"
+                    : color.hex || "#000000";
 
                 return (
                   <button
@@ -229,7 +258,7 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
                     style={{ backgroundColor: colorHex }}
                     title={colorName}
                   />
-                )
+                );
               })}
             </div>
           </div>
@@ -239,30 +268,33 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
         {product.sizes.length > 0 && (
           <div className="space-y-2 sm:space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-medium text-sm sm:text-base">Размер: {selectedSize || "Выберите размер"}</h3>
+              <h3 className="font-medium text-sm sm:text-base">
+                Размер: {selectedSize || "Выберите размер"}
+              </h3>
               <SizeGuide />
             </div>
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
               {product.sizes.map((size) => {
-                const sizeName = typeof size === 'string' ? size : size.name
-                const sizeValue = typeof size === 'string' ? size : size.value
-                const inStock = typeof size === 'string' ? true : size.inStock
+                const sizeName = typeof size === "string" ? size : size.name;
+                const sizeValue = typeof size === "string" ? size : size.value;
+                const inStock = typeof size === "string" ? true : size.inStock;
 
                 return (
                   <button
                     key={sizeValue}
                     onClick={() => setSelectedSize(sizeValue)}
                     disabled={!inStock}
-                    className={`py-2 px-2 sm:px-4 border rounded-md text-xs sm:text-sm font-medium transition-colors ${selectedSize === sizeValue
-                      ? "border-black bg-black text-white"
-                      : inStock
-                        ? "border-gray-300 hover:border-gray-400"
-                        : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
-                      }`}
+                    className={`py-2 px-2 sm:px-4 border rounded-md text-xs sm:text-sm font-medium transition-colors ${
+                      selectedSize === sizeValue
+                        ? "border-black bg-black text-white"
+                        : inStock
+                          ? "border-gray-300 hover:border-gray-400"
+                          : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
+                    }`}
                   >
                     {sizeName}
                   </button>
-                )
+                );
               })}
             </div>
           </div>
@@ -279,17 +311,23 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
                 (product.colors.length > 0 && !selectedColor) ||
                 (product.sizes.length > 0 && !selectedSize)
               }
-              onClick={() => addToCart({
-                productId: product.id,
-                variantId: selectedVariant?.id,
-                quantity: 1,
-                attributes: {
-                  size: selectedSize,
-                  color: selectedColor,
-                }
-              })}
+              onClick={() =>
+                addToCart({
+                  productId: product.id,
+                  variantId: selectedVariant?.id,
+                  quantity: 1,
+                  attributes: {
+                    size: selectedSize,
+                    color: selectedColor,
+                  },
+                })
+              }
             >
-              {isPending ? <Loader2 className="animate-spin h-4 w-4 sm:h-5 sm:w-5" /> : "Добавить в корзину"}
+              {isPending ? (
+                <Loader2 className="animate-spin h-4 w-4 sm:h-5 sm:w-5" />
+              ) : (
+                "Добавить в корзину"
+              )}
             </Button>
             <FavoriteButton
               productId={product.id}
@@ -300,7 +338,11 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
               variant="outline"
               className="h-12 sm:h-14 w-12 sm:w-14 p-0"
             />
-            <Button size="lg" variant="outline" className="h-12 sm:h-14 w-12 sm:w-14 p-0">
+            <Button
+              size="lg"
+              variant="outline"
+              className="h-12 sm:h-14 w-12 sm:w-14 p-0"
+            >
               <Share2 className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
           </div>
@@ -327,9 +369,15 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
       <div className="lg:col-span-2 mt-8 sm:mt-12">
         <Tabs defaultValue="description" className="w-full">
           <TabsList className="grid w-full grid-cols-3 h-10 sm:h-12">
-            <TabsTrigger value="description" className="text-xs sm:text-sm">Описание</TabsTrigger>
-            <TabsTrigger value="details" className="text-xs sm:text-sm">Характеристики</TabsTrigger>
-            <TabsTrigger value="reviews" className="text-xs sm:text-sm">Отзывы ({product.reviewCount || 0})</TabsTrigger>
+            <TabsTrigger value="description" className="text-xs sm:text-sm">
+              Описание
+            </TabsTrigger>
+            <TabsTrigger value="details" className="text-xs sm:text-sm">
+              Характеристики
+            </TabsTrigger>
+            <TabsTrigger value="reviews" className="text-xs sm:text-sm">
+              Отзывы ({product.reviewCount || 0})
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="description" className="mt-4 sm:mt-6">
@@ -348,18 +396,31 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
               {/* Дополнительные характеристики */}
               {product.details && product.details.length > 0 && (
                 <div className="space-y-2 sm:space-y-3">
-                  <h3 className="font-medium text-sm sm:text-base">Дополнительная информация</h3>
+                  <h3 className="font-medium text-sm sm:text-base">
+                    Дополнительная информация
+                  </h3>
                   {product.details.map((detail, index) => (
-                    <div key={index} className="flex justify-between py-2 border-b border-gray-100 last:border-0 text-sm sm:text-base">
-                      <span className="text-muted-foreground">{detail.split(":")[0]}:</span>
-                      <span className="font-medium">{detail.split(":")[1]}</span>
+                    <div
+                      key={index}
+                      className="flex justify-between py-2 border-b border-gray-100 last:border-0 text-sm sm:text-base"
+                    >
+                      <span className="text-muted-foreground">
+                        {detail.split(":")[0]}:
+                      </span>
+                      <span className="font-medium">
+                        {detail.split(":")[1]}
+                      </span>
                     </div>
                   ))}
                 </div>
               )}
-              {(!product.attributes || Object.keys(product.attributes).length === 0) && (!product.details || product.details.length === 0) && (
-                <p className="text-muted-foreground text-sm sm:text-base">Характеристики не указаны</p>
-              )}
+              {(!product.attributes ||
+                Object.keys(product.attributes).length === 0) &&
+                (!product.details || product.details.length === 0) && (
+                  <p className="text-muted-foreground text-sm sm:text-base">
+                    Характеристики не указаны
+                  </p>
+                )}
             </div>
           </TabsContent>
 
@@ -376,5 +437,5 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
         </div>
       )}
     </div>
-  )
+  );
 }

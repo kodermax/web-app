@@ -1,5 +1,5 @@
-import Image from "next/image"
-import { companyInfo } from "@/data/company-info"
+import Image from "next/image";
+import { companyInfo } from "@/data/company-info";
 
 export default function StorySection() {
   return (
@@ -17,20 +17,24 @@ export default function StorySection() {
 
             <div className="space-y-4 text-muted-foreground leading-relaxed">
               <p>
-                {companyInfo.fullName} — это символ роскоши и изысканности, который уже более{" "}
-                {companyInfo.stats.yearsInBusiness} лет является эталоном высокой моды в России. Наш универмаг
-                предлагает лучшую подборку товаров и индивидуальный подход к каждому клиенту.
+                {companyInfo.fullName} — это символ роскоши и изысканности,
+                который уже более {companyInfo.stats.yearsInBusiness} лет
+                является эталоном высокой моды в России. Наш универмаг
+                предлагает лучшую подборку товаров и индивидуальный подход к
+                каждому клиенту.
               </p>
 
               <p>
-                Коллекции более {companyInfo.stats.brands} ведущих мировых брендов одежды, обуви, сумок и аксессуаров,
-                изысканных украшений и часов, а также парфюмерии и косметики.
+                Коллекции более {companyInfo.stats.brands} ведущих мировых
+                брендов одежды, обуви, сумок и аксессуаров, изысканных украшений
+                и часов, а также парфюмерии и косметики.
               </p>
 
               <p>
-                Мы обслуживаем клиентов в {companyInfo.stats.stores} бутиках и доставляем товары в{" "}
-                {companyInfo.stats.countries} стран мира, предоставляя безупречный сервис и гарантируя подлинность
-                каждого изделия.
+                Мы обслуживаем клиентов в {companyInfo.stats.stores} бутиках и
+                доставляем товары в {companyInfo.stats.countries} стран мира,
+                предоставляя безупречный сервис и гарантируя подлинность каждого
+                изделия.
               </p>
             </div>
 
@@ -53,5 +57,5 @@ export default function StorySection() {
         </div>
       </div>
     </section>
-  )
+  );
 }

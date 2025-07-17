@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { useState, useMemo } from "react"
-import { useTRPC } from "@/trpc/react"
-import { useQuery } from "@tanstack/react-query"
-import type { CatalogFilters } from "../types/catalog"
+import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { useTRPC } from "@/trpc/react";
+import type { CatalogFilters } from "../types/catalog";
 
 const initialFilters: CatalogFilters = {
   brands: [],
@@ -13,7 +13,7 @@ const initialFilters: CatalogFilters = {
   categories: [],
   inStock: false,
   onSale: false,
-}
+};
 
 // Адаптер для преобразования данных из tRPC в формат компонентов
 const adaptProductData = (product: any) => {
@@ -40,13 +40,17 @@ const adaptProductData = (product: any) => {
     tags: product.tags || [],
     features: product.features || [],
     attributes: product.attributes || {},
-  }
-}
+  };
+};
 
-export function useCatalogTRPC(category?: string, subcategory?: string, searchQuery?: string) {
-  const trpc = useTRPC()
-  const [filters, setFilters] = useState<CatalogFilters>(initialFilters)
-  const [sortBy, setSortBy] = useState("newest")
+export function useCatalogTRPC(
+  category?: string,
+  subcategory?: string,
+  searchQuery?: string,
+) {
+  const trpc = useTRPC();
+  const [filters, setFilters] = useState<CatalogFilters>(initialFilters);
+  const [sortBy, setSortBy] = useState("newest");
 
   // Создаем опции запроса для получения продуктов по категории
   const productsQueryOptions = trpc.products.getByCategory.queryOptions({
@@ -54,84 +58,89 @@ export function useCatalogTRPC(category?: string, subcategory?: string, searchQu
     limit: 100, // Увеличиваем лимит для получения всех продуктов
     offset: 0,
     sort: sortBy,
-  })
+  });
 
   // Используем useQuery для получения данных
   const { data, isPending, error } = useQuery({
     ...productsQueryOptions,
     enabled: true,
-  })
+  });
 
-  const products = data?.products || []
+  const products = data?.products || [];
 
   // Фильтруем и сортируем продукты
   const filteredProducts = useMemo(() => {
-    let filtered = products.map(adaptProductData)
+    let filtered = products.map(adaptProductData);
 
     // Фильтр по подкатегории (если нужен дополнительный фильтр)
     if (subcategory) {
-      filtered = filtered.filter((product) => 
-        product.description?.toLowerCase().includes(subcategory.toLowerCase())
-      )
+      filtered = filtered.filter((product) =>
+        product.description?.toLowerCase().includes(subcategory.toLowerCase()),
+      );
     }
 
     // Применяем пользовательские фильтры
     if (filters.brands.length > 0) {
-      filtered = filtered.filter((product) => 
-        filters.brands.includes(product.brand?.toLowerCase() || "")
-      )
+      filtered = filtered.filter((product) =>
+        filters.brands.includes(product.brand?.toLowerCase() || ""),
+      );
     }
 
     // Фильтр по наличию на складе
     if (filters.inStock) {
-      filtered = filtered.filter((product) => product.inStock !== false)
+      filtered = filtered.filter((product) => product.inStock !== false);
     }
 
     // Фильтр по скидкам
     if (filters.onSale) {
-      filtered = filtered.filter((product) => product.onSale)
+      filtered = filtered.filter((product) => product.onSale);
     }
 
     // Фильтр по цене
     if (filters.priceRange[0] > 0 || filters.priceRange[1] < 500000) {
       filtered = filtered.filter((product) => {
-        const price = product.salePrice || product.basePrice
-        return price >= filters.priceRange[0] && price <= filters.priceRange[1]
-      })
+        const price = product.salePrice || product.basePrice;
+        return price >= filters.priceRange[0] && price <= filters.priceRange[1];
+      });
     }
 
-    return filtered
-  }, [products, category, subcategory, filters, sortBy])
+    return filtered;
+  }, [products, category, subcategory, filters, sortBy]);
 
   const updateFilter = (filterType: keyof CatalogFilters, value: any) => {
     setFilters((prev) => ({
       ...prev,
       [filterType]: value,
-    }))
-  }
+    }));
+  };
 
   const clearFilters = () => {
-    setFilters(initialFilters)
-  }
+    setFilters(initialFilters);
+  };
 
-  const removeFilter = (filterType: keyof CatalogFilters, value: string | boolean) => {
+  const removeFilter = (
+    filterType: keyof CatalogFilters,
+    value: string | boolean,
+  ) => {
     if (filterType === "priceRange") {
       setFilters((prev) => ({
         ...prev,
         priceRange: [0, 500000],
-      }))
+      }));
     } else if (filterType === "inStock" || filterType === "onSale") {
       setFilters((prev) => ({
         ...prev,
         [filterType]: false,
-      }))
+      }));
     } else {
       setFilters((prev) => ({
         ...prev,
-        [filterType]: (prev[filterType] as string[]).filter((item) => item !== value),
-      }))
+        [filterType]: (prev[filterType] as string[]).filter(
+          (item) => item !== value,
+        ),
+      }));
     }
-  }
+  };
 
   return {
     filters,
@@ -143,5 +152,5 @@ export function useCatalogTRPC(category?: string, subcategory?: string, searchQu
     removeFilter,
     isPending,
     error,
-  }
-} 
+  };
+}

@@ -1,8 +1,7 @@
-
-import Footer from "@/components/footer"
-import { ProfileLayout } from "@/features/user-auth/components/profile-layout"
-import { ProfileOverview } from "@/features/user-auth/components/profile-overview"
-import { AuthGuard } from "@/features/user-auth/components/auth-guard"
+import Footer from "@/components/footer";
+import { AuthGuard } from "@/features/user-auth/components/auth-guard";
+import { ProfileLayout } from "@/features/user-auth/components/profile-layout";
+import { ProfileOverview } from "@/features/user-auth/components/profile-overview";
 
 export default function ProfilePage() {
   return (
@@ -16,5 +15,5 @@ export default function ProfilePage() {
         <Footer />
       </div>
     </AuthGuard>
-  )
+  );
 }

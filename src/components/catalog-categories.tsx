@@ -1,34 +1,45 @@
-"use client"
+"use client";
 
-import Image from "next/image"
-import Link from "next/link"
-import { Card, CardContent } from "@qco/ui/components/card"
-import { Badge } from "@qco/ui/components/badge"
+import { Badge } from "@qco/ui/components/badge";
+import { Card, CardContent } from "@qco/ui/components/card";
+import Image from "next/image";
+import Link from "next/link";
 
 interface CategoryItem {
-  id: string
-  name: string
-  slug: string
-  image: string
-  description?: string
-  itemCount?: number
-  isNew?: boolean
+  id: string;
+  name: string;
+  slug: string;
+  image: string;
+  description?: string;
+  itemCount?: number;
+  isNew?: boolean;
 }
 
 interface CatalogCategoriesProps {
-  title: string
-  description?: string
-  categories: CategoryItem[]
-  basePath: string
+  title: string;
+  description?: string;
+  categories: CategoryItem[];
+  basePath: string;
 }
 
-export default function CatalogCategories({ title, description, categories, basePath }: CatalogCategoriesProps) {
+export default function CatalogCategories({
+  title,
+  description,
+  categories,
+  basePath,
+}: CatalogCategoriesProps) {
   return (
     <div className="space-y-8">
       {/* Header */}
       <div className="text-center space-y-4">
-        <h1 className="font-playfair text-3xl md:text-4xl font-bold">{title}</h1>
-        {description && <p className="text-muted-foreground text-lg max-w-2xl mx-auto">{description}</p>}
+        <h1 className="font-playfair text-3xl md:text-4xl font-bold">
+          {title}
+        </h1>
+        {description && (
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+            {description}
+          </p>
+        )}
       </div>
 
       {/* Categories Grid */}
@@ -50,14 +61,26 @@ export default function CatalogCategories({ title, description, categories, base
 
                   {/* Badges */}
                   <div className="absolute top-3 left-3 flex flex-col gap-2">
-                    {category.isNew && <Badge className="bg-black text-white">Новинка</Badge>}
+                    {category.isNew && (
+                      <Badge className="bg-black text-white">Новинка</Badge>
+                    )}
                   </div>
 
                   {/* Content */}
                   <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-                    <h3 className="font-semibold text-lg mb-1">{category.name}</h3>
-                    {category.description && <p className="text-sm text-white/80 mb-2">{category.description}</p>}
-                    {category.itemCount && <p className="text-xs text-white/70">{category.itemCount} товаров</p>}
+                    <h3 className="font-semibold text-lg mb-1">
+                      {category.name}
+                    </h3>
+                    {category.description && (
+                      <p className="text-sm text-white/80 mb-2">
+                        {category.description}
+                      </p>
+                    )}
+                    {category.itemCount && (
+                      <p className="text-xs text-white/70">
+                        {category.itemCount} товаров
+                      </p>
+                    )}
                   </div>
                 </div>
               </CardContent>
@@ -66,5 +89,5 @@ export default function CatalogCategories({ title, description, categories, base
         ))}
       </div>
     </div>
-  )
+  );
 }

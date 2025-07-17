@@ -1,4 +1,4 @@
-import { Skeleton } from "@qco/ui/components/skeleton"
+import { Skeleton } from "@qco/ui/components/skeleton";
 
 function ProductSkeleton() {
   return (
@@ -7,15 +7,15 @@ function ProductSkeleton() {
       <div className="aspect-square w-full overflow-hidden rounded-lg bg-gray-100">
         <Skeleton className="h-full w-full" />
       </div>
-      
+
       {/* Content skeleton */}
       <div className="mt-4 space-y-2">
         {/* Brand skeleton */}
         <Skeleton className="h-3 w-16" />
-        
+
         {/* Title skeleton */}
         <Skeleton className="h-4 w-full" />
-        
+
         {/* Price skeleton */}
         <div className="flex items-center gap-2">
           <Skeleton className="h-4 w-16" />
@@ -23,7 +23,7 @@ function ProductSkeleton() {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
@@ -33,7 +33,7 @@ export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
         <ProductSkeleton key={index} />
       ))}
     </div>
-  )
+  );
 }
 
 export function ProductRowSkeleton({ count = 10 }: { count?: number }) {
@@ -45,7 +45,7 @@ export function ProductRowSkeleton({ count = 10 }: { count?: number }) {
         </div>
       ))}
     </div>
-  )
+  );
 }
 
-export { ProductSkeleton } 
+export { ProductSkeleton };
