@@ -9,7 +9,7 @@ export function useCartCount() {
   const { sessionId, cartId } = useCartSession();
 
   // Создаем опции запроса для получения корзины
-  const cartQueryOptions = trpc.cart.get.queryOptions({
+  const cartQueryOptions = trpc.cart.getCart.queryOptions({
     sessionId,
     cartId,
   });
@@ -31,7 +31,7 @@ export function useCartCountSafe() {
   const { sessionId, cartId } = useCartSession();
 
   // Создаем опции запроса для получения корзины
-  const cartQueryOptions = trpc.cart.get.queryOptions({
+  const cartQueryOptions = trpc.cart.getCart.queryOptions({
     sessionId,
     cartId,
   });
