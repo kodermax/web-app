@@ -121,6 +121,7 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
         {/* Tabs */}
         <div className="flex items-center gap-8 mb-8">
           <button
+            type="button"
             onClick={() => setActiveTab("history")}
             className={`text-sm font-medium pb-2 border-b-2 transition-colors ${activeTab === "history"
               ? "text-black border-black"
@@ -130,6 +131,7 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
             ИСТОРИЯ
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab("popular")}
             className={`text-sm font-medium pb-2 border-b-2 transition-colors ${activeTab === "popular"
               ? "text-black border-black"
@@ -164,7 +166,8 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
               <div className="space-y-2">
                 {recentSearchesList.map((search, index) => (
                   <button
-                    key={index}
+                    type="button"
+                    key={`recent-search-${search}-${index}`}
                     onClick={() => handleSearch(search)}
                     className="flex items-center gap-3 w-full p-2 text-left hover:bg-gray-50 rounded-lg transition-colors"
                   >
@@ -185,7 +188,8 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
               <div className="space-y-2">
                 {popularSearches.map((search, index) => (
                   <button
-                    key={index}
+                    type="button"
+                    key={`popular-search-${search}-${index}`}
                     onClick={() => handleSearch(search)}
                     className="flex items-center gap-3 w-full p-2 text-left hover:bg-gray-50 rounded-lg transition-colors"
                   >

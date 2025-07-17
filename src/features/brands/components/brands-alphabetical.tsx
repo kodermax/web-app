@@ -36,16 +36,16 @@ export function BrandsAlphabetical({
         <div className="bg-gray-50 rounded-lg p-6">
           <Skeleton className="h-6 w-48 mx-auto mb-4" />
           <div className="flex flex-wrap gap-2 justify-center">
-            {Array.from({ length: 10 }).map((_, index) => (
-              <Skeleton key={index} className="w-10 h-10 rounded-md" />
+            {Array.from({ length: 10 }, (_, index) => (
+              <Skeleton key={`alphabet-skeleton-${index}`} className="w-10 h-10 rounded-md" />
             ))}
           </div>
         </div>
 
         {/* Skeleton для брендов */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-          {Array.from({ length: 12 }).map((_, index) => (
-            <Skeleton key={index} className="h-20 rounded-lg" />
+          {Array.from({ length: 12 }, (_, index) => (
+            <Skeleton key={`brand-skeleton-${index}`} className="h-20 rounded-lg" />
           ))}
         </div>
       </div>

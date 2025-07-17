@@ -8,8 +8,8 @@ export function CategoryMenu() {
   if (isLoading) {
     return (
       <div className="space-y-2">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-4 w-24" />
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={`category-menu-skeleton-${i}`} className="h-4 w-24" />
         ))}
       </div>
     );

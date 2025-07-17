@@ -37,7 +37,7 @@ export default function BlogList() {
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {Array.from({ length: 6 }).map((_, i) => (
+          {Array.from({ length: 6 }, (_, i) => (
             <div key={`blog-skeleton-${i}`} className="animate-pulse">
               <div className="aspect-[16/9] bg-gray-200 rounded-lg mb-4" />
               <div className="h-6 bg-gray-200 rounded mb-2" />

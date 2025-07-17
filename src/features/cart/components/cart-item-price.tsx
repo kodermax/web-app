@@ -57,7 +57,7 @@ export function CartItemPrice({
           typeof variant.compareAtPrice === "string"
             ? Number.parseFloat(variant.compareAtPrice)
             : variant.compareAtPrice;
-        comparePrice = isNaN(compareAtPrice) ? null : compareAtPrice;
+        comparePrice = Number.isNaN(compareAtPrice) ? null : compareAtPrice;
       } else if (variantPrice && variantPrice > variantSalePrice) {
         // Если нет compareAtPrice, но есть обычная цена выше salePrice, используем её как старую цену
         comparePrice = variantPrice;
@@ -70,7 +70,7 @@ export function CartItemPrice({
           typeof variant.compareAtPrice === "string"
             ? Number.parseFloat(variant.compareAtPrice)
             : variant.compareAtPrice;
-        comparePrice = isNaN(compareAtPrice) ? null : compareAtPrice;
+        comparePrice = Number.isNaN(compareAtPrice) ? null : compareAtPrice;
       }
     } else {
       // Если у варианта нет цены, используем цену продукта
@@ -114,7 +114,7 @@ export function CartItemPrice({
       // Если нет цен продукта, используем сохраненную цену
       const basePrice =
         typeof price === "string" ? Number.parseFloat(price) : price;
-      actualPrice = isNaN(basePrice) ? 0 : basePrice;
+      actualPrice = Number.isNaN(basePrice) ? 0 : basePrice;
     }
   }
 
@@ -122,7 +122,7 @@ export function CartItemPrice({
 
   // Проверяем, что цены валидны перед форматированием
   const formatPrice = (price: number): string => {
-    if (isNaN(price) || price === null || price === undefined) {
+    if (Number.isNaN(price) || price === null || price === undefined) {
       return "0 ₽";
     }
     return `${price.toLocaleString("ru-RU")} ₽`;

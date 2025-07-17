@@ -72,7 +72,7 @@ export function CartItemOptions({
     return (
       <div className="flex flex-wrap gap-2 text-sm">
         {Object.entries(attributes).map(([key, value], index) => (
-          <Badge key={index} variant="outline" className="text-xs">
+          <Badge key={`${key}-${value}-${index}`} variant="outline" className="text-xs">
             {key}: {value}
           </Badge>
         ))}

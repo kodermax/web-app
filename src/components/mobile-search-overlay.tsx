@@ -62,7 +62,7 @@ export default function MobileSearchOverlay({
               {recentSearches.map((search, index) => (
                 <button
                   type="button"
-                  key={`recent-search-${index}`}
+                  key={`recent-search-${search}-${index}`}
                   onClick={() => setSearchQuery(search)}
                   className="flex items-center justify-between w-full p-2 text-left hover:bg-gray-50 rounded-lg"
                 >
@@ -86,7 +86,7 @@ export default function MobileSearchOverlay({
             {trendingSearches.map((search, index) => (
               <button
                 type="button"
-                key={`trending-search-${index}`}
+                key={`trending-search-${search}-${index}`}
                 onClick={() => setSearchQuery(search)}
                 className="px-3 py-2 bg-gray-100 text-sm rounded-full hover:bg-gray-200 transition-colors"
               >

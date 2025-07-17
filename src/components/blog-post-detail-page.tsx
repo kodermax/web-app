@@ -99,6 +99,7 @@ export default function BlogPostDetailPage({ post }: BlogPostDetailPageProps) {
       {/* eslint-disable-next-line react/no-danger */}
       <div
         className="prose prose-lg max-w-none"
+        // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: post.contentHtml }}
       />
 

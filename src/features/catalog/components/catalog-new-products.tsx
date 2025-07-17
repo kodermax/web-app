@@ -26,8 +26,8 @@ export function CatalogNewProducts() {
       <div className="mb-8">
         <h2 className="text-xl font-semibold mb-4">Новинки</h2>
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-8">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="space-y-4">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={`new-product-skeleton-${i}`} className="space-y-4">
               <Skeleton className="aspect-[3/4] w-full rounded-lg" />
               <div className="space-y-2">
                 <Skeleton className="h-4 w-3/4" />

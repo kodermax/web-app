@@ -14,9 +14,9 @@ export function CatalogCategories() {
       <div className="mb-8">
         <h2 className="text-xl font-semibold mb-4">Категории</h2>
         <div className="grid md:grid-cols-4 gap-4">
-          {Array.from({ length: 4 }).map((_, i) => (
+          {Array.from({ length: 4 }, (_, i) => (
             <Card
-              key={i}
+              key={`category-skeleton-${i}`}
               className="hover:shadow-lg transition-shadow cursor-pointer"
             >
               <CardContent className="p-4">

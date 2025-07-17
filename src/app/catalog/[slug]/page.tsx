@@ -92,7 +92,7 @@ function CategoryPageSkeleton() {
 
         <div className="lg:col-span-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-            {Array.from({ length: 9 }).map((_, i) => (
+            {Array.from({ length: 9 }, (_, i) => (
               <Skeleton key={`skeleton-product-${i}`} className="h-96 w-full" />
             ))}
           </div>

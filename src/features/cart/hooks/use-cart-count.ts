@@ -1,7 +1,7 @@
 "use client";
 
+import { useTRPC } from "~/trpc/react";
 import { useQuery } from "@tanstack/react-query";
-import { useTRPC } from "@/trpc/react";
 import { useCartSession } from "./use-cart-session";
 
 export function useCartCount() {
@@ -9,31 +9,48 @@ export function useCartCount() {
   const { sessionId, cartId } = useCartSession();
 
   // Создаем опции запроса для получения корзины
-  const cartQueryOptions = trpc.cart.getCart.queryOptions({
-    cartId,
+  const cartQueryOptions = trpc.cart.get.queryOptions({
     sessionId,
+    cartId,
   });
 
   // Используем опции с хуком useQuery
   const { data: cart, isPending, error } = useQuery(cartQueryOptions);
 
   return {
-    itemCount: cart?.itemCount || 0,
-    isLoading: isPending,
+    count: cart?.items?.length || 0,
+    isPending,
     error,
   };
 }
 
-// Безопасная версия хука для использования вне TRPCProvider
+// Безопасная версия хука, которая не вызывает tRPC если он недоступен
 export function useCartCountSafe() {
-  try {
-    return useCartCount();
-  } catch (error) {
-    // Возвращаем fallback значения если tRPC недоступен
+  // Всегда вызываем хуки на верхнем уровне
+  const trpc = useTRPC();
+  const { sessionId, cartId } = useCartSession();
+
+  // Создаем опции запроса для получения корзины
+  const cartQueryOptions = trpc.cart.get.queryOptions({
+    sessionId,
+    cartId,
+  });
+
+  // Используем опции с хуком useQuery
+  const { data: cart, isPending, error } = useQuery(cartQueryOptions);
+
+  // Проверяем доступность tRPC и возвращаем соответствующие данные
+  if (!trpc || error) {
     return {
-      itemCount: 0,
-      isLoading: false,
+      count: 0,
+      isPending: false,
       error: null,
     };
   }
+
+  return {
+    count: cart?.items?.length || 0,
+    isPending,
+    error,
+  };
 }

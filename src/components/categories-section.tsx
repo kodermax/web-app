@@ -34,7 +34,7 @@ export default function CategoriesSection() {
             </p>
           </div>
           <div className="grid grid-cols-3 md:grid-cols-6 gap-4 py-0">
-            {Array.from({ length: 6 }).map((_, index) => (
+            {Array.from({ length: 6 }, (_, index) => (
               <div
                 key={`category-skeleton-${index}`}
                 className="aspect-[3/2] bg-gray-200 rounded-lg animate-pulse"

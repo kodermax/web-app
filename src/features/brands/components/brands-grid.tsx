@@ -24,7 +24,7 @@ export function BrandsGrid({
         <div
           className={`hidden md:grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-x-8 gap-y-12 items-center justify-items-center ${className}`}
         >
-          {Array.from({ length: 12 }).map((_, index) => (
+          {Array.from({ length: 12 }, (_, index) => (
             <div
               key={`desktop-brand-skeleton-${index}`}
               className="w-full h-20 flex items-center justify-center p-4 rounded-lg"
@@ -37,7 +37,7 @@ export function BrandsGrid({
         {/* Mobile Skeleton */}
         <div className="md:hidden">
           <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide -mx-4 px-4">
-            {Array.from({ length: 9 }).map((_, index) => (
+            {Array.from({ length: 9 }, (_, index) => (
               <div
                 key={`mobile-brand-skeleton-${index}`}
                 className="flex-shrink-0 w-36 h-20 flex items-center justify-center p-3 rounded-lg"

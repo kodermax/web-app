@@ -12,7 +12,7 @@ function BrandsSkeleton() {
     <>
       {/* Desktop Grid Skeleton */}
       <div className="hidden md:grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-x-8 gap-y-12 items-center justify-items-center">
-        {Array.from({ length: 12 }).map((_, i) => (
+        {Array.from({ length: 12 }, (_, i) => (
           <div key={`desktop-skeleton-${i}`} className="w-full animate-pulse">
             <div className="relative w-full h-20 flex items-center justify-center p-4 rounded-lg bg-gray-100">
               <div className="bg-gray-200 rounded h-10 w-32" />
@@ -23,7 +23,7 @@ function BrandsSkeleton() {
       {/* Mobile Grid Skeleton */}
       <div className="md:hidden">
         <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide -mx-4 px-4">
-          {Array.from({ length: 9 }).map((_, i) => (
+          {Array.from({ length: 9 }, (_, i) => (
             <div key={`mobile-skeleton-${i}`} className="flex-shrink-0 w-36 animate-pulse">
               <div className="relative h-20 flex items-center justify-center p-3 rounded-lg bg-gray-100">
                 <div className="bg-gray-200 rounded h-8 w-24" />

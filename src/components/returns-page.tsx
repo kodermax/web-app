@@ -210,7 +210,7 @@ export default function ReturnsPage() {
           <CardContent>
             <div className="space-y-3">
               {nonReturnableItems.map((item, index) => (
-                <div key={`non-returnable-${index}`} className="flex items-start gap-3">
+                <div key={`non-returnable-${item}-${index}`} className="flex items-start gap-3">
                   <Badge variant="destructive" className="mt-0.5">
                     ✗
                   </Badge>
