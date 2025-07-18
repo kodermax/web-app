@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { FavoriteButton } from "@/features/favorites/components/favorite-button";
 import { useAddToCart } from "../hooks/use-add-to-cart";
 import { useProductBySlug } from "../hooks/use-product-by-slug";
+import { useProductAttributes } from "../hooks/use-product-attributes";
 import ProductImageGallery from "./product-image-gallery";
 import ProductReviews from "./product-reviews";
 import ProductSpecifications from "./product-specifications";
@@ -26,8 +27,9 @@ interface ProductDetailProps {
 
 export default function ProductDetail({ slug }: ProductDetailProps) {
   const { product, isLoading, error } = useProductBySlug(slug);
+  const { attributes, isLoading: isAttributesLoading } = useProductAttributes(slug);
 
-  if (isLoading) {
+  if (isLoading || isAttributesLoading) {
     return <div>Загрузка...</div>;
   }
   if (error || !product) {
@@ -284,13 +286,12 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
                     key={sizeValue}
                     onClick={() => setSelectedSize(sizeValue)}
                     disabled={!inStock}
-                    className={`py-2 px-2 sm:px-4 border rounded-md text-xs sm:text-sm font-medium transition-colors ${
-                      selectedSize === sizeValue
-                        ? "border-black bg-black text-white"
-                        : inStock
-                          ? "border-gray-300 hover:border-gray-400"
-                          : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
-                    }`}
+                    className={`py-2 px-2 sm:px-4 border rounded-md text-xs sm:text-sm font-medium transition-colors ${selectedSize === sizeValue
+                      ? "border-black bg-black text-white"
+                      : inStock
+                        ? "border-gray-300 hover:border-gray-400"
+                        : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
+                      }`}
                   >
                     {sizeName}
                   </button>
@@ -392,7 +393,10 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
           <TabsContent value="details" className="mt-4 sm:mt-6">
             <div className="space-y-4 sm:space-y-6">
               {/* Спецификации продукта */}
-              <ProductSpecifications specifications={product.attributes} />
+              <ProductSpecifications
+                specifications={product.attributes}
+                attributes={attributes}
+              />
               {/* Дополнительные характеристики */}
               {product.details && product.details.length > 0 && (
                 <div className="space-y-2 sm:space-y-3">
@@ -416,7 +420,8 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
               )}
               {(!product.attributes ||
                 Object.keys(product.attributes).length === 0) &&
-                (!product.details || product.details.length === 0) && (
+                (!product.details || product.details.length === 0) &&
+                (!attributes || attributes.length === 0) && (
                   <p className="text-muted-foreground text-sm sm:text-base">
                     Характеристики не указаны
                   </p>
