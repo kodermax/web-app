@@ -6,20 +6,19 @@ import { useTRPC } from "@/trpc/react";
 
 export function useCartCount() {
   const trpc = useTRPC();
-  const { sessionId, cartId } = useCartSession();
+  const { sessionId } = useCartSession();
 
   // Создаем опции запроса для получения корзины
   const cartQueryOptions = trpc.cart.getCart.queryOptions({
     sessionId,
-    cartId,
   });
 
   // Используем опции с хуком useQuery
   const { data: cart, isPending, error } = useQuery(cartQueryOptions);
 
   return {
-    count: cart?.items?.length || 0,
-    isPending,
+    itemCount: cart?.items?.length || 0,
+    isLoading: isPending,
     error,
   };
 }
@@ -28,29 +27,37 @@ export function useCartCount() {
 export function useCartCountSafe() {
   // Всегда вызываем хуки на верхнем уровне
   const trpc = useTRPC();
-  const { sessionId, cartId } = useCartSession();
+  const { sessionId } = useCartSession();
 
-  // Создаем опции запроса для получения корзины
-  const cartQueryOptions = trpc.cart.getCart.queryOptions({
-    sessionId,
-    cartId,
-  });
+  // Проверяем, есть ли sessionId для запроса
+  const hasSessionId = !!sessionId;
 
-  // Используем опции с хуком useQuery
-  const { data: cart, isPending, error } = useQuery(cartQueryOptions);
+  // Создаем опции запроса для получения корзины только если есть sessionId
+  const cartQueryOptions = hasSessionId
+    ? trpc.cart.getCart.queryOptions({
+      sessionId,
+    })
+    : null;
 
-  // Проверяем доступность tRPC и возвращаем соответствующие данные
-  if (!trpc || error) {
+  // Используем опции с хуком useQuery только если они есть
+  const { data: cart, isPending, error } = useQuery(
+    cartQueryOptions || { queryKey: ['cart', 'empty'], queryFn: () => null, enabled: false }
+  );
+
+  // Если нет sessionId или есть ошибка, возвращаем 0
+  if (!hasSessionId || error) {
     return {
-      count: 0,
-      isPending: false,
+      itemCount: 0,
+      isLoading: false,
       error: null,
     };
   }
 
+  const count = cart?.items?.length || 0;
+
   return {
-    count: cart?.items?.length || 0,
-    isPending,
+    itemCount: count,
+    isLoading: isPending,
     error,
   };
 }

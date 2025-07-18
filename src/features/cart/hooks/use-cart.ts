@@ -11,12 +11,11 @@ import { useCartSession } from "./use-cart-session";
 export function useCart() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const { sessionId, cartId, updateCartId } = useCartSession();
+  const { sessionId, updateCartId } = useCartSession();
 
   // Получение корзины с оптимизированными настройками кэширования
   const cartQueryOptions = trpc.cart.getCart.queryOptions(
     {
-      cartId,
       sessionId,
     },
     {
@@ -30,17 +29,17 @@ export function useCart() {
 
   // Обновляем cartId, если он изменился в ответе сервера
   useEffect(() => {
-    if (cart?.id && cart.id !== cartId) {
+    if (cart?.id) {
       updateCartId(cart.id);
     }
-  }, [cart?.id, cartId, updateCartId]);
+  }, [cart?.id, updateCartId]);
 
   // Добавление товара в корзину
   const addItemMutationOptions = trpc.cart.addItem.mutationOptions({
     onSuccess: (data) => {
       // Инвалидируем кэш корзины
       queryClient.invalidateQueries({
-        queryKey: trpc.cart.getCart.queryKey({ cartId, sessionId }),
+        queryKey: trpc.cart.getCart.queryKey({ sessionId }),
       });
 
       // Показываем уведомление об успехе
@@ -59,7 +58,7 @@ export function useCart() {
   const updateItemMutationOptions = trpc.cart.updateItem.mutationOptions({
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: trpc.cart.getCart.queryKey({ cartId, sessionId }),
+        queryKey: trpc.cart.getCart.queryKey({ sessionId }),
       });
     },
     onError: (error: TRPCClientErrorLike<AppRouter>) => {
@@ -75,7 +74,7 @@ export function useCart() {
   const removeItemMutationOptions = trpc.cart.removeItem.mutationOptions({
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: trpc.cart.getCart.queryKey({ cartId, sessionId }),
+        queryKey: trpc.cart.getCart.queryKey({ sessionId }),
       });
       toast.success("Товар удален из корзины");
     },
@@ -92,7 +91,7 @@ export function useCart() {
   const clearCartMutationOptions = trpc.cart.clearCart.mutationOptions({
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: trpc.cart.getCart.queryKey({ cartId, sessionId }),
+        queryKey: trpc.cart.getCart.queryKey({ sessionId }),
       });
       toast.success("Все товары удалены из корзины");
     },
@@ -124,14 +123,14 @@ export function useCart() {
       attributes?: Record<string, string>,
     ) => {
       addItem({
-        cartId,
+        sessionId,
         productId,
         quantity,
         variantId,
         attributes,
       });
     },
-    [addItem, cartId],
+    [addItem, sessionId],
   );
 
   const updateQuantity = useCallback(
@@ -185,10 +184,10 @@ export function useCartSafe() {
       shipping: 0,
       total: 0,
       itemCount: 0,
-      addToCart: () => {},
-      updateQuantity: () => {},
-      removeFromCart: () => {},
-      clearCart: () => {},
+      addToCart: () => { },
+      updateQuantity: () => { },
+      removeFromCart: () => { },
+      clearCart: () => { },
       isAddingItem: false,
       isUpdatingItem: false,
       isRemovingItem: false,
