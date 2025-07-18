@@ -9,7 +9,7 @@ import { useProductCategoryHierarchy } from "../hooks/use-product-category-hiera
 import ProductDetail from "./product-detail";
 
 interface ProductDetailPageProps {
-  slug: string;
+  slug?: string;
 }
 
 export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
@@ -98,7 +98,7 @@ export default function ProductDetailPage({ slug }: ProductDetailPageProps) {
   return (
     <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
       <Breadcrumbs items={getBreadcrumbItems()} />
-      <ProductDetail product={product} />
+      <ProductDetail product={product} slug={slug} />
     </div>
   );
 }

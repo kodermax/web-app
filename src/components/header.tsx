@@ -19,6 +19,7 @@ export default function Header() {
   }
 
   // Получаем активную корневую категорию для меню
+  // Хук всегда вызывается, но может вернуть null если productSlug не определен
   const activeRoot = useActiveRootCategory(productSlug);
 
   // Определяем активный пункт меню на основе pathname (для обычных страниц)

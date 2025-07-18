@@ -22,28 +22,23 @@ import RelatedProducts from "./related-products";
 import SizeGuide from "./size-guide";
 
 interface ProductDetailProps {
-  slug: string;
+  slug?: string;
 }
 
 export default function ProductDetail({ slug }: ProductDetailProps) {
   const { product, isLoading, error } = useProductBySlug(slug);
   const { attributes, isLoading: isAttributesLoading } = useProductAttributes(slug);
+  const { addToCart, isPending } = useAddToCart();
 
-  if (isLoading || isAttributesLoading) {
-    return <div>Загрузка...</div>;
-  }
-  if (error || !product) {
-    return <div>Ошибка загрузки продукта</div>;
-  }
-
+  // Все хуки useState должны быть в начале компонента
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [selectedColor, setSelectedColor] = useState<string>("");
-  const [selectedVariant, setSelectedVariant] = useState(
-    product.variants.find((v) => v.isDefault) || product.variants[0] || null,
-  );
+  const [selectedVariant, setSelectedVariant] = useState<any>(null);
 
-  // Автоматический выбор цвета и размера по умолчанию, если они единственные
+  // useEffect хуки также должны быть в начале, но с проверкой на product
   useEffect(() => {
+    if (!product) return;
+
     // Автоматически выбираем цвет, если он единственный
     if (product.colors.length === 1) {
       const color = product.colors[0];
@@ -66,10 +61,12 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
     if (product.variants.length === 1) {
       setSelectedVariant(product.variants[0]);
     }
-  }, [product.colors, product.sizes, product.variants]);
+  }, [product?.colors, product?.sizes, product?.variants]);
 
   // Автоматический выбор варианта на основе выбранных цвета и размера
   useEffect(() => {
+    if (!product) return;
+
     // Ищем вариант, который соответствует выбранным атрибутам
     const findMatchingVariant = () => {
       return product.variants.find((variant) => {
@@ -144,7 +141,21 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
         setSelectedVariant(partialMatch);
       }
     }
-  }, [selectedColor, selectedSize, product.variants]);
+  }, [selectedColor, selectedSize, product?.variants]);
+
+  if (isLoading || isAttributesLoading) {
+    return <div>Загрузка...</div>;
+  }
+  if (error || !product) {
+    return <div>Ошибка загрузки продукта</div>;
+  }
+
+  // Инициализируем selectedVariant после загрузки продукта
+  if (!selectedVariant) {
+    setSelectedVariant(
+      product.variants.find((v) => v.isDefault) || product.variants[0] || null,
+    );
+  }
 
   // Логика цен: приоритет у варианта, затем salePrice, затем basePrice
   const currentPrice = selectedVariant
@@ -157,8 +168,6 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
     originalPrice && currentPrice && originalPrice > currentPrice
       ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
       : 0;
-
-  const { addToCart, isPending } = useAddToCart();
 
   // Получаем URL изображений для галереи
   const imageUrls = product.images.map((img) => img.url);
