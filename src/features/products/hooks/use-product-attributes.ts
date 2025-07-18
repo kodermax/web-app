@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/react";
-import type { ProductAttribute } from "@qco/web-validators";
 
 export function useProductAttributes(slug?: string) {
     const trpc = useTRPC();
