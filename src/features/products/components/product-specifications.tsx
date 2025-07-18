@@ -4,21 +4,18 @@
 import type { ProductAttribute } from "@qco/web-validators";
 
 interface ProductSpecificationsProps {
-  specifications?: Record<string, string>;
   attributes?: ProductAttribute[];
   className?: string;
   description?: string;
 }
 
 export default function ProductSpecifications({
-  specifications,
   attributes,
   className,
   description,
 }: ProductSpecificationsProps) {
   // Если нет ни спецификаций, ни атрибутов, не отображаем компонент
-  if ((!specifications || Object.keys(specifications).length === 0) &&
-    (!attributes || attributes.length === 0)) {
+  if ((!attributes || attributes.length === 0)) {
     return null;
   }
 
@@ -47,17 +44,7 @@ export default function ProductSpecifications({
               </tr>
             ))}
 
-            {/* Отображаем старые спецификации, если они есть */}
-            {specifications && Object.entries(specifications).map(([key, value]) => (
-              <tr key={key} className="border-b border-gray-100 last:border-0">
-                <td className="py-2 px-3 text-muted-foreground capitalize text-xs sm:text-sm w-1/2">
-                  {key.replace(/([A-Z])/g, " $1").toLowerCase()}
-                </td>
-                <td className="py-2 px-3 font-medium text-xs sm:text-sm w-1/2">
-                  {value}
-                </td>
-              </tr>
-            ))}
+
           </tbody>
         </table>
       </div>
