@@ -38,8 +38,8 @@ interface Banner {
 
 interface Slide {
   id: string;
-  desktopImage: string;
-  mobileImage: string;
+  desktopImage: string | null;
+  mobileImage: string | null;
   title: string;
   subtitle: string;
   description: string;
@@ -50,9 +50,9 @@ interface Slide {
 }
 
 // Fallback слайды на случай, если баннеры не загружены
-const fallbackSlides = [
+const fallbackSlides: Slide[] = [
   {
-    id: 1,
+    id: "1",
     desktopImage:
       "/placeholder.svg?height=800&width=1200&text=Новая+коллекция+CHANEL",
     mobileImage:
@@ -67,7 +67,7 @@ const fallbackSlides = [
     secondaryLink: "/brands/chanel",
   },
   {
-    id: 2,
+    id: "2",
     desktopImage:
       "/placeholder.svg?height=800&width=1200&text=Эксклюзивные+сумки+HERMÈS",
     mobileImage:
@@ -82,7 +82,7 @@ const fallbackSlides = [
     secondaryLink: "/contact",
   },
   {
-    id: 3,
+    id: "3",
     desktopImage:
       "/placeholder.svg?height=800&width=1200&text=Мужская+коллекция+GUCCI",
     mobileImage:
@@ -315,8 +315,8 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
                   key={`slide-indicator-${slide.id}-${index}`}
                   onClick={() => goToSlide(index)}
                   className={`w-3 h-3 rounded-full transition-all duration-300 ${index === currentSlide
-                      ? "bg-white scale-110"
-                      : "bg-white/50 hover:bg-white/70"
+                    ? "bg-white scale-110"
+                    : "bg-white/50 hover:bg-white/70"
                     }`}
                 />
               ))}

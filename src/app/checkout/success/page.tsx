@@ -76,7 +76,7 @@ function CheckoutSuccessContent() {
     enabled: !!orderId,
   });
 
-  if (!orderId) {
+  if (!orderId || orderId.trim() === "") {
     return (
       <div className="min-h-screen">
         <main className="container mx-auto px-4 py-8">
@@ -84,14 +84,19 @@ function CheckoutSuccessContent() {
           <div className="flex flex-col items-center justify-center py-16">
             <div className="text-center">
               <h1 className="text-2xl font-bold text-gray-900 mb-4">
-                Заказ не найден
+                Номер заказа не указан
               </h1>
               <p className="text-gray-600 mb-8">
-                Не удалось найти информацию о заказе
+                В URL отсутствует номер заказа. Пожалуйста, проверьте ссылку или перейдите в раздел "Мои заказы".
               </p>
-              <Link href="/">
-                <Button>Вернуться на главную</Button>
-              </Link>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="/">
+                  <Button>Вернуться на главную</Button>
+                </Link>
+                <Link href="/profile/orders">
+                  <Button variant="outline">Мои заказы</Button>
+                </Link>
+              </div>
             </div>
           </div>
         </main>
@@ -120,6 +125,10 @@ function CheckoutSuccessContent() {
   }
 
   if (error || !order) {
+    const errorMessage = error?.message || "Не удалось загрузить информацию о заказе";
+    const isNotFound = error?.data?.code === "NOT_FOUND";
+    const isBadRequest = error?.data?.code === "BAD_REQUEST";
+
     return (
       <div className="min-h-screen">
         <main className="container mx-auto px-4 py-8">
@@ -127,14 +136,24 @@ function CheckoutSuccessContent() {
           <div className="flex flex-col items-center justify-center py-16">
             <div className="text-center">
               <h1 className="text-2xl font-bold text-gray-900 mb-4">
-                Ошибка загрузки
+                {isNotFound ? "Заказ не найден" : "Ошибка загрузки"}
               </h1>
               <p className="text-gray-600 mb-8">
-                Не удалось загрузить информацию о заказе
+                {isNotFound
+                  ? "Заказ с указанным номером не найден в системе. Возможно, заказ был удален или номер указан неверно."
+                  : isBadRequest
+                    ? "Неверный номер заказа. Пожалуйста, проверьте ссылку."
+                    : errorMessage
+                }
               </p>
-              <Link href="/">
-                <Button>Вернуться на главную</Button>
-              </Link>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="/">
+                  <Button>Вернуться на главную</Button>
+                </Link>
+                <Link href="/profile/orders">
+                  <Button variant="outline">Мои заказы</Button>
+                </Link>
+              </div>
             </div>
           </div>
         </main>
