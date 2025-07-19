@@ -86,6 +86,12 @@ export default function CatalogPageLayout({
     if (filters.onSale) count += 1;
     if (filters.priceRange[0] > 0 || filters.priceRange[1] < 1000000)
       count += 1;
+
+    // Добавляем подсчет активных атрибутов
+    Object.values(filters.attributes).forEach(values => {
+      if (values.length > 0) count += values.length;
+    });
+
     return count;
   };
 
@@ -237,6 +243,26 @@ export default function CatalogPageLayout({
             </Badge>
           )}
 
+          {/* Активные фильтры атрибутов */}
+          {Object.entries(filters.attributes).map(([attributeSlug, values]) =>
+            values.map((value) => (
+              <Badge
+                key={`${attributeSlug}-${value}`}
+                variant="secondary"
+                className="cursor-pointer"
+                onClick={() => {
+                  const newValues = values.filter((v) => v !== value);
+                  updateFilter("attributes", {
+                    ...filters.attributes,
+                    [attributeSlug]: newValues,
+                  });
+                }}
+              >
+                {value} ×
+              </Badge>
+            ))
+          )}
+
           <Button
             variant="ghost"
             size="sm"
@@ -261,6 +287,7 @@ export default function CatalogPageLayout({
             filters={filters}
             onFilterChange={updateFilter}
             onClearFilters={clearFilters}
+            categorySlug={category} // Передаем slug категории
           />
         </div>
 
@@ -315,6 +342,7 @@ export default function CatalogPageLayout({
               filters={filters}
               onFilterChange={updateFilter}
               onClearFilters={clearFilters}
+              categorySlug={category} // Передаем slug категории
             />
             <div className="pt-4">
               <Button

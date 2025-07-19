@@ -16,12 +16,15 @@ import { ChevronDown, X } from "lucide-react";
 import { useState } from "react";
 import { RangeSlider } from "@/components/ui/range-slider";
 import { useBrandsWithProducts } from "@/features/catalog/hooks/use-brands-with-products";
+import { useCategoryAttributes } from "../hooks/use-category-attributes";
+import DynamicAttributeFilter from "./dynamic-attribute-filter";
 import type { CatalogFilters } from "../types/catalog";
 
 interface ProductFiltersPanelProps {
   filters: CatalogFilters;
   onFilterChange: (filterType: keyof CatalogFilters, value: any) => void;
   onClearFilters: () => void;
+  categorySlug?: string; // Добавляем параметр категории
 }
 
 const sizes = [
@@ -64,6 +67,7 @@ export default function ProductFiltersPanel({
   filters,
   onFilterChange,
   onClearFilters,
+  categorySlug,
 }: ProductFiltersPanelProps) {
   const [openSections, setOpenSections] = useState<string[]>([
     "price",
@@ -72,6 +76,7 @@ export default function ProductFiltersPanel({
     "colors",
   ]);
   const { data: brands, isLoading: brandsLoading } = useBrandsWithProducts();
+  const { attributes, isLoading: attributesLoading } = useCategoryAttributes(categorySlug);
 
   const toggleSection = (section: string) => {
     setOpenSections((prev) =>
@@ -345,6 +350,43 @@ export default function ProductFiltersPanel({
           ))}
         </CollapsibleContent>
       </Collapsible>
+
+      <Separator />
+
+      {/* Динамические атрибуты */}
+      {attributes.length > 0 && (
+        <>
+          <Separator />
+          <div className="space-y-4">
+            <h3 className="font-semibold text-sm">Характеристики</h3>
+            {attributesLoading ? (
+              // Skeleton для загрузки атрибутов
+              Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <div className="space-y-1">
+                    {Array.from({ length: 2 }).map((_, j) => (
+                      <div key={j} className="flex items-center space-x-2">
+                        <Skeleton className="h-4 w-4" />
+                        <Skeleton className="h-4 w-20" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))
+            ) : (
+              attributes.map((attribute) => (
+                <DynamicAttributeFilter
+                  key={attribute.id}
+                  attribute={attribute}
+                  filters={filters}
+                  onFilterChange={onFilterChange}
+                />
+              ))
+            )}
+          </div>
+        </>
+      )}
 
       <Separator />
 

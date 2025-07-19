@@ -27,6 +27,8 @@ export interface CatalogFilters {
   categories: string[];
   inStock: boolean;
   onSale: boolean;
+  // Добавляем поддержку динамических атрибутов
+  attributes: Record<string, string[]>;
 }
 
 export interface SortOption {

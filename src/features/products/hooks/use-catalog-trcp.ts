@@ -13,6 +13,7 @@ const initialFilters: CatalogFilters = {
   categories: [],
   inStock: false,
   onSale: false,
+  attributes: {}, // Добавляем поддержку атрибутов
 };
 
 // Адаптер для преобразования данных из tRPC в формат компонентов
@@ -101,6 +102,24 @@ export function useCatalogTRPC(
       filtered = filtered.filter((product) => {
         const price = product.salePrice || product.basePrice;
         return price >= filters.priceRange[0] && price <= filters.priceRange[1];
+      });
+    }
+
+    // Фильтр по атрибутам
+    const activeAttributes = Object.entries(filters.attributes).filter(
+      ([_, values]) => values.length > 0
+    );
+
+    if (activeAttributes.length > 0) {
+      filtered = filtered.filter((product) => {
+        return activeAttributes.every(([attributeSlug, selectedValues]) => {
+          // Проверяем, есть ли у продукта значение для этого атрибута
+          const productAttributeValue = product.attributes?.[attributeSlug];
+          if (!productAttributeValue) return false;
+
+          // Проверяем, соответствует ли значение выбранным фильтрам
+          return selectedValues.includes(productAttributeValue);
+        });
       });
     }
 

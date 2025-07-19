@@ -33,16 +33,14 @@ export function useCartCountSafe() {
   const hasSessionId = !!sessionId;
 
   // Создаем опции запроса для получения корзины только если есть sessionId
-  const cartQueryOptions = hasSessionId
-    ? trpc.cart.getCart.queryOptions({
-      sessionId,
-    })
-    : null;
+  const cartQueryOptions = trpc.cart.getCart.queryOptions({
+    sessionId,
+  }, {
+    enabled: hasSessionId
+  })
 
   // Используем опции с хуком useQuery только если они есть
-  const { data: cart, isPending, error } = useQuery(
-    cartQueryOptions || { queryKey: ['cart', 'empty'], queryFn: () => null, enabled: false }
-  );
+  const { data: cart, isPending, error } = useQuery(cartQueryOptions);
 
   // Если нет sessionId или есть ошибка, возвращаем 0
   if (!hasSessionId || error) {
