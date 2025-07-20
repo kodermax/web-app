@@ -27,27 +27,12 @@ export function calculateActualPrice(item: any): PriceCalculationResult {
 
     if (variantSalePrice && variantSalePrice > 0) {
       actualPrice = variantSalePrice;
-      // Если есть compareAtPrice, используем его как старую цену
-      if (item.variant.compareAtPrice) {
-        const compareAtPrice =
-          typeof item.variant.compareAtPrice === "string"
-            ? Number.parseFloat(item.variant.compareAtPrice)
-            : item.variant.compareAtPrice;
-        comparePrice = isNaN(compareAtPrice) ? null : compareAtPrice;
-      } else if (variantPrice && variantPrice > variantSalePrice) {
-        // Если нет compareAtPrice, но есть обычная цена выше salePrice, используем её как старую цену
+      // Если есть обычная цена выше salePrice, используем её как старую цену
+      if (variantPrice && variantPrice > variantSalePrice) {
         comparePrice = variantPrice;
       }
     } else if (variantPrice && variantPrice > 0) {
       actualPrice = variantPrice;
-      // Если есть compareAtPrice, используем его как старую цену
-      if (item.variant.compareAtPrice) {
-        const compareAtPrice =
-          typeof item.variant.compareAtPrice === "string"
-            ? Number.parseFloat(item.variant.compareAtPrice)
-            : item.variant.compareAtPrice;
-        comparePrice = isNaN(compareAtPrice) ? null : compareAtPrice;
-      }
     } else {
       // Если у варианта нет цены, используем цену продукта
       const productSalePrice =

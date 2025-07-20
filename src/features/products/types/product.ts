@@ -41,11 +41,18 @@ export interface Product {
   variants: Array<{
     id: string;
     name: string;
-    sku: string;
+    sku: string | null;
+    barcode: string | null;
     price: number;
-    compareAtPrice: number | null;
     salePrice: number | null;
+    costPrice: number | null;
     stock: number;
+    minStock: number;
+    weight: number | null;
+    width: number | null;
+    height: number | null;
+    depth: number | null;
+    isActive: boolean;
     isDefault: boolean;
     attributes?: Array<{
       option: string;
