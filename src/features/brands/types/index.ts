@@ -24,9 +24,16 @@ export interface BrandDetailData {
   description: string;
   shortDescription?: string;
   logo?: string;
-  foundedYear?: number;
+  foundedYear?: string;
   countryOfOrigin?: string;
   isFeatured?: boolean;
+  website?: string;
+  email?: string;
+  phone?: string;
+  brandColor?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string[];
 }
 
 export interface BrandProductsData {
