@@ -16,34 +16,6 @@ const initialFilters: CatalogFilters = {
   attributes: {}, // Добавляем поддержку атрибутов
 };
 
-// Адаптер для преобразования данных из tRPC в формат компонентов
-const adaptProductData = (product: any) => {
-  return {
-    id: product.id,
-    name: product.name,
-    slug: product.slug,
-    description: product.description || "",
-    basePrice: product.basePrice || 0,
-    salePrice: product.salePrice,
-    onSale: product.salePrice && product.salePrice < (product.basePrice || 0),
-    image: product.image,
-    images: product.images || [],
-    category: product.category || "",
-    brand: product.brand || "",
-    rating: product.rating || 0,
-    reviewCount: product.reviewCount || 0,
-    isNew: product.isNew || false,
-    isBestseller: product.isBestseller || false,
-    inStock: product.stock > 0,
-    variants: product.variants || [],
-    colors: product.colors || [],
-    sizes: product.sizes || [],
-    tags: product.tags || [],
-    features: product.features || [],
-    attributes: product.attributes || {},
-  };
-};
-
 export function useCatalogTRPC(
   category?: string,
   subcategory?: string,
@@ -51,27 +23,33 @@ export function useCatalogTRPC(
 ) {
   const trpc = useTRPC();
   const [filters, setFilters] = useState<CatalogFilters>(initialFilters);
-  const [sortBy, setSortBy] = useState("newest");
+  const [sortBy, setSortBy] = useState<"newest" | "price-asc" | "price-desc" | "name-asc" | "name-desc" | "popular">("newest");
 
-  // Создаем опции запроса для получения продуктов по категории
+  // Создаем опции запроса для получения продуктов по категории с фильтрами
   const productsQueryOptions = trpc.products.getByCategory.queryOptions({
     categorySlug: category || "all",
     limit: 100, // Увеличиваем лимит для получения всех продуктов
     offset: 0,
     sort: sortBy,
+    filters: {
+      brands: filters.brands.length > 0 ? filters.brands : undefined,
+      priceRange: (filters.priceRange[0] > 0 || filters.priceRange[1] < 500000) ? filters.priceRange : undefined,
+      sizes: filters.sizes.length > 0 ? filters.sizes : undefined,
+      colors: filters.colors.length > 0 ? filters.colors : undefined,
+      inStock: filters.inStock || undefined,
+      onSale: filters.onSale || undefined,
+      attributes: Object.keys(filters.attributes).length > 0 ? filters.attributes : undefined,
+    },
   });
 
   // Используем useQuery для получения данных
-  const { data, isPending, error } = useQuery({
-    ...productsQueryOptions,
-    enabled: true,
-  });
+  const { data, isPending, error } = useQuery(productsQueryOptions);
 
   const products = data?.products || [];
 
-  // Фильтруем и сортируем продукты
+  // Просто фильтруем по подкатегории, если нужно
   const filteredProducts = useMemo(() => {
-    let filtered = products.map(adaptProductData);
+    let filtered = products;
 
     // Фильтр по подкатегории (если нужен дополнительный фильтр)
     if (subcategory) {
@@ -80,51 +58,8 @@ export function useCatalogTRPC(
       );
     }
 
-    // Применяем пользовательские фильтры
-    if (filters.brands.length > 0) {
-      filtered = filtered.filter((product) =>
-        filters.brands.includes(product.brand?.toLowerCase() || ""),
-      );
-    }
-
-    // Фильтр по наличию на складе
-    if (filters.inStock) {
-      filtered = filtered.filter((product) => product.inStock !== false);
-    }
-
-    // Фильтр по скидкам
-    if (filters.onSale) {
-      filtered = filtered.filter((product) => product.onSale);
-    }
-
-    // Фильтр по цене
-    if (filters.priceRange[0] > 0 || filters.priceRange[1] < 500000) {
-      filtered = filtered.filter((product) => {
-        const price = product.salePrice || product.basePrice;
-        return price >= filters.priceRange[0] && price <= filters.priceRange[1];
-      });
-    }
-
-    // Фильтр по атрибутам
-    const activeAttributes = Object.entries(filters.attributes).filter(
-      ([_, values]) => values.length > 0
-    );
-
-    if (activeAttributes.length > 0) {
-      filtered = filtered.filter((product) => {
-        return activeAttributes.every(([attributeSlug, selectedValues]) => {
-          // Проверяем, есть ли у продукта значение для этого атрибута
-          const productAttributeValue = product.attributes?.[attributeSlug];
-          if (!productAttributeValue) return false;
-
-          // Проверяем, соответствует ли значение выбранным фильтрам
-          return selectedValues.includes(productAttributeValue);
-        });
-      });
-    }
-
     return filtered;
-  }, [products, category, subcategory, filters, sortBy]);
+  }, [products, subcategory]);
 
   const updateFilter = (filterType: keyof CatalogFilters, value: any) => {
     setFilters((prev) => ({
