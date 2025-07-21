@@ -1,17 +1,9 @@
 "use server";
 
 import webpush from "web-push";
-import { env } from "../env";
 
-if (!env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) {
-  throw new Error("VAPID keys are required");
-}
 
-webpush.setVapidDetails(
-  "mailto:info@eleganter.shop",
-  env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
-  env.VAPID_PRIVATE_KEY,
-);
+
 
 let subscription: webpush.PushSubscription | null = null;
 
