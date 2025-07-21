@@ -36,7 +36,7 @@ export function useAddToCart() {
 
   const addToCart = (params: AddToCartParams) => {
     mutate({
-      cartId,
+      sessionId: sessionId || undefined,
       productId: params.productId,
       variantId: params.variantId,
       quantity: params.quantity || 1,

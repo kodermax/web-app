@@ -123,7 +123,7 @@ export function useCart() {
       attributes?: Record<string, string>,
     ) => {
       addItem({
-        sessionId,
+        sessionId: sessionId || undefined,
         productId,
         quantity,
         variantId,
