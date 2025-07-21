@@ -4,15 +4,15 @@ import { Card, CardContent } from "@qco/ui/components/card";
 import { Skeleton } from "@qco/ui/components/skeleton";
 import Image from "next/image";
 import Link from "next/link";
-import { useCategoriesWithProducts } from "../hooks/use-categories-with-products";
+import { useRootCategories } from "../hooks/use-categories-with-products";
 
 export function CatalogCategories() {
-  const { data: categories, isLoading } = useCategoriesWithProducts();
+  const { data: categories, isLoading } = useRootCategories();
 
   if (isLoading) {
     return (
       <div className="mb-8">
-        <h2 className="text-xl font-semibold mb-4">Категории</h2>
+        <h2 className="text-xl font-semibold mb-4">Основные категории</h2>
         <div className="grid md:grid-cols-4 gap-4">
           {Array.from({ length: 4 }, (_, i) => (
             <Card
@@ -37,16 +37,16 @@ export function CatalogCategories() {
 
   return (
     <div className="mb-8">
-      <h2 className="text-xl font-semibold mb-4">Категории</h2>
+      <h2 className="text-xl font-semibold mb-4">Основные категории</h2>
       <div className="grid md:grid-cols-4 gap-4">
-        {categories.map((category) => (
+        {categories.slice(0, 4).map((category) => (
           <Link key={category.id} href={`/catalog/${category.slug}`}>
             <Card className="hover:shadow-lg transition-shadow cursor-pointer">
               <CardContent className="p-4">
                 <div className="relative aspect-square bg-gray-100 rounded-lg overflow-hidden mb-3">
-                  {category.imageUrl && (
+                  {category.image?.url && (
                     <Image
-                      src={category.imageUrl}
+                      src={category.image.url}
                       alt={category.name}
                       fill
                       className="object-cover"
