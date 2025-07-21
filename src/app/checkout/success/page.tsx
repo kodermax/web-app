@@ -24,9 +24,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import React from "react";
 import Breadcrumbs from "@/components/breadcrumbs";
 import Footer from "@/components/footer";
 import { useTRPC } from "@/trpc/react";
+import { debugOrder } from "@/features/orders/debug-order";
+import { testOrderLookup } from "@/features/orders/test-order";
 
 function CheckoutSuccessFallback() {
   const breadcrumbItems = [
@@ -75,6 +78,14 @@ function CheckoutSuccessContent() {
     ...trpc.orders.getOrder.queryOptions({ orderId: orderId as string }),
     enabled: !!orderId,
   });
+
+  // Отладочная информация
+  React.useEffect(() => {
+    if (orderId) {
+      debugOrder(orderId);
+      testOrderLookup();
+    }
+  }, [orderId]);
 
   if (!orderId || orderId.trim() === "") {
     return (
