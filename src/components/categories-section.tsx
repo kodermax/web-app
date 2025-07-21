@@ -7,12 +7,19 @@ import Link from "next/link";
 import { useTRPC } from "@/trpc/react";
 
 type Category = RouterOutputs["categories"]["getRoot"][number];
+type ChildCategory = RouterOutputs["categories"]["getChildrenByParentSlug"][number];
 
-export default function CategoriesSection() {
+interface CategoriesSectionProps {
+  categorySlug?: string;
+}
+
+export default function CategoriesSection({ categorySlug }: CategoriesSectionProps) {
   const trpc = useTRPC();
 
-  // Создаем опции запроса с помощью queryOptions
-  const categoriesQueryOptions = trpc.categories.getRoot.queryOptions();
+  // Создаем опции запроса в зависимости от наличия categorySlug
+  const categoriesQueryOptions = categorySlug
+    ? trpc.categories.getChildrenByParentSlug.queryOptions({ parentSlug: categorySlug })
+    : trpc.categories.getRoot.queryOptions();
 
   // Используем опции с хуком useQuery
   const {
@@ -27,10 +34,13 @@ export default function CategoriesSection() {
         <div className="container mx-auto px-2.5 my-0 bg-white">
           <div className="text-center mb-12">
             <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-3.5 mt-5">
-              Категории
+              {categorySlug ? "Подкатегории" : "Категории"}
             </h2>
             <p className="text-muted-foreground">
-              Исследуйте наши коллекции по категориям
+              {categorySlug
+                ? "Исследуйте подкатегории"
+                : "Исследуйте наши коллекции по категориям"
+              }
             </p>
           </div>
           <div className="grid grid-cols-3 md:grid-cols-6 gap-4 py-0">
@@ -52,9 +62,11 @@ export default function CategoriesSection() {
         <div className="container mx-auto px-2.5 my-0 bg-white">
           <div className="text-center mb-12">
             <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-3.5 mt-5">
-              Категории
+              {categorySlug ? "Подкатегории" : "Категории"}
             </h2>
-            <p className="text-muted-foreground">Ошибка загрузки категорий</p>
+            <p className="text-muted-foreground">
+              {categorySlug ? "Ошибка загрузки подкатегорий" : "Ошибка загрузки категорий"}
+            </p>
           </div>
         </div>
       </section>
@@ -66,23 +78,29 @@ export default function CategoriesSection() {
       <div className="container mx-auto px-2.5 my-0 bg-white">
         <div className="text-center mb-12">
           <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-3.5 mt-5">
-            Категории
+            {categorySlug ? "Подкатегории" : "Категории"}
           </h2>
           <p className="text-muted-foreground">
-            Исследуйте наши коллекции по категориям
+            {categorySlug
+              ? "Исследуйте подкатегории"
+              : "Исследуйте наши коллекции по категориям"
+            }
           </p>
         </div>
 
         <div className="grid grid-cols-3 md:grid-cols-6 gap-4 py-0">
-          {categories?.map((category: Category) => (
+          {categories?.map((category: Category | ChildCategory) => (
             <Link
               key={category.id}
-              href={`/catalog/${category.slug}`}
+              href={categorySlug
+                ? `/catalog/${categorySlug}/${category.slug}`
+                : `/catalog/${category.slug}`
+              }
               className="group relative overflow-hidden rounded-lg aspect-[3/2]"
             >
               <Image
                 src={
-                  category.imageUrl || "/placeholder.svg?height=300&width=400"
+                  category.image?.url || "/placeholder.svg?height=300&width=400"
                 }
                 alt={category.name}
                 fill
