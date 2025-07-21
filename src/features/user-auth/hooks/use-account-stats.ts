@@ -1,14 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/react";
+import { useSession } from "./use-session";
 
 export function useAccountStats() {
   const trpc = useTRPC();
+  const { session, isAuthenticated } = useSession();
 
   // Получение статистики аккаунта с оптимизированными настройками кэширования
   const statsQueryOptions = trpc.account.getStats.queryOptions(undefined, {
     staleTime: 5 * 60 * 1000, // 5 минут
     gcTime: 10 * 60 * 1000, // 10 минут
     refetchOnWindowFocus: false,
+    enabled: isAuthenticated, // Запрос выполняется только если пользователь авторизован
   });
 
   const {
@@ -21,6 +24,7 @@ export function useAccountStats() {
     stats,
     statsLoading,
     statsError,
+    isAuthenticated,
   };
 }
 
@@ -34,6 +38,7 @@ export function useAccountStatsSafe() {
       stats: null,
       statsLoading: false,
       statsError: null,
+      isAuthenticated: false,
     };
   }
 }

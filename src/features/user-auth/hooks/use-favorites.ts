@@ -6,10 +6,12 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTRPC } from "@/trpc/react";
+import { useSession } from "./use-session";
 
 export function useFavorites(limit = 10, offset = 0) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const { isAuthenticated } = useSession();
 
   // Получение избранных товаров
   const favoritesQueryOptions = trpc.profile.getFavorites.queryOptions(
@@ -17,6 +19,7 @@ export function useFavorites(limit = 10, offset = 0) {
     {
       staleTime: 5 * 60 * 1000, // 5 минут
       gcTime: 10 * 60 * 1000, // 10 минут
+      enabled: isAuthenticated, // Запрос выполняется только если пользователь авторизован
     },
   );
 
@@ -75,8 +78,8 @@ export function useFavorites(limit = 10, offset = 0) {
     favoritesLoading,
     favoritesError,
     addToFavorites,
-    isAdding,
     removeFromFavorites,
+    isAdding,
     isRemoving,
   };
 }

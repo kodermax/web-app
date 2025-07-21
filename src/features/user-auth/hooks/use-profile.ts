@@ -3,10 +3,12 @@ import { getProfileInput, type updateProfileInput } from "@qco/web-validators";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTRPC } from "@/trpc/react";
+import { useSession } from "./use-session";
 
 export function useProfile(userId?: string) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const { isAuthenticated } = useSession();
 
   // Получение профиля
   const profileQueryOptions = trpc.profile.getProfile.queryOptions(
@@ -14,6 +16,7 @@ export function useProfile(userId?: string) {
     {
       staleTime: 5 * 60 * 1000, // 5 минут
       gcTime: 10 * 60 * 1000, // 10 минут
+      enabled: isAuthenticated, // Запрос выполняется только если пользователь авторизован
     },
   );
 

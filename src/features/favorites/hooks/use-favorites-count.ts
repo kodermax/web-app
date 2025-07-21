@@ -22,6 +22,7 @@ export function useFavoritesCount() {
       staleTime: 5 * 60 * 1000, // 5 минут
       gcTime: 10 * 60 * 1000, // 10 минут
       refetchOnWindowFocus: false,
+      enabled: !!session, // Запрос выполняется только если пользователь авторизован
       select: (data) => {
         // Выбираем только количество избранных товаров для оптимизации
         return data?.length || 0;
@@ -36,7 +37,7 @@ export function useFavoritesCount() {
     error,
   } = useQuery(favoritesQueryOptions);
 
-  // Теперь используем условие только для выбора данных, а не для вызова хуков
+  // Возвращаем данные в зависимости от наличия сессии
   if (!session) {
     return {
       favoritesCount: localFavorites.favoritesCount,

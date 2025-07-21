@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTRPC } from "@/trpc/react";
+import { useSession } from "./use-session";
 
 export function useAddresses(userId?: string) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const { isAuthenticated } = useSession();
 
   // Получение адресов
   const addressesQueryOptions = trpc.profile.getAddresses.queryOptions(
@@ -12,6 +14,7 @@ export function useAddresses(userId?: string) {
     {
       staleTime: 5 * 60 * 1000, // 5 минут
       gcTime: 10 * 60 * 1000, // 10 минут
+      enabled: isAuthenticated, // Запрос выполняется только если пользователь авторизован
     },
   );
 
@@ -91,10 +94,10 @@ export function useAddresses(userId?: string) {
     addressesLoading,
     addressesError,
     createAddress,
-    isCreating,
     updateAddress,
-    isUpdating,
     deleteAddress,
+    isCreating,
+    isUpdating,
     isDeleting,
   };
 }

@@ -22,6 +22,7 @@ export function useFavorites() {
       staleTime: 5 * 60 * 1000, // 5 минут
       gcTime: 10 * 60 * 1000, // 10 минут
       refetchOnWindowFocus: false,
+      enabled: isAuthenticated, // Запрос выполняется только если пользователь авторизован
     },
   );
 
@@ -106,6 +107,14 @@ export function useFavorites() {
         return;
       }
 
+      // Проверяем наличие сессии перед вызовом API методов
+      if (!session) {
+        toast.error("Ошибка", {
+          description: "Необходимо войти в аккаунт",
+        });
+        return;
+      }
+
       if (isFavorite(productId)) {
         removeFromFavorites({ productId });
       } else {
@@ -117,6 +126,7 @@ export function useFavorites() {
       addToFavorites,
       removeFromFavorites,
       isAuthenticated,
+      session,
       localFavorites,
     ],
   );
@@ -128,13 +138,21 @@ export function useFavorites() {
       return;
     }
 
+    // Проверяем наличие сессии перед вызовом API методов
+    if (!session) {
+      toast.error("Ошибка", {
+        description: "Необходимо войти в аккаунт",
+      });
+      return;
+    }
+
     if (favorites && favorites.length > 0) {
       // Удаляем все товары из избранного
       favorites.forEach((favorite: any) => {
         removeFromFavorites({ productId: favorite.productId });
       });
     }
-  }, [favorites, removeFromFavorites, isAuthenticated, localFavorites]);
+  }, [favorites, removeFromFavorites, isAuthenticated, session, localFavorites]);
 
   // Если пользователь не авторизован, возвращаем локальное избранное
   if (!isAuthenticated) {
@@ -161,9 +179,24 @@ export function useFavorites() {
     isLoading: isPending,
     isFavorite,
     toggleFavorite,
-    addToFavorites: (productId: string) => addToFavorites({ productId }),
-    removeFromFavorites: (productId: string) =>
-      removeFromFavorites({ productId }),
+    addToFavorites: (productId: string) => {
+      if (!session) {
+        toast.error("Ошибка", {
+          description: "Необходимо войти в аккаунт",
+        });
+        return;
+      }
+      addToFavorites({ productId });
+    },
+    removeFromFavorites: (productId: string) => {
+      if (!session) {
+        toast.error("Ошибка", {
+          description: "Необходимо войти в аккаунт",
+        });
+        return;
+      }
+      removeFromFavorites({ productId });
+    },
     clearFavorites,
     isAddingToFavorites,
     isRemovingFromFavorites,
@@ -183,10 +216,10 @@ export function useFavoritesSafe() {
       favoritesCount: 0,
       isLoading: false,
       isFavorite: () => false,
-      toggleFavorite: () => {},
-      addToFavorites: () => {},
-      removeFromFavorites: () => {},
-      clearFavorites: () => {},
+      toggleFavorite: () => { },
+      addToFavorites: () => { },
+      removeFromFavorites: () => { },
+      clearFavorites: () => { },
       isAddingToFavorites: false,
       isRemovingFromFavorites: false,
       error: null,
