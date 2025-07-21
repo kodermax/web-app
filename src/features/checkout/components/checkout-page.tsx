@@ -207,7 +207,7 @@ const CheckoutPage = () => {
       },
       paymentMethod: {
         id: values.paymentMethod,
-        type: values.paymentMethod === "cash-on-delivery" ? "cash" : "card",
+        type: values.paymentMethod === "cash-on-delivery" ? "cash_on_delivery" : "credit_card",
         name:
           values.paymentMethod === "cash-on-delivery"
             ? "Наличные курьеру"
