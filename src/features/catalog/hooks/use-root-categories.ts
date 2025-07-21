@@ -6,9 +6,9 @@ import { useTRPC } from "@/trpc/react";
  * с количеством товаров в каждой категории
  */
 export function useRootCategories() {
-  const trpc = useTRPC();
+    const trpc = useTRPC();
 
-  const queryOptions = trpc.categories.getAll.queryOptions();
+    const queryOptions = trpc.categories.getAll.queryOptions();
 
-  return useQuery(queryOptions);
-}
+    return useQuery(queryOptions);
+} 

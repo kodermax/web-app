@@ -24,7 +24,7 @@ export function useCatalogData(): CatalogDataState {
   const isLoading = brandsLoading || bannersLoading;
 
   return {
-    categories: null, // Категории теперь обрабатываются отдельно через useCategoriesWithProducts
+    categories: null, // Категории теперь обрабатываются отдельно через useRootCategories
     brands: brands || null,
     banners: banners || null,
     isLoading,

@@ -4,7 +4,7 @@ import { Card, CardContent } from "@qco/ui/components/card";
 import { Skeleton } from "@qco/ui/components/skeleton";
 import Image from "next/image";
 import Link from "next/link";
-import { useRootCategories } from "../hooks/use-categories-with-products";
+import { useRootCategories } from "../hooks/use-root-categories";
 
 export function CatalogCategories() {
   const { data: categories, isLoading } = useRootCategories();
@@ -14,7 +14,7 @@ export function CatalogCategories() {
       <div className="mb-8">
         <h2 className="text-xl font-semibold mb-4">Основные категории</h2>
         <div className="grid md:grid-cols-4 gap-4">
-          {Array.from({ length: 4 }, (_, i) => (
+          {Array.from({ length: Math.min(categories?.length || 4, 4) }, (_, i) => (
             <Card
               key={`category-skeleton-${i}`}
               className="hover:shadow-lg transition-shadow cursor-pointer"
@@ -39,7 +39,7 @@ export function CatalogCategories() {
     <div className="mb-8">
       <h2 className="text-xl font-semibold mb-4">Основные категории</h2>
       <div className="grid md:grid-cols-4 gap-4">
-        {categories.slice(0, 4).map((category) => (
+        {categories.map((category) => (
           <Link key={category.id} href={`/catalog/${category.slug}`}>
             <Card className="hover:shadow-lg transition-shadow cursor-pointer">
               <CardContent className="p-4">
