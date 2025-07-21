@@ -17,6 +17,7 @@ import type React from "react";
 import { useState } from "react";
 import { useProductSearch } from "../hooks/use-product-search";
 import ProductCard from "./product-card";
+import { CatalogSkeleton } from "@/features/catalog/components/catalog-skeleton";
 
 export interface SearchFilters {
   categoryId?: string;
@@ -24,12 +25,12 @@ export interface SearchFilters {
   minPrice?: number;
   maxPrice?: number;
   sort:
-    | "relevance"
-    | "newest"
-    | "price-asc"
-    | "price-desc"
-    | "name-asc"
-    | "name-desc";
+  | "relevance"
+  | "newest"
+  | "price-asc"
+  | "price-desc"
+  | "name-asc"
+  | "name-desc";
 }
 
 interface SearchResultsPageProps {
@@ -276,7 +277,9 @@ export default function SearchResultsPage({
       )}
 
       {/* Результаты */}
-      {products.length === 0 ? (
+      {isLoading ? (
+        <CatalogSkeleton count={8} showTitle={false} />
+      ) : products.length === 0 ? (
         <div className="text-center py-16">
           <Search className="h-16 w-16 mx-auto text-gray-400 mb-6" />
           <h2 className="font-playfair text-2xl font-bold mb-4">

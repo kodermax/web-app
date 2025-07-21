@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Footer from "@/components/footer";
 import CatalogPageLayout from "@/features/products/components/catalog-page-layout";
 import { CategoryBreadcrumbs } from "@/features/products/components/category-breadcrumbs";
+import { CatalogSkeleton } from "@/features/catalog/components/catalog-skeleton";
 
 interface CategoryPageProps {
   params: Promise<{
@@ -70,11 +71,13 @@ function BreadcrumbsSkeleton() {
 function CategoryPageSkeleton() {
   return (
     <div className="space-y-6">
+      {/* Заголовок категории */}
       <div>
         <Skeleton className="h-10 w-64 mb-2" />
         <Skeleton className="h-4 w-48" />
       </div>
 
+      {/* Фильтры и сортировка */}
       <div className="flex items-center justify-between">
         <Skeleton className="h-10 w-32" />
         <div className="flex items-center gap-4">
@@ -84,18 +87,51 @@ function CategoryPageSkeleton() {
       </div>
 
       <div className="grid lg:grid-cols-4 gap-8">
+        {/* Боковая панель с фильтрами */}
         <div className="hidden lg:block space-y-8">
-          <Skeleton className="h-96 w-full" />
+          {/* Фильтр по цене */}
+          <div className="space-y-4">
+            <Skeleton className="h-6 w-24" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-full" />
+              <div className="flex gap-2">
+                <Skeleton className="h-8 flex-1" />
+                <Skeleton className="h-8 flex-1" />
+              </div>
+            </div>
+          </div>
+
           <Skeleton className="h-px w-full" />
-          <Skeleton className="h-64 w-full" />
+
+          {/* Фильтр по брендам */}
+          <div className="space-y-4">
+            <Skeleton className="h-6 w-20" />
+            <div className="space-y-2">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-4" />
+                  <Skeleton className="h-4 flex-1" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <Skeleton className="h-px w-full" />
+
+          {/* Фильтр по размерам */}
+          <div className="space-y-4">
+            <Skeleton className="h-6 w-16" />
+            <div className="grid grid-cols-3 gap-2">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-8 w-full" />
+              ))}
+            </div>
+          </div>
         </div>
 
+        {/* Основной контент с продуктами */}
         <div className="lg:col-span-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-            {Array.from({ length: 9 }, (_, i) => (
-              <Skeleton key={`skeleton-product-${i}`} className="h-96 w-full" />
-            ))}
-          </div>
+          <CatalogSkeleton count={9} showTitle={false} />
         </div>
       </div>
     </div>

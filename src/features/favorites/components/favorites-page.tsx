@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useFavorites } from "@/features/favorites/hooks/use-favorites";
 import ProductCard from "@/features/products/components/product-card";
+import { CatalogSkeleton } from "@/features/catalog/components/catalog-skeleton";
 
 export default function FavoritesPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -29,11 +30,19 @@ export default function FavoritesPage() {
 
   if (isLoading) {
     return (
-      <div className="text-center py-8 sm:py-16">
-        <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-b-2 border-gray-900 mx-auto mb-3 sm:mb-4" />
-        <p className="text-sm sm:text-base text-muted-foreground">
-          Загрузка избранного...
-        </p>
+      <div className="space-y-6 sm:space-y-8">
+        {/* Заголовок */}
+        <div className="space-y-2 sm:space-y-3">
+          <h1 className="font-playfair text-2xl sm:text-3xl md:text-4xl font-bold">
+            Избранное
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground">
+            Загрузка избранного...
+          </p>
+        </div>
+
+        {/* Скелетон продуктов */}
+        <CatalogSkeleton count={6} showTitle={false} />
       </div>
     );
   }

@@ -19,6 +19,7 @@ import { formatPrice } from "../utils/price-formatting";
 import { CartItemOptions } from "./cart-item-options";
 import { CartItemPrice } from "./cart-item-price";
 import { CartItemVariantInfo } from "./cart-item-variant-info";
+import { Skeleton } from "@qco/ui/components/skeleton";
 
 export default function CartPage() {
   const [promoCode, setPromoCode] = useState("");
@@ -42,9 +43,67 @@ export default function CartPage() {
   // Показываем состояние загрузки
   if (isLoading) {
     return (
-      <div className="text-center py-16">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4" />
-        <p className="text-muted-foreground">Загрузка корзины...</p>
+      <div className="space-y-8">
+        {/* Заголовок */}
+        <div>
+          <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
+            Корзина
+          </h1>
+          <p className="text-muted-foreground">Загрузка корзины...</p>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Скелетон товаров корзины */}
+          <div className="lg:col-span-2 space-y-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Card key={i}>
+                <CardContent className="p-6">
+                  <div className="flex gap-4">
+                    <Skeleton className="w-24 h-32 rounded-lg" />
+                    <div className="flex-1 space-y-3">
+                      <Skeleton className="h-5 w-3/4" />
+                      <Skeleton className="h-4 w-1/2" />
+                      <div className="flex gap-2">
+                        <Skeleton className="h-8 w-8 rounded" />
+                        <Skeleton className="h-8 w-12" />
+                        <Skeleton className="h-8 w-8 rounded" />
+                      </div>
+                    </div>
+                    <div className="text-right space-y-2">
+                      <Skeleton className="h-5 w-20" />
+                      <Skeleton className="h-4 w-16" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* Скелетон итогов */}
+          <div className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Итого</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex justify-between">
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="h-4 w-16" />
+                </div>
+                <div className="flex justify-between">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-4 w-16" />
+                </div>
+                <Separator />
+                <div className="flex justify-between">
+                  <Skeleton className="h-5 w-16" />
+                  <Skeleton className="h-5 w-20" />
+                </div>
+                <Skeleton className="h-10 w-full" />
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
     );
   }

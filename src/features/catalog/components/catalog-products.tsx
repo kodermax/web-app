@@ -1,9 +1,9 @@
 "use client";
 
-import { Skeleton } from "@qco/ui/components/skeleton";
 import type { ProductItem } from "@qco/web-validators";
 import ProductCard from "@/features/products/components/product-card";
 import { useCatalogProducts } from "../hooks/use-catalog-products";
+import { CatalogSkeleton } from "./catalog-skeleton";
 
 export function CatalogProducts() {
   const { data, isLoading, error } = useCatalogProducts({
@@ -12,22 +12,7 @@ export function CatalogProducts() {
   });
 
   if (isLoading) {
-    return (
-      <div className="mb-8">
-        <h2 className="text-xl font-semibold mb-4">Все товары</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-8">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="space-y-4">
-              <Skeleton className="aspect-[3/4] w-full rounded-lg" />
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-4 w-1/2" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
+    return <CatalogSkeleton count={8} showTitle={true} />;
   }
 
   if (error) {
