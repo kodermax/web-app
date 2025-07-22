@@ -37,6 +37,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useTRPC } from "@/trpc/react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface PickupPointsManagerProps {
   deliverySettingsId: string;
@@ -48,43 +49,62 @@ export function PickupPointsManager({
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingPoint, setEditingPoint] = useState<PickupPoint | null>(null);
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
 
-  const { data: pickupPoints, refetch } =
-    trpc.deliverySettings.getPickupPoints.useQuery({
-      deliverySettingsId,
-    });
+  // Создаем опции запроса с помощью queryOptions
+  const pickupPointsQueryOptions = trpc.deliverySettings.getPickupPoints.queryOptions({
+    deliverySettingsId,
+  });
 
-  const createMutation = trpc.deliverySettings.createPickupPoint.useMutation({
+  // Используем опции с хуком useQuery
+  const { data: pickupPoints, refetch } = useQuery(pickupPointsQueryOptions);
+
+  // Создаем опции мутации с помощью mutationOptions
+  const createMutationOptions = trpc.deliverySettings.createPickupPoint.mutationOptions({
     onSuccess: () => {
       toast.success("Точка самовывоза создана");
       setIsCreateDialogOpen(false);
-      refetch();
+      // Инвалидируем кэш запроса точек самовывоза
+      queryClient.invalidateQueries({
+        queryKey: trpc.deliverySettings.getPickupPoints.queryKey({ deliverySettingsId })
+      });
     },
     onError: (error: any) => {
       toast.error(error.message);
     },
   });
 
-  const updateMutation = trpc.deliverySettings.updatePickupPoint.useMutation({
+  const updateMutationOptions = trpc.deliverySettings.updatePickupPoint.mutationOptions({
     onSuccess: () => {
       toast.success("Точка самовывоза обновлена");
       setEditingPoint(null);
-      refetch();
+      // Инвалидируем кэш запроса точек самовывоза
+      queryClient.invalidateQueries({
+        queryKey: trpc.deliverySettings.getPickupPoints.queryKey({ deliverySettingsId })
+      });
     },
     onError: (error: any) => {
       toast.error(error.message);
     },
   });
 
-  const deleteMutation = trpc.deliverySettings.deletePickupPoint.useMutation({
+  const deleteMutationOptions = trpc.deliverySettings.deletePickupPoint.mutationOptions({
     onSuccess: () => {
       toast.success("Точка самовывоза удалена");
-      refetch();
+      // Инвалидируем кэш запроса точек самовывоза
+      queryClient.invalidateQueries({
+        queryKey: trpc.deliverySettings.getPickupPoints.queryKey({ deliverySettingsId })
+      });
     },
     onError: (error: any) => {
       toast.error(error.message);
     },
   });
+
+  // Используем опции с хуками useMutation
+  const createMutation = useMutation(createMutationOptions);
+  const updateMutation = useMutation(updateMutationOptions);
+  const deleteMutation = useMutation(deleteMutationOptions);
 
   const handleSubmit = (data: PickupPoint) => {
     const formData = {

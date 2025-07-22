@@ -30,6 +30,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useTRPC } from "@/trpc/react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface DeliverySettingsFormProps {
   initialData?: DeliverySettings;
@@ -76,6 +77,7 @@ export function DeliverySettingsForm({
   );
   const [newRegion, setNewRegion] = useState("");
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
 
   const form = useForm<DeliverySettings>({
     resolver: zodResolver(deliverySettingsSchema),
@@ -95,9 +97,14 @@ export function DeliverySettingsForm({
     },
   });
 
-  const createMutation = trpc.deliverySettings.create.useMutation({
+  // Создаем опции мутации с помощью mutationOptions
+  const createMutationOptions = trpc.deliverySettings.create.mutationOptions({
     onSuccess: () => {
       toast.success("Настройки доставки созданы");
+      // Инвалидируем кэш запроса списка настроек доставки
+      queryClient.invalidateQueries({
+        queryKey: trpc.deliverySettings.getAll.queryKey()
+      });
       onSuccess?.();
     },
     onError: (error: any) => {
@@ -105,15 +112,23 @@ export function DeliverySettingsForm({
     },
   });
 
-  const updateMutation = trpc.deliverySettings.update.useMutation({
+  const updateMutationOptions = trpc.deliverySettings.update.mutationOptions({
     onSuccess: () => {
       toast.success("Настройки доставки обновлены");
+      // Инвалидируем кэш запроса списка настроек доставки
+      queryClient.invalidateQueries({
+        queryKey: trpc.deliverySettings.getAll.queryKey()
+      });
       onSuccess?.();
     },
     onError: (error: any) => {
       toast.error(error.message);
     },
   });
+
+  // Используем опции с хуками useMutation
+  const createMutation = useMutation(createMutationOptions);
+  const updateMutation = useMutation(updateMutationOptions);
 
   const onSubmit = (data: DeliverySettings) => {
     const formData = {

@@ -32,6 +32,7 @@ import { Edit, Mail, MapPin, Package, Plus, Trash2, Truck } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useTRPC } from "@/trpc/react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DeliverySettingsForm } from "./delivery-settings-form";
 
 const deliveryTypeIcons = {
@@ -54,17 +55,30 @@ export function DeliverySettingsList() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingSetting, setEditingSetting] = useState<any>(null);
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
 
-  const { data: settings, refetch } = trpc.deliverySettings.getAll.useQuery();
-  const deleteMutation = trpc.deliverySettings.delete.useMutation({
+  // Создаем опции запроса с помощью queryOptions
+  const settingsQueryOptions = trpc.deliverySettings.getAll.queryOptions();
+
+  // Используем опции с хуком useQuery
+  const { data: settings, refetch } = useQuery(settingsQueryOptions);
+
+  // Создаем опции мутации с помощью mutationOptions
+  const deleteMutationOptions = trpc.deliverySettings.delete.mutationOptions({
     onSuccess: () => {
       toast.success("Настройки доставки удалены");
-      refetch();
+      // Инвалидируем кэш запроса списка настроек доставки
+      queryClient.invalidateQueries({
+        queryKey: trpc.deliverySettings.getAll.queryKey()
+      });
     },
     onError: (error: any) => {
       toast.error(error.message);
     },
   });
+
+  // Используем опции с хуком useMutation
+  const deleteMutation = useMutation(deleteMutationOptions);
 
   const handleDelete = (id: string) => {
     deleteMutation.mutate({ id });
@@ -110,7 +124,7 @@ export function DeliverySettingsList() {
         {settings?.map((setting: any) => {
           const IconComponent =
             deliveryTypeIcons[
-              setting.deliveryType as keyof typeof deliveryTypeIcons
+            setting.deliveryType as keyof typeof deliveryTypeIcons
             ] || Package;
 
           return (
@@ -136,7 +150,7 @@ export function DeliverySettingsList() {
                       <CardDescription>
                         {
                           deliveryTypeLabels[
-                            setting.deliveryType as keyof typeof deliveryTypeLabels
+                          setting.deliveryType as keyof typeof deliveryTypeLabels
                           ]
                         }
                         {setting.description && ` • ${setting.description}`}
