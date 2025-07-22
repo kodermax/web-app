@@ -18,6 +18,8 @@ export default function FavoritesPage() {
     removeFromFavorites,
     clearFavorites,
     isLocal,
+    syncGuestFavorites,
+    isSyncing,
   } = useFavorites();
 
   const removeFavorite = (productId: string) => {
@@ -99,11 +101,11 @@ export default function FavoritesPage() {
                 <LogIn className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600 mt-0.5 flex-shrink-0" />
                 <div className="min-w-0">
                   <p className="text-xs sm:text-sm text-blue-800 font-medium">
-                    Вы используете локальное избранное
+                    Вы используете гостевой режим
                   </p>
                   <p className="text-xs sm:text-sm text-blue-700 mt-1">
                     Войдите в аккаунт, чтобы синхронизировать избранное между
-                    устройствами
+                    устройствами и сохранить его навсегда
                   </p>
                   <Button asChild size="sm" className="mt-2">
                     <Link href="/auth/login">Войти в аккаунт</Link>
@@ -152,14 +154,14 @@ export default function FavoritesPage() {
               <ProductCard
                 product={{
                   id: favorite.productId,
-                  name: favorite.name || "Товар",
-                  slug: favorite.productId,
+                  name: favorite.product?.name || "Товар",
+                  slug: favorite.product?.slug || favorite.productId,
                   description: "",
-                  basePrice: favorite.price || 0,
-                  salePrice: null,
-                  onSale: false,
-                  image: favorite.image || "/placeholder.svg",
-                  images: favorite.image ? [favorite.image] : [],
+                  basePrice: favorite.product?.basePrice || 0,
+                  salePrice: favorite.product?.salePrice || null,
+                  onSale: !!favorite.product?.salePrice,
+                  image: favorite.product?.images?.[0] || "/placeholder.svg",
+                  images: favorite.product?.images || [],
                   brand: "",
                   inStock: true,
                   category: "",
@@ -190,8 +192,8 @@ export default function FavoritesPage() {
                 <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
                   <div className="relative w-full sm:w-32 h-48 sm:h-40 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
                     <img
-                      src={favorite.image || "/placeholder.svg"}
-                      alt={favorite.name || "Товар"}
+                      src={favorite.product?.images?.[0] || "/placeholder.svg"}
+                      alt={favorite.product?.name || "Товар"}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -199,14 +201,14 @@ export default function FavoritesPage() {
                   <div className="flex-1 space-y-3 sm:space-y-4">
                     <div>
                       <h3 className="font-medium text-base sm:text-lg">
-                        {favorite.name || "Товар"}
+                        {favorite.product?.name || "Товар"}
                       </h3>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-lg sm:text-xl">
-                        {favorite.price
-                          ? favorite.price.toLocaleString("ru-RU")
+                        {favorite.product?.salePrice || favorite.product?.basePrice
+                          ? (favorite.product?.salePrice || favorite.product?.basePrice || 0).toLocaleString("ru-RU")
                           : "0"}{" "}
                         ₽
                       </span>
@@ -223,7 +225,7 @@ export default function FavoritesPage() {
                         asChild
                         className="flex-1 sm:flex-none"
                       >
-                        <a href={`/products/${favorite.productId}`}>
+                        <a href={`/products/${favorite.product?.slug || favorite.productId}`}>
                           <span className="text-xs sm:text-sm">Подробнее</span>
                         </a>
                       </Button>

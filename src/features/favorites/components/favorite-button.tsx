@@ -39,15 +39,7 @@ export function FavoriteButton({
 
   const handleToggleFavorite = () => {
     if (!isLoading) {
-      if (isLocal) {
-        toggleFavorite(productId, {
-          name: productName,
-          price: productPrice,
-          image: productImage,
-        });
-      } else {
-        toggleFavorite(productId);
-      }
+      toggleFavorite(productId);
     }
   };
 
