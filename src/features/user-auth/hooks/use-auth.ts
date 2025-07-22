@@ -303,40 +303,59 @@ export function useAuth() {
 
   // Запрос повторной отправки письма с подтверждением email
   const requestEmailVerification = async (email: string): Promise<{ success: boolean; error?: string }> => {
-    return new Promise((resolve) => {
-      authClient.requestEmailVerification(
-        {
-          email,
-          redirectTo: "/auth/email-verified",
+    try {
+      const response = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-        {
-          onSuccess: () => {
-            toast.success("Письмо отправлено", {
-              description: "Проверьте вашу почту для подтверждения email",
-            });
-            resolve({ success: true });
-          },
-          onError: (ctx: any) => {
-            let errorMessage = "Не удалось отправить письмо с подтверждением.";
+        body: JSON.stringify({ email }),
+      });
 
-            if (ctx.error.status === 404) {
-              errorMessage = "Пользователь с таким email не найден.";
-            } else if (ctx.error.status === 429) {
-              errorMessage = "Слишком много запросов. Подождите несколько минут.";
-            } else if (ctx.error.status === 500) {
-              errorMessage = "Внутренняя ошибка сервера. Попробуйте позже.";
-            } else if (ctx.error.message) {
-              errorMessage = ctx.error.message;
-            }
+      const data = await response.json();
 
-            toast.error("Ошибка", {
-              description: errorMessage,
-            });
-            resolve({ success: false, error: errorMessage });
-          },
-        },
-      );
-    });
+      if (!response.ok) {
+        let errorMessage = "Не удалось отправить письмо с подтверждением.";
+
+        if (response.status === 404) {
+          errorMessage = "Пользователь с таким email не найден. Убедитесь, что вы используете правильный email адрес.";
+        } else if (response.status === 400) {
+          if (data.error?.toLowerCase().includes("already verified")) {
+            errorMessage = "Ваш email уже подтвержден.";
+          } else if (data.error?.toLowerCase().includes("email is required")) {
+            errorMessage = "Email адрес обязателен.";
+          } else {
+            errorMessage = "Некорректный запрос. Проверьте email адрес.";
+          }
+        } else if (response.status === 409) {
+          errorMessage = "Письмо с подтверждением уже отправлено. Проверьте вашу почту или подождите перед повторной отправкой.";
+        } else if (response.status === 429) {
+          errorMessage = "Слишком много запросов. Подождите несколько минут и попробуйте снова.";
+        } else if (response.status === 500) {
+          errorMessage = "Внутренняя ошибка сервера. Попробуйте позже или обратитесь в службу поддержки.";
+        } else if (data.error) {
+          errorMessage = data.error;
+        }
+
+        toast.error("Ошибка отправки письма", {
+          description: errorMessage,
+        });
+        return { success: false, error: errorMessage };
+      }
+
+      toast.success("Письмо отправлено", {
+        description: "Проверьте вашу почту для подтверждения email",
+      });
+      return { success: true };
+    } catch (error) {
+      console.error("Email verification error:", error);
+      const errorMessage = "Произошла ошибка при отправке письма. Попробуйте позже.";
+
+      toast.error("Ошибка отправки письма", {
+        description: errorMessage,
+      });
+      return { success: false, error: errorMessage };
+    }
   };
 
   return {

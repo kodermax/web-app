@@ -27,7 +27,10 @@ export function EmailVerificationBanner({
     const handleResendEmail = async () => {
         setIsResending(true);
         try {
-            await requestEmailVerification(email);
+            const result = await requestEmailVerification(email);
+            if (!result.success) {
+                console.error("Failed to resend verification email:", result.error);
+            }
         } catch (error) {
             console.error("Failed to resend verification email:", error);
         } finally {
