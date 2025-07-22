@@ -28,8 +28,7 @@ import React from "react";
 import Breadcrumbs from "@/components/breadcrumbs";
 import Footer from "@/components/footer";
 import { useTRPC } from "@/trpc/react";
-import { debugOrder } from "@/features/orders/debug-order";
-import { testOrderLookup } from "@/features/orders/test-order";
+
 
 function CheckoutSuccessFallback() {
   const breadcrumbItems = [
@@ -79,13 +78,6 @@ function CheckoutSuccessContent() {
     enabled: !!orderId,
   });
 
-  // Отладочная информация
-  React.useEffect(() => {
-    if (orderId) {
-      debugOrder(orderId);
-      testOrderLookup();
-    }
-  }, [orderId]);
 
   if (!orderId || orderId.trim() === "") {
     return (
@@ -194,6 +186,54 @@ function CheckoutSuccessContent() {
     }
   };
 
+  // Функция для перевода статуса оплаты
+  const getPaymentStatusText = (status: string) => {
+    switch (status) {
+      case "paid":
+        return "Оплачено";
+      case "pending":
+        return "Ожидает оплаты";
+      case "failed":
+        return "Ошибка оплаты";
+      case "refunded":
+        return "Возвращено";
+      default:
+        return "Неизвестно";
+    }
+  };
+
+  // Функция для перевода способа оплаты
+  const getPaymentMethodText = (method: string) => {
+    switch (method) {
+      case "credit_card":
+        return "Банковская карта";
+      case "bank_transfer":
+        return "Банковский перевод";
+      case "cash_on_delivery":
+        return "Наличными при получении";
+      case "digital_wallet":
+        return "Электронный кошелек";
+      default:
+        return method || "Не указан";
+    }
+  };
+
+  // Функция для перевода способа доставки
+  const getShippingMethodText = (method: string) => {
+    switch (method) {
+      case "standard":
+        return "Стандартная доставка";
+      case "express":
+        return "Экспресс доставка";
+      case "pickup":
+        return "Самовывоз";
+      case "same_day":
+        return "Доставка в тот же день";
+      default:
+        return method || "Не указан";
+    }
+  };
+
   const statusInfo = getStatusInfo(order.status);
 
   // Функция для форматирования цены
@@ -286,7 +326,7 @@ function CheckoutSuccessContent() {
                         </h4>
                         {item.variant && (
                           <p className="text-sm text-gray-500">
-                            Вариант: {item.variant.sku}
+                            Артикул: {item.variant.sku}
                           </p>
                         )}
                         <p className="text-sm text-gray-500">
@@ -317,13 +357,13 @@ function CheckoutSuccessContent() {
                   <div className="flex justify-between items-center">
                     <span className="text-gray-600">Способ доставки:</span>
                     <span className="font-medium">
-                      {order.shippingMethod.name}
+                      {getShippingMethodText(order.shippingMethod.name)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-gray-600">Ожидаемая доставка:</span>
                     <span className="font-medium">
-                      {order.shippingMethod.estimatedDelivery}
+                      {order.shippingMethod.estimatedDelivery || "Уточняется"}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
@@ -402,18 +442,16 @@ function CheckoutSuccessContent() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  <p className="font-medium">{order.paymentMethod.name}</p>
+                  <p className="font-medium">{getPaymentMethodText(order.paymentMethod.name)}</p>
                   <p className="text-sm text-gray-600">
-                    {order.paymentMethod.description}
+                    {order.paymentMethod.description || "Способ оплаты выбран при оформлении заказа"}
                   </p>
                   <Badge
                     variant={
                       order.paymentStatus === "paid" ? "default" : "secondary"
                     }
                   >
-                    {order.paymentStatus === "paid"
-                      ? "Оплачено"
-                      : "Ожидает оплаты"}
+                    {getPaymentStatusText(order.paymentStatus)}
                   </Badge>
                 </div>
               </CardContent>
@@ -422,18 +460,18 @@ function CheckoutSuccessContent() {
             {/* Действия */}
             <Card>
               <CardContent className="pt-6">
-                <div className="space-y-3">
-                  <Link href="/" className="w-full">
-                    <Button variant="outline" className="w-full">
+                <div className="grid gap-4">
+                  <Button variant="outline" className="w-full" asChild>
+                    <Link href="/">
                       Продолжить покупки
-                    </Button>
-                  </Link>
-                  <Link href="/profile/orders" className="w-full">
-                    <Button className="w-full">
+                    </Link>
+                  </Button>
+                  <Button className="w-full" asChild>
+                    <Link href="/profile/orders">
                       Мои заказы
                       <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>

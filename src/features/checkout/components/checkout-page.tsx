@@ -9,10 +9,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { clearCartData, getCartIdForApi, saveCartData } from "@/lib/cart-utils";
 import { useTRPC } from "@/trpc/react";
-import {
-  calculateActualPriceOnly,
-  calculateCartSubtotal,
-} from "../utils/price-calculator";
+
 import { CheckoutSkeleton } from "./checkout-skeleton";
 import { CheckoutStates } from "./checkout-states";
 // Импорты компонентов
@@ -46,9 +43,7 @@ const checkoutFormSchema = z.object({
   deliveryInstructions: z.string().optional(),
 
   // Способ оплаты
-  paymentMethod: z.enum(["cash-on-delivery", "card-on-delivery"], {
-    required_error: "Выберите способ оплаты",
-  }),
+  paymentMethod: z.enum(["cash-on-delivery", "card-on-delivery"]),
 
   // Дополнительные опции
   billingAddressSame: z.boolean(),
