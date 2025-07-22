@@ -54,10 +54,7 @@ export function useAuth() {
               "Неверный email или пароль. Пожалуйста, проверьте введенные данные и попробуйте снова.";
 
             // Обработка различных типов ошибок
-            if (ctx.error.status === 403) {
-              errorMessage =
-                "Пожалуйста, подтвердите ваш email перед входом в систему.";
-            } else if (ctx.error.status === 401) {
+            if (ctx.error.status === 401) {
               errorMessage =
                 "Неверный email или пароль. Пожалуйста, проверьте введенные данные и попробуйте снова.";
             } else if (ctx.error.status === 429) {
@@ -126,7 +123,8 @@ export function useAuth() {
               if (
                 ctx.error.message?.toLowerCase().includes("existing") ||
                 ctx.error.message?.toLowerCase().includes("already exists") ||
-                ctx.error.message?.toLowerCase().includes("duplicate")
+                ctx.error.message?.toLowerCase().includes("duplicate") ||
+                ctx.error.message?.toLowerCase().includes("user already exists")
               ) {
                 errorMessage =
                   "Пользователь с таким email уже существует. Попробуйте войти в систему или используйте другой email.";
@@ -144,7 +142,21 @@ export function useAuth() {
               errorMessage =
                 "Сервис временно недоступен. Пожалуйста, попробуйте позже.";
             } else if (ctx.error.message) {
-              errorMessage = ctx.error.message;
+              // Дополнительная проверка на различные варианты ошибки существующего пользователя
+              const errorMsgLower = ctx.error.message.toLowerCase();
+              if (
+                errorMsgLower.includes("user already exists") ||
+                errorMsgLower.includes("email already exists") ||
+                errorMsgLower.includes("account already exists") ||
+                errorMsgLower.includes("пользователь уже существует") ||
+                errorMsgLower.includes("email уже существует") ||
+                errorMsgLower.includes("аккаунт уже существует")
+              ) {
+                errorMessage =
+                  "Пользователь с таким email уже существует. Попробуйте войти в систему или используйте другой email.";
+              } else {
+                errorMessage = ctx.error.message;
+              }
             }
 
             resolve({ success: false, error: errorMessage });

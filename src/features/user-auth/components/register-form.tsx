@@ -20,7 +20,7 @@ import {
 } from "@qco/ui/components/form";
 import { Input } from "@qco/ui/components/input";
 import { type RegisterFormValues, registerSchema } from "@qco/web-validators";
-import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2, LogIn } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -41,6 +41,11 @@ export function RegisterForm() {
       password: "",
     },
   });
+
+  // Проверяем, является ли ошибка связанной с существующим пользователем
+  const isUserExistsError = error?.includes("уже существует") ||
+    error?.toLowerCase().includes("already exists") ||
+    error?.toLowerCase().includes("user already exists");
 
   const onSubmit = async (data: RegisterFormValues) => {
     setIsLoading(true);
@@ -88,10 +93,24 @@ export function RegisterForm() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               {error && (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
+                <Alert variant={isUserExistsError ? "default" : "destructive"} className={isUserExistsError ? "border-blue-200 bg-blue-50 text-blue-800" : ""}>
+                  <AlertCircle className={`h-4 w-4 ${isUserExistsError ? "text-blue-600" : ""}`} />
                   <AlertDescription className="text-sm">
                     {error}
+                    {isUserExistsError && (
+                      <div className="mt-3">
+                        <Link href="/auth/login">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="border-blue-300 text-blue-700 hover:bg-blue-100"
+                          >
+                            <LogIn className="h-4 w-4 mr-2" />
+                            Перейти к входу
+                          </Button>
+                        </Link>
+                      </div>
+                    )}
                   </AlertDescription>
                 </Alert>
               )}
@@ -107,6 +126,13 @@ export function RegisterForm() {
                         autoComplete="given-name"
                         disabled={isLoading}
                         {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                          // Очищаем ошибку при изменении полей
+                          if (error) {
+                            setError(null);
+                          }
+                        }}
                       />
                     </FormControl>
                     <FormMessage />
@@ -125,6 +151,13 @@ export function RegisterForm() {
                         autoComplete="family-name"
                         disabled={isLoading}
                         {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                          // Очищаем ошибку при изменении полей
+                          if (error) {
+                            setError(null);
+                          }
+                        }}
                       />
                     </FormControl>
                     <FormMessage />
@@ -144,6 +177,13 @@ export function RegisterForm() {
                         autoComplete="email"
                         disabled={isLoading}
                         {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                          // Очищаем ошибку при изменении email
+                          if (error) {
+                            setError(null);
+                          }
+                        }}
                       />
                     </FormControl>
                     <FormMessage />
@@ -164,6 +204,13 @@ export function RegisterForm() {
                           autoComplete="new-password"
                           disabled={isLoading}
                           {...field}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            // Очищаем ошибку при изменении пароля
+                            if (error) {
+                              setError(null);
+                            }
+                          }}
                         />
                         <Button
                           type="button"

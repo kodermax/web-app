@@ -40,37 +40,37 @@ export function EmailVerificationBanner({
     }
 
     return (
-        <Alert className="border-yellow-200 bg-yellow-50 text-yellow-800 mb-6">
-            <div className="flex items-start gap-3">
-                <Mail className="h-5 w-5 text-yellow-600 mt-0.5 flex-shrink-0" />
-                <div className="flex-1">
-                    <AlertDescription className="text-sm">
-                        <strong>Подтвердите ваш email адрес</strong>
-                        <br />
-                        Мы отправили письмо с подтверждением на {email}.
+        <Alert className="border-yellow-200 bg-yellow-50 text-yellow-800 mb-6 shadow-sm">
+            <Mail className="h-5 w-5 text-yellow-600 mt-0.5 flex-shrink-0" />
+            <div className="flex-1 min-w-0">
+                <AlertDescription className="text-sm leading-relaxed !col-start-1">
+                    <strong className="block mb-1 text-yellow-900">Подтвердите ваш email адрес</strong>
+                    <span className="block text-yellow-800">
+                        Мы отправили письмо с подтверждением на <span className="font-medium break-all text-yellow-900">{email}</span>.
                         Пожалуйста, проверьте вашу почту и перейдите по ссылке для подтверждения.
-                    </AlertDescription>
-                    <div className="flex gap-2 mt-3">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handleResendEmail}
-                            disabled={isResending}
-                            className="border-yellow-300 text-yellow-700 hover:bg-yellow-100"
-                        >
-                            {isResending ? "Отправка..." : "Отправить повторно"}
-                        </Button>
-                    </div>
+                    </span>
+                </AlertDescription>
+                <div className="flex flex-col sm:flex-row gap-2 mt-3 !col-start-1">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleResendEmail}
+                        disabled={isResending}
+                        className="border-yellow-300 text-yellow-700 hover:bg-yellow-100 hover:border-yellow-400 transition-colors w-full sm:w-auto"
+                    >
+                        {isResending ? "Отправка..." : "Отправить повторно"}
+                    </Button>
                 </div>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleDismiss}
-                    className="text-yellow-600 hover:text-yellow-800 hover:bg-yellow-100 p-1 h-auto"
-                >
-                    <X className="h-4 w-4" />
-                </Button>
             </div>
+            <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleDismiss}
+                className="text-yellow-600 hover:text-yellow-800 hover:bg-yellow-100 p-1 h-auto flex-shrink-0 absolute top-2 right-2"
+                aria-label="Закрыть уведомление"
+            >
+                <X className="h-4 w-4" />
+            </Button>
         </Alert>
     );
 } 

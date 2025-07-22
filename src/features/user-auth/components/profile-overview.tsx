@@ -60,7 +60,7 @@ export function ProfileOverview() {
   };
 
   return (
-    <div>
+    <div className="space-y-6">
       {/* Желтая плашка для неподтвержденного email */}
       {profile.email && !profile.emailVerified && (
         <EmailVerificationBanner email={profile.email} />
