@@ -67,8 +67,8 @@ export function CategoryDropdown() {
 
   if (isLoadingDynamic) {
     return (
-      <div className="hidden md:block border-b bg-white">
-        <div className="container mx-auto px-4">
+      <div className="hidden md:block border-b bg-white w-full">
+        <div className="px-4 max-w-[1168px] mx-auto">
           <div className="flex space-x-8">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-6 w-20" />
@@ -94,8 +94,8 @@ export function CategoryDropdown() {
   ];
 
   return (
-    <div className="hidden md:block border-b bg-white">
-      <div className="container mx-auto px-4">
+    <div className="hidden md:block border-b bg-white w-full">
+      <div className="px-4 max-w-[1168px] mx-auto">
         <NavigationMenu>
           <NavigationMenuList className="space-x-8">
             {allCategories.map((category) => (

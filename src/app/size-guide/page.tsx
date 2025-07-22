@@ -1,5 +1,4 @@
 import Breadcrumbs from "@/components/breadcrumbs";
-import Footer from "@/components/footer";
 import SizeGuidePage from "@/components/size-guide-page";
 
 export default function SizeGuide() {
@@ -13,8 +12,6 @@ export default function SizeGuide() {
       <main className="container mx-auto px-4 py-8">
         <Breadcrumbs items={breadcrumbItems} />
         <SizeGuidePage />
-      </main>
-      <Footer />
-    </div>
+      </main></div>
   );
 }

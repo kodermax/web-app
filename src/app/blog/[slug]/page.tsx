@@ -1,4 +1,3 @@
-import Footer from "@/components/footer";
 import BlogPostLoader from "@/features/blog/components/blog-post-loader";
 
 interface PageProps {
@@ -12,7 +11,6 @@ export default async function Page({ params }: PageProps) {
   return (
     <>
       <BlogPostLoader slug={slug} />
-      <Footer />
     </>
   );
 }

@@ -1,7 +1,5 @@
 import AboutPage from "@/components/about-page";
 import Breadcrumbs from "@/components/breadcrumbs";
-import Footer from "@/components/footer";
-
 export default function About() {
   const breadcrumbItems = [
     { label: "Главная", href: "/" },
@@ -13,8 +11,6 @@ export default function About() {
       <main className="container mx-auto px-4 py-8">
         <Breadcrumbs items={breadcrumbItems} />
         <AboutPage />
-      </main>
-      <Footer />
-    </div>
+      </main></div>
   );
 }

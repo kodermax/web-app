@@ -1,6 +1,5 @@
 import { Skeleton } from "@qco/ui/components/skeleton";
 import { Suspense } from "react";
-import Footer from "@/components/footer";
 import CatalogPageLayout from "@/features/products/components/catalog-page-layout";
 import { CategoryBreadcrumbs } from "@/features/products/components/category-breadcrumbs";
 import { CatalogSkeleton } from "@/features/catalog/components/catalog-skeleton";
@@ -51,7 +50,6 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <CatalogPageLayout category={category} subcategory={subcategory} />
         </Suspense>
       </main>
-      <Footer />
     </div>
   );
 }

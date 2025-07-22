@@ -1,6 +1,5 @@
 "use client";
 
-import Footer from "@/components/footer";
 import { SaleProductsGrid } from "@/features/sale-products/components/sale-products-grid";
 import { SaleProductsHeader } from "@/features/sale-products/components/sale-products-header";
 import { SaleProductsLoading } from "@/features/sale-products/components/sale-products-loading";
@@ -18,8 +17,6 @@ export default function KidsSalePage() {
             <main className="container mx-auto px-4 py-8">
                 <SaleProductsHeader category="kids" />
                 <SaleProductsGrid products={products || []} />
-            </main>
-            <Footer />
-        </div>
+            </main></div>
     );
 } 

@@ -1,6 +1,5 @@
 import BlogSection from "@/components/blog-section";
 import CategoriesSection from "@/components/categories-section";
-import Footer from "@/components/footer";
 import HeroSection from "@/components/hero-section";
 import { BrandsByCategory } from "@/features/brands";
 import ProductGrid from "@/features/products/components/product-grid";
@@ -15,7 +14,6 @@ export default function HomePage() {
         <ProductGrid categorySlug="zhenschinam" />
         <BlogSection />
       </main>
-      <Footer />
     </div>
   );
 }

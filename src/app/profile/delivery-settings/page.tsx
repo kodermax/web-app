@@ -1,4 +1,3 @@
-import Footer from "@/components/footer";
 import { DeliverySettingsList } from "@/features/delivery-settings/components/delivery-settings-list";
 import { AuthGuard } from "@/features/user-auth/components/auth-guard";
 import { ProfileLayout } from "@/features/user-auth/components/profile-layout";
@@ -11,9 +10,7 @@ export default function DeliverySettingsPage() {
           <ProfileLayout>
             <DeliverySettingsList />
           </ProfileLayout>
-        </main>
-        <Footer />
-      </div>
+        </main></div>
     </AuthGuard>
   );
 }

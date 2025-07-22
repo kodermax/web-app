@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Breadcrumbs from "@/components/breadcrumbs";
-import Footer from "@/components/footer";
 import type { SearchFilters } from "@/features/products/components/search-results-page";
 import SearchResultsPage from "@/features/products/components/search-results-page";
 import { CatalogSkeleton } from "@/features/catalog/components/catalog-skeleton";
@@ -66,9 +65,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         <Suspense fallback={<SearchPageSkeleton />}>
           <SearchResultsPage searchQuery={query} filters={filters} />
         </Suspense>
-      </main>
-      <Footer />
-    </div>
+      </main></div>
   );
 }
 

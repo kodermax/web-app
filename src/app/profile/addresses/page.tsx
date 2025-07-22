@@ -1,4 +1,3 @@
-import Footer from "@/components/footer";
 import { AddressesManagement } from "@/features/user-auth/components/addresses-management";
 import { AuthGuard } from "@/features/user-auth/components/auth-guard";
 import { ProfileLayout } from "@/features/user-auth/components/profile-layout";
@@ -11,9 +10,7 @@ export default function AddressesPage() {
           <ProfileLayout>
             <AddressesManagement />
           </ProfileLayout>
-        </main>
-        <Footer />
-      </div>
+        </main></div>
     </AuthGuard>
   );
 }

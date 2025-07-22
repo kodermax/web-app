@@ -1,5 +1,4 @@
 import Breadcrumbs from "@/components/breadcrumbs";
-import Footer from "@/components/footer";
 import BlogList from "@/features/blog/components/blog-list";
 
 export default function BlogListingPage() {
@@ -13,8 +12,6 @@ export default function BlogListingPage() {
       />
       <main>
         <BlogList />
-      </main>
-      <Footer />
-    </>
+      </main></>
   );
 }

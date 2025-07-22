@@ -102,9 +102,9 @@ export default function Header() {
         </div>
       </div>
 
-      <div className="container mx-auto px-0">
+      <div className="w-full">
         {/* Main Categories - Level 1 */}
-        <div className="flex items-center justify-between h-16 px-4 border-b">
+        <div className="flex items-center justify-between h-16 px-4 border-b max-w-[1168px] mx-auto">
           <div className="flex items-center space-x-8">
             <nav className="hidden md:flex items-center space-x-8">
               <Link
@@ -212,7 +212,7 @@ export default function Header() {
 
         {/* Mobile Navigation - Original Simple Version */}
         <div className="block md:hidden">
-          <div className="container mx-auto px-4 py-2">
+          <div className="px-4 py-2 max-w-[1168px] mx-auto">
             <div className="flex justify-between gap-2">
               <Link
                 href="/"

@@ -1,5 +1,4 @@
 import Breadcrumbs from "@/components/breadcrumbs";
-import Footer from "@/components/footer";
 import CheckoutPage from "@/features/checkout/components/checkout-page";
 
 export default function Checkout() {
@@ -14,8 +13,6 @@ export default function Checkout() {
       <main className="container mx-auto px-4 py-8">
         <Breadcrumbs items={breadcrumbItems} />
         <CheckoutPage />
-      </main>
-      <Footer />
-    </div>
+      </main></div>
   );
 }

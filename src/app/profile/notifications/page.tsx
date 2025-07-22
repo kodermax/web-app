@@ -1,4 +1,3 @@
-import Footer from "@/components/footer";
 import { AuthGuard } from "@/features/user-auth/components/auth-guard";
 import { ProfileLayout } from "@/features/user-auth/components/profile-layout";
 
@@ -20,9 +19,7 @@ export default function NotificationsPage() {
               </div>
             </div>
           </ProfileLayout>
-        </main>
-        <Footer />
-      </div>
+        </main></div>
     </AuthGuard>
   );
 }

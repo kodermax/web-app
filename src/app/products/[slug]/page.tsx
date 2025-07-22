@@ -1,4 +1,3 @@
-import Footer from "@/components/footer";
 import ProductDetailPage from "@/features/products/components/product-detail-page";
 
 interface ProductPageProps {
@@ -13,7 +12,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
   return (
     <div className="min-h-screen">
       <ProductDetailPage slug={slug} />
-      <Footer />
     </div>
   );
 }

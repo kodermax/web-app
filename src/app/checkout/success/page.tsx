@@ -26,7 +26,6 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import React from "react";
 import Breadcrumbs from "@/components/breadcrumbs";
-import Footer from "@/components/footer";
 import { useTRPC } from "@/trpc/react";
 
 
@@ -50,9 +49,7 @@ function CheckoutSuccessFallback() {
             <p className="text-gray-600">Получаем информацию о заказе</p>
           </div>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </main></div>
   );
 }
 
@@ -102,9 +99,7 @@ function CheckoutSuccessContent() {
               </div>
             </div>
           </div>
-        </main>
-        <Footer />
-      </div>
+        </main></div>
     );
   }
 
@@ -121,9 +116,7 @@ function CheckoutSuccessContent() {
               <p className="text-gray-600">Получаем информацию о заказе</p>
             </div>
           </div>
-        </main>
-        <Footer />
-      </div>
+        </main></div>
     );
   }
 
@@ -159,9 +152,7 @@ function CheckoutSuccessContent() {
               </div>
             </div>
           </div>
-        </main>
-        <Footer />
-      </div>
+        </main></div>
     );
   }
 
@@ -477,9 +468,7 @@ function CheckoutSuccessContent() {
             </Card>
           </div>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </main></div>
   );
 }
 

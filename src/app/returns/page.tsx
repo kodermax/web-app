@@ -1,5 +1,4 @@
 import Breadcrumbs from "@/components/breadcrumbs";
-import Footer from "@/components/footer";
 import ReturnsPage from "@/components/returns-page";
 
 export default function Returns() {
@@ -13,8 +12,6 @@ export default function Returns() {
       <main className="container mx-auto px-4 py-8">
         <Breadcrumbs items={breadcrumbItems} />
         <ReturnsPage />
-      </main>
-      <Footer />
-    </div>
+      </main></div>
   );
 }

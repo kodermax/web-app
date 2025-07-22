@@ -1,6 +1,5 @@
 "use client";
 
-import Footer from "@/components/footer";
 import { NewProductsGrid } from "@/features/new-products/components/new-products-grid";
 import { NewProductsHeader } from "@/features/new-products/components/new-products-header";
 import { NewProductsLoading } from "@/features/new-products/components/new-products-loading";
@@ -18,8 +17,6 @@ export default function MenNewPage() {
       <main className="container mx-auto px-4 py-8">
         <NewProductsHeader category="men" />
         <NewProductsGrid products={products || []} />
-      </main>
-      <Footer />
-    </div>
+      </main></div>
   );
 }

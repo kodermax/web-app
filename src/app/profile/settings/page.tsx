@@ -1,4 +1,3 @@
-import Footer from "@/components/footer";
 import { AuthGuard } from "@/features/user-auth/components/auth-guard";
 import { ProfileLayout } from "@/features/user-auth/components/profile-layout";
 import { SettingsPage } from "@/features/user-auth/components/settings/settings-page";
@@ -11,9 +10,7 @@ export default function SettingsPageRoute() {
           <ProfileLayout>
             <SettingsPage />
           </ProfileLayout>
-        </main>
-        <Footer />
-      </div>
+        </main></div>
     </AuthGuard>
   );
 }

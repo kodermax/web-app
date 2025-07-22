@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Breadcrumbs from "@/components/breadcrumbs";
-import Footer from "@/components/footer";
 import { BrandDetailPage } from "@/features/brands";
 import { CatalogSkeleton } from "@/features/catalog/components/catalog-skeleton";
 
@@ -27,7 +26,6 @@ export default async function BrandPage({ params }: BrandPageProps) {
           <BrandDetailPage slug={slug} />
         </Suspense>
       </main>
-      <Footer />
     </div>
   );
 }

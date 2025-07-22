@@ -1,7 +1,6 @@
 "use client";
 import { Suspense } from "react";
 import Breadcrumbs from "@/components/breadcrumbs";
-import Footer from "@/components/footer";
 import { BrandsAlphabetical } from "@/features/brands";
 
 export default function MenBrandsPage() {
@@ -29,8 +28,6 @@ export default function MenBrandsPage() {
         <Suspense fallback={<div>Loading...</div>}>
           <BrandsAlphabetical categorySlug="muzhchinam" />
         </Suspense>
-      </main>
-      <Footer />
-    </div>
+      </main></div>
   );
 }

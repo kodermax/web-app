@@ -1,5 +1,4 @@
 import Breadcrumbs from "@/components/breadcrumbs";
-import Footer from "@/components/footer";
 import HelpPage from "@/components/help-page";
 
 export default function Help() {
@@ -13,8 +12,6 @@ export default function Help() {
       <main className="container mx-auto px-4 py-8">
         <Breadcrumbs items={breadcrumbItems} />
         <HelpPage />
-      </main>
-      <Footer />
-    </div>
+      </main></div>
   );
 }

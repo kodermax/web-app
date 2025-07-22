@@ -3,8 +3,6 @@
 import { Button } from "@qco/ui/components/button";
 import { ArrowLeft, Home, Search } from "lucide-react";
 import Link from "next/link";
-import Footer from "@/components/footer";
-
 export default function NotFound() {
   return (
     <div className="min-h-screen">
@@ -75,8 +73,6 @@ export default function NotFound() {
             </div>
           </div>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </main></div>
   );
 }

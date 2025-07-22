@@ -1,6 +1,5 @@
 "use client";
 
-import Footer from "@/components/footer";
 import {
   CatalogBanners,
   CatalogBrands,
@@ -29,8 +28,6 @@ export default function CatalogPage() {
         <CatalogBrands brands={brands || []} />
         <CatalogNewProducts />
         <CatalogProducts />
-      </main>
-      <Footer />
-    </div>
+      </main></div>
   );
 }

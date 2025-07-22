@@ -1,7 +1,5 @@
 import Breadcrumbs from "@/components/breadcrumbs";
 import DeliveryPage from "@/components/delivery-page";
-import Footer from "@/components/footer";
-
 export default function Delivery() {
   const breadcrumbItems = [
     { label: "Главная", href: "/" },
@@ -13,8 +11,6 @@ export default function Delivery() {
       <main className="container mx-auto px-4 py-8">
         <Breadcrumbs items={breadcrumbItems} />
         <DeliveryPage />
-      </main>
-      <Footer />
-    </div>
+      </main></div>
   );
 }

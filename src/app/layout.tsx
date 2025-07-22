@@ -4,6 +4,7 @@ import type React from "react";
 import "@qco/ui/globals.css";
 import { Toaster } from "@qco/ui/components/sonner";
 import Header from "@/components/header";
+import Footer from "@/components/footer";
 import MobileBottomNav from "@/components/mobile-bottom-nav";
 import PWAProvider from "@/components/pwa/pwa-provider";
 import { TRPCReactProvider } from "@/trpc/react";
@@ -50,11 +51,12 @@ export default function RootLayout({
     <html className={`${manrope.variable}`} lang="ru">
       <body className={`${manrope.className} pb-20 md:pb-0`}>
         <TRPCReactProvider>
+          <Header />
           <div className="mx-auto max-w-[1168px]">
-            <Header />
             {children}
-            <MobileBottomNav />
           </div>
+          <Footer />
+          <MobileBottomNav />
         </TRPCReactProvider>
         <Toaster />
         <PWAProvider />
