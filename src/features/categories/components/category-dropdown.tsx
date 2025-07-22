@@ -27,6 +27,13 @@ function getStaticCategories(section: "women" | "men" | "kids") {
       hasDropdown: false,
     },
     {
+      id: "sale",
+      name: "Sale",
+      slug: "sale",
+      href: `${basePath}/sale`,
+      hasDropdown: false,
+    },
+    {
       id: "brands",
       name: "Бренды",
       slug: "brands",
@@ -74,7 +81,6 @@ export function CategoryDropdown() {
 
   // Получаем статические категории для текущего раздела
   const staticCategories = getStaticCategories(section);
-
   // Объединяем статические и динамические категории
   const allCategories = [
     ...staticCategories,
@@ -103,11 +109,10 @@ export function CategoryDropdown() {
                   <NavigationMenuLink asChild>
                     <Link
                       href={category.href}
-                      className={`text-sm font-medium transition-colors ${
-                        pathname === category.href
-                          ? "text-primary font-semibold underline underline-offset-4"
-                          : "hover:text-primary"
-                      }`}
+                      className={`text-sm font-medium transition-colors ${pathname === category.href
+                        ? "text-primary font-semibold underline underline-offset-4"
+                        : "hover:text-primary"
+                        }`}
                     >
                       {category.name}
                     </Link>
@@ -162,19 +167,19 @@ function CategoryWithDropdown({
               <div className="space-y-1">
                 {isLoading
                   ? // Скелетон для загрузки подкатегорий
-                    Array.from({ length: 6 }).map((_, i) => (
-                      <Skeleton key={i} className="h-4 w-32" />
-                    ))
+                  Array.from({ length: 6 }).map((_, i) => (
+                    <Skeleton key={i} className="h-4 w-32" />
+                  ))
                   : subcategories?.map((subcategory) => (
-                      <NavigationMenuLink key={subcategory.id} asChild>
-                        <Link
-                          href={`/catalog/${subcategory.slug}`}
-                          className="block text-sm text-foreground hover:text-primary transition-colors py-1"
-                        >
-                          {subcategory.name}
-                        </Link>
-                      </NavigationMenuLink>
-                    ))}
+                    <NavigationMenuLink key={subcategory.id} asChild>
+                      <Link
+                        href={`/catalog/${subcategory.slug}`}
+                        className="block text-sm text-foreground hover:text-primary transition-colors py-1"
+                      >
+                        {subcategory.name}
+                      </Link>
+                    </NavigationMenuLink>
+                  ))}
               </div>
             </div>
           </div>
