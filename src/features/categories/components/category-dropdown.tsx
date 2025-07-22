@@ -94,8 +94,8 @@ export function CategoryDropdown() {
   ];
 
   return (
-    <div className="hidden md:block border-b bg-white w-full">
-      <div className="px-4 max-w-[1168px] mx-auto">
+    <div className="hidden md:block bg-white w-full">
+      <div className="px-4 max-w-[1168px] mx-auto border-b">
         <NavigationMenu>
           <NavigationMenuList className="space-x-8">
             {allCategories.map((category) => (
