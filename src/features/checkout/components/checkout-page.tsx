@@ -18,6 +18,11 @@ import { DeliveryAddressForm } from "./delivery-address-form";
 import { OrderSummary } from "./order-summary";
 import { PaymentMethodForm } from "./payment-method-form";
 import { ShippingMethodForm } from "./shipping-method-form";
+// Импорты новых компонентов для интеграции с профилем
+import { ProfileDataSelector } from "./profile-data-selector";
+import { SavedAddressesSelector } from "./saved-addresses-selector";
+import { SaveToProfileCheckbox } from "./save-to-profile-checkbox";
+import { useProfileDataForCheckout, type AddressData } from "../hooks/use-profile-data";
 
 // Схема валидации для формы оформления заказа
 const checkoutFormSchema = z.object({
@@ -47,6 +52,9 @@ const checkoutFormSchema = z.object({
 
   // Дополнительные опции
   billingAddressSame: z.boolean(),
+
+  // Опция сохранения данных в профиль
+  saveToProfile: z.boolean().optional(),
 });
 
 type CheckoutFormValues = z.infer<typeof checkoutFormSchema>;
@@ -61,28 +69,50 @@ const CheckoutPage = () => {
     sessionId?: string;
   }>({});
 
+  // Состояние для режима заполнения данных
+  const [dataMode, setDataMode] = useState<"profile" | "manual">("manual");
+  const [selectedAddressId, setSelectedAddressId] = useState<string | undefined>();
+  const [showManualAddressForm, setShowManualAddressForm] = useState(true);
+
+  // Получаем данные профиля
+  const {
+    profile,
+    addresses,
+    primaryAddress,
+    isLoading: isProfileLoading,
+    isAuthenticated,
+    hasProfileData,
+    hasAddresses,
+  } = useProfileDataForCheckout();
+
   // Получаем ID корзины при монтировании компонента
   useEffect(() => {
     const params = getCartIdForApi();
     setCartParams(params);
   }, []);
 
-  // Получаем корзину
-  const cartQueryOptions = trpc.cart.getCart.queryOptions(cartParams);
+  // Автоматически выбираем режим профиля, если у пользователя есть данные
+  useEffect(() => {
+    if (isAuthenticated && hasProfileData && dataMode === "manual") {
+      setDataMode("profile");
+    }
+  }, [isAuthenticated, hasProfileData, dataMode]);
 
+  // Получаем корзину
   const {
     data: cart,
     isPending: isCartLoading,
     error: cartError,
-  } = useQuery({
-    ...cartQueryOptions,
-    enabled: !!cartParams.cartId || !!cartParams.sessionId,
-  });
+  } = useQuery(
+    trpc.cart.getCart.queryOptions(cartParams, {
+      enabled: !!cartParams.cartId || !!cartParams.sessionId,
+    })
+  );
 
   // Получаем настройки доставки
-  const deliverySettingsQueryOptions =
-    trpc.deliverySettings.getAll.queryOptions();
-  const { data: deliverySettings } = useQuery(deliverySettingsQueryOptions);
+  const { data: deliverySettings } = useQuery(
+    trpc.deliverySettings.getAll.queryOptions()
+  );
 
   // Сохраняем данные корзины после успешного запроса
   useEffect(() => {
@@ -136,8 +166,59 @@ const CheckoutPage = () => {
       shippingMethod: "",
       paymentMethod: "cash-on-delivery",
       billingAddressSame: true,
+      saveToProfile: false,
     },
   });
+
+  // Функции для работы с данными профиля
+  const handleUseProfileData = () => {
+    if (hasProfileData) {
+      form.setValue("firstName", profile.firstName || "");
+      form.setValue("lastName", profile.lastName || "");
+      form.setValue("email", profile.email || "");
+      form.setValue("phone", profile.phone || "");
+
+      // Если есть основной адрес, заполняем его тоже
+      if (primaryAddress) {
+        form.setValue("address", primaryAddress.addressLine1);
+        form.setValue("apartment", primaryAddress.addressLine2 || "");
+        form.setValue("city", primaryAddress.city);
+        form.setValue("state", primaryAddress.state || "");
+        form.setValue("postalCode", primaryAddress.postalCode);
+        setSelectedAddressId(primaryAddress.id);
+      }
+
+      setDataMode("profile");
+      setShowManualAddressForm(!primaryAddress);
+    }
+  };
+
+  const handleUseManualInput = () => {
+    setDataMode("manual");
+    setSelectedAddressId(undefined);
+    setShowManualAddressForm(true);
+  };
+
+  const handleAddressSelect = (address: AddressData) => {
+    form.setValue("address", address.addressLine1);
+    form.setValue("apartment", address.addressLine2 || "");
+    form.setValue("city", address.city);
+    form.setValue("state", address.state || "");
+    form.setValue("postalCode", address.postalCode);
+    setSelectedAddressId(address.id);
+    setShowManualAddressForm(false);
+  };
+
+  const handleNewAddressClick = () => {
+    setSelectedAddressId(undefined);
+    setShowManualAddressForm(true);
+    // Очищаем поля адреса
+    form.setValue("address", "");
+    form.setValue("apartment", "");
+    form.setValue("city", "");
+    form.setValue("state", "");
+    form.setValue("postalCode", "");
+  };
 
   // Обработчик отправки формы
   const onSubmit = (values: CheckoutFormValues) => {
@@ -246,13 +327,45 @@ const CheckoutPage = () => {
           >
             {/* Left Column - Forms */}
             <div className="lg:col-span-2 space-y-6">
+              {/* Селектор режима заполнения данных */}
+              <ProfileDataSelector
+                profile={profile}
+                hasProfileData={hasProfileData}
+                isAuthenticated={isAuthenticated}
+                onUseProfileData={handleUseProfileData}
+                onUseManualInput={handleUseManualInput}
+                selectedMode={dataMode}
+              />
+
               <ContactInformationForm form={form} />
-              <DeliveryAddressForm form={form} />
+
+              {/* Селектор сохранённых адресов */}
+              {isAuthenticated && hasAddresses && (
+                <SavedAddressesSelector
+                  addresses={addresses}
+                  isLoading={isProfileLoading}
+                  onAddressSelect={handleAddressSelect}
+                  onNewAddressClick={handleNewAddressClick}
+                  selectedAddressId={selectedAddressId}
+                />
+              )}
+
+              {/* Форма адреса доставки - показываем когда нет выбранного адреса или пользователь хочет ввести новый */}
+              {showManualAddressForm && <DeliveryAddressForm form={form} />}
+
               <ShippingMethodForm
                 form={form}
                 cartTotal={cart?.total || 0}
                 userRegion={form.watch("state")}
               />
+
+              {/* Checkbox для сохранения данных в профиль */}
+              <SaveToProfileCheckbox
+                form={form}
+                isAuthenticated={isAuthenticated}
+                dataMode={dataMode}
+              />
+
               <PaymentMethodForm form={form} />
             </div>
 
