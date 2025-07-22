@@ -1,15 +1,18 @@
 "use client";
 
 import { Button } from "@qco/ui/components/button";
-import { Heart, MapPin, Search, ShoppingBag, User } from "lucide-react";
+import { Heart, MapPin, Search, ShoppingBag, User, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { CartBadge } from "@/features/cart/components";
 import { CategoryDropdown } from "@/features/categories/components/category-dropdown";
 import { useActiveRootCategory } from "@/hooks/use-active-root-category";
+import { SearchOverlay } from "@/features/search/components/search-overlay";
 
 export default function Header() {
   const pathname = usePathname();
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   // Определяем slug товара, если мы находимся на странице товара
   let productSlug: string | undefined;
@@ -167,7 +170,11 @@ export default function Header() {
 
           {/* Right - Actions */}
           <div className="flex items-center space-x-2">
-            <Button variant="ghost" size="icon">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsSearchOpen(!isSearchOpen)}
+            >
               <Search className="h-5 w-5" />
             </Button>
 
@@ -206,6 +213,9 @@ export default function Header() {
             </div>
           </div>
         </div>
+
+        {/* Search Overlay */}
+        <SearchOverlay isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
 
         {/* Secondary Navigation - Level 2 - Desktop Only */}
         <CategoryDropdown />
