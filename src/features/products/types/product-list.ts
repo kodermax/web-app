@@ -13,5 +13,4 @@ export interface ProductListItem {
   category?: string;
   isNew?: boolean;
   rating?: number;
-  reviewCount?: number;
 }

@@ -30,7 +30,6 @@ export interface Product {
 
   // Дополнительные поля для фронтенда
   rating: number;
-  reviewCount: number;
   details: string[];
 
   // Атрибуты продукта

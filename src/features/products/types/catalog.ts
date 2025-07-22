@@ -12,7 +12,6 @@ export interface Product {
   colors?: string[];
   description: string;
   rating?: number;
-  reviewsCount?: number;
   isNew?: boolean;
   isOnSale?: boolean;
   inStock?: boolean;

@@ -38,7 +38,6 @@ function transformApiProductToProductItem(product: any): ProductItem {
     category: product.category || undefined,
     isNew: product.isNew || undefined,
     rating: undefined,
-    reviewCount: undefined,
   };
 }
 

@@ -60,7 +60,6 @@ export function CatalogNewProducts() {
     category: product.category || undefined,
     isNew: product.isNew || true, // Новинки всегда помечены как новые
     rating: product.rating || 4.5,
-    reviewCount: product.reviewCount || 0,
   }));
 
   return (

@@ -11,12 +11,12 @@ interface UseProductSearchOptions {
   minPrice?: number;
   maxPrice?: number;
   sort?:
-    | "relevance"
-    | "newest"
-    | "price-asc"
-    | "price-desc"
-    | "name-asc"
-    | "name-desc";
+  | "relevance"
+  | "newest"
+  | "price-asc"
+  | "price-desc"
+  | "name-asc"
+  | "name-desc";
   limit?: number;
   offset?: number;
   inStock?: boolean;
@@ -74,7 +74,6 @@ export function useProductSearch({
       category: product.category || "",
       isNew: product.isNew || false,
       rating: product.rating || 0,
-      reviewCount: product.reviewCount || 0,
     }),
   );
 

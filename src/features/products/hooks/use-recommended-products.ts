@@ -48,7 +48,6 @@ export function useRecommendedProducts({
       category: product.category || "",
       isNew: product.isNew || false,
       rating: product.rating || 0,
-      reviewCount: product.reviewCount || 0,
     }));
 
   return {

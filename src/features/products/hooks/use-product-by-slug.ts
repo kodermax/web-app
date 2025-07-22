@@ -44,7 +44,6 @@ export function useProductBySlug(slug?: string) {
       createdAt: (data as any).createdAt || new Date(),
       updatedAt: (data as any).updatedAt || new Date(),
       rating: 0,
-      reviewCount: 0,
       details: (data as any).features || [],
       // Преобразуем размеры из строк в объекты
       sizes: Array.isArray((data as any).sizes)

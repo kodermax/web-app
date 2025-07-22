@@ -16,7 +16,6 @@ import { useAddToCart } from "../hooks/use-add-to-cart";
 import { useProductBySlug } from "../hooks/use-product-by-slug";
 import { useProductAttributes } from "../hooks/use-product-attributes";
 import ProductImageGallery from "./product-image-gallery";
-import ProductReviews from "./product-reviews";
 import ProductSpecifications from "./product-specifications";
 import RelatedProducts from "./related-products";
 import SizeGuide from "./size-guide";
@@ -385,9 +384,6 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
             <TabsTrigger value="details" className="text-xs sm:text-sm">
               Характеристики
             </TabsTrigger>
-            <TabsTrigger value="reviews" className="text-xs sm:text-sm">
-              Отзывы ({product.reviewCount || 0})
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="description" className="mt-4 sm:mt-6">
@@ -436,10 +432,6 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
                   </p>
                 )}
             </div>
-          </TabsContent>
-
-          <TabsContent value="reviews" className="mt-4 sm:mt-6">
-            <ProductReviews productId={product.id} />
           </TabsContent>
         </Tabs>
       </div>

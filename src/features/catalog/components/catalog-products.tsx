@@ -55,7 +55,6 @@ export function CatalogProducts() {
     category: product.category || undefined,
     isNew: product.isNew || undefined,
     rating: 4.5, // Мок рейтинг, так как его нет в API
-    reviewCount: 0, // Мок количество отзывов, так как его нет в API
   }));
 
   return (

@@ -167,7 +167,6 @@ export default function FavoritesPage() {
                   category: "",
                   isNew: false,
                   rating: 0,
-                  reviewCount: 0,
                 }}
               />
               <Button

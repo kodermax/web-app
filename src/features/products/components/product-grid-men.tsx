@@ -64,7 +64,6 @@ export default function ProductGridMen() {
     images: product.images ?? [],
     isNew: product.isNew ?? false,
     rating: product.rating ?? 0,
-    reviewCount: product.reviewCount ?? 0,
     attributes: product.attributes ?? {},
     tags: product.tags ?? [],
     features: product.features ?? [],
@@ -95,8 +94,8 @@ export default function ProductGridMen() {
   const displayNewProducts =
     newProducts && newProducts.length > 0
       ? Array.from({ length: 10 }).map(
-          (_, i) => newProducts[i % newProducts.length],
-        )
+        (_, i) => newProducts[i % newProducts.length],
+      )
       : [];
 
   return (
