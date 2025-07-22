@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useCartCountSafe } from "@/features/cart/hooks/use-cart-count";
-import { useAccountStatsSafe } from "@/features/user-auth/hooks/use-account-stats";
+import { useFavoritesCount } from "@/features/favorites/hooks/use-favorites-count";
 import MobileCatalogOverlay from "./mobile-catalog-overlay";
 
 const navItems = [
@@ -42,12 +42,9 @@ const navItems = [
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
-  const favoritesCount = 0;
   const { itemCount } = useCartCountSafe();
+  const { favoritesCount } = useFavoritesCount();
   const [isCatalogOpen, setIsCatalogOpen] = useState(false);
-
-  // Получаем статистику аккаунта для отображения количества избранных товаров
-  const { stats: accountStats } = useAccountStatsSafe();
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 md:hidden">
@@ -60,8 +57,7 @@ export default function MobileBottomNav() {
           // Определяем количество для бейджа
           let badge = 0;
           if (item.id === "favorites") {
-            // Используем данные из статистики аккаунта, если доступны, иначе из локального состояния
-            badge = accountStats?.favorites || favoritesCount || 0;
+            badge = favoritesCount || 0;
           } else if (item.id === "cart") {
             badge = itemCount || 0;
           }
@@ -72,8 +68,8 @@ export default function MobileBottomNav() {
               key={item.id}
               onClick={() => setIsCatalogOpen(true)}
               className={`flex flex-col items-center justify-center space-y-1 transition-colors relative ${isActive
-                  ? "text-primary"
-                  : "text-gray-500 hover:text-gray-700 active:text-primary"
+                ? "text-primary"
+                : "text-gray-500 hover:text-gray-700 active:text-primary"
                 }`}
             >
               <div className="relative">
@@ -98,8 +94,8 @@ export default function MobileBottomNav() {
               key={item.id}
               href={item.href}
               className={`flex flex-col items-center justify-center space-y-1 transition-colors relative ${isActive
-                  ? "text-primary"
-                  : "text-gray-500 hover:text-gray-700 active:text-primary"
+                ? "text-primary"
+                : "text-gray-500 hover:text-gray-700 active:text-primary"
                 }`}
             >
               <div className="relative">

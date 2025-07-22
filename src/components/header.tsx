@@ -9,6 +9,7 @@ import { CartBadge } from "@/features/cart/components";
 import { CategoryDropdown } from "@/features/categories/components/category-dropdown";
 import { useActiveRootCategory } from "@/hooks/use-active-root-category";
 import { SearchOverlay } from "@/features/search/components/search-overlay";
+import { FavoritesBadge } from "@/features/favorites/components";
 
 export default function Header() {
   const pathname = usePathname();
@@ -195,6 +196,7 @@ export default function Header() {
               <Button variant="ghost" size="icon" asChild>
                 <Link href="/favorites" className="relative">
                   <Heart className="h-5 w-5" />
+                  <FavoritesBadge />
                 </Link>
               </Button>
 
