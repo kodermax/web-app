@@ -30,7 +30,7 @@ export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { signUp } = useAuth();
+  const { signUp, signIn } = useAuth();
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -46,10 +46,28 @@ export function RegisterForm() {
     setIsLoading(true);
     setError(null);
     try {
-      const result = await signUp(data);
-      if (!result.success && result.error) {
-        setError(result.error);
+      // Сначала регистрируем пользователя
+      const signUpResult = await signUp(data);
+
+      if (!signUpResult.success) {
+        setError(signUpResult.error || "Произошла ошибка при регистрации");
+        return;
       }
+
+      // После успешной регистрации сразу авторизуем пользователя
+      const signInResult = await signIn({
+        email: data.email,
+        password: data.password,
+      }, { isAfterRegistration: true });
+
+      if (!signInResult.success) {
+        setError(signInResult.error || "Регистрация прошла успешно, но не удалось войти в систему. Попробуйте войти вручную.");
+        return;
+      }
+
+      // Успешная регистрация и авторизация - пользователь будет перенаправлен в профиль
+      // через логику в useAuth
+
     } catch (err: any) {
       setError(err.message || "Произошла ошибка при регистрации");
     } finally {
