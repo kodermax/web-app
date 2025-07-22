@@ -9,6 +9,8 @@ import { Slider } from "@qco/ui/components/slider";
 import { Badge } from "@qco/ui/components/badge";
 import { Filter, X } from "lucide-react";
 import { useState } from "react";
+import { useTRPC } from "@/trpc/react";
+import { useQuery } from "@tanstack/react-query";
 import type { SearchQuery } from "@qco/web-validators";
 
 interface SearchFiltersProps {
@@ -25,6 +27,14 @@ export function SearchFilters({
     className = "",
 }: SearchFiltersProps) {
     const [isOpen, setIsOpen] = useState(false);
+    const trpc = useTRPC();
+
+    // Получаем категории и бренды для фильтров
+    const categoriesQueryOptions = trpc.search.getCategories.queryOptions();
+    const brandsQueryOptions = trpc.search.getBrands.queryOptions();
+
+    const { data: categories } = useQuery(categoriesQueryOptions);
+    const { data: brands } = useQuery(brandsQueryOptions);
 
     const handleFilterChange = (key: keyof SearchQuery, value: any) => {
         onFiltersChange({
@@ -143,11 +153,11 @@ export function SearchFilters({
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">Все категории</SelectItem>
-                            <SelectItem value="dresses">Платья</SelectItem>
-                            <SelectItem value="tops">Топы</SelectItem>
-                            <SelectItem value="pants">Брюки</SelectItem>
-                            <SelectItem value="shoes">Обувь</SelectItem>
-                            <SelectItem value="bags">Сумки</SelectItem>
+                            {categories?.map((category) => (
+                                <SelectItem key={category.id} value={category.slug}>
+                                    {category.name} ({category.count})
+                                </SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
                 </div>
@@ -166,10 +176,11 @@ export function SearchFilters({
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">Все бренды</SelectItem>
-                            <SelectItem value="philipp-plein">PHILIPP PLEIN</SelectItem>
-                            <SelectItem value="balmain">BALMAIN</SelectItem>
-                            <SelectItem value="ante-kovac">ANTE KOVAC</SelectItem>
-                            <SelectItem value="polina-mircheva">POLINA MIRCHEVA</SelectItem>
+                            {brands?.map((brand) => (
+                                <SelectItem key={brand.id} value={brand.slug}>
+                                    {brand.name} ({brand.count})
+                                </SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
                 </div>

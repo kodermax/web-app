@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SearchInput } from "./search-input";
 import { useSearch } from "../hooks/use-search";
+import { useTRPC } from "@/trpc/react";
+import { useQuery } from "@tanstack/react-query";
 
 interface SearchOverlayProps {
     isOpen: boolean;
@@ -16,49 +18,24 @@ interface SearchOverlayProps {
 
 const recentSearches = ["платье", "кроссовки", "сумка"];
 
-const popularProducts = [
-    {
-        id: "1",
-        brand: "PHILIPP PLEIN",
-        name: "Кожаная куртка",
-        price: 13178400,
-        originalPrice: 15000000,
-        discount: 12,
-        image: "/placeholder.svg?height=400&width=300",
-        href: "/products/kozhanaya-kurtka-philipp-plein",
-    },
-    {
-        id: "2",
-        brand: "BALMAIN",
-        name: "Кроссовки комбинированные Unicorn",
-        price: 92890,
-        originalPrice: 132700,
-        discount: 30,
-        image: "/placeholder.svg?height=400&width=300",
-        href: "/products/krossovki-balmain-unicorn",
-    },
-    {
-        id: "3",
-        brand: "ANTE KOVAC",
-        name: "Сумка трансформер «Гвоздика», летняя, розав",
-        price: 175000,
-        image: "/placeholder.svg?height=400&width=300",
-        href: "/products/sumka-ante-kovac",
-    },
-    {
-        id: "4",
-        brand: "POLINA MIRCHEVA",
-        name: "Платье свадебное",
-        price: 250000,
-        image: "/placeholder.svg?height=400&width=300",
-        href: "/products/plate-svadebnoe",
-    },
-];
+
 
 export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
     const [activeTab, setActiveTab] = useState<"history" | "popular">("history");
     const router = useRouter();
     const { searchHistory, popularSearches, addToHistory, clearHistory } = useSearch();
+    const trpc = useTRPC();
+
+    // Получаем популярные товары
+    const popularProductsQueryOptions = trpc.search.search.queryOptions({
+        q: "",
+        limit: 4,
+        sortBy: "popular",
+    });
+    const { data: popularProductsData } = useQuery({
+        ...popularProductsQueryOptions,
+        enabled: activeTab === "popular",
+    });
 
     useEffect(() => {
         if (isOpen) {
@@ -209,8 +186,8 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                 {/* Popular Products Tab */}
                 {activeTab === "popular" && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {popularProducts.map((product) => (
-                            <Link key={product.id} href={product.href} onClick={onClose}>
+                        {popularProductsData?.products.map((product) => (
+                            <Link key={product.id} href={`/products/${product.slug}`} onClick={onClose}>
                                 <div className="group cursor-pointer">
                                     <div className="relative aspect-[3/4] mb-4 overflow-hidden rounded-lg bg-gray-100">
                                         {product.discount && (
@@ -227,7 +204,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                                     </div>
                                     <div className="space-y-1">
                                         <h3 className="font-medium text-sm text-gray-900 uppercase tracking-wide">
-                                            {product.brand}
+                                            {product.brand.name}
                                         </h3>
                                         <p className="text-sm text-gray-600 line-clamp-2">
                                             {product.name}
