@@ -35,13 +35,11 @@ export function SearchInput({
     const debouncedQuery = useDebounce(query, 300);
 
     // Получаем автодополнение
-    const autocompleteQueryOptions = trpc.search.autocomplete.queryOptions({
-        query: debouncedQuery,
-    });
-
     const { data: autocompleteData } = useQuery({
-        ...autocompleteQueryOptions,
+        queryKey: ["search", "autocomplete", debouncedQuery],
+        queryFn: () => trpc.search.autocomplete.query({ query: debouncedQuery }),
         enabled: debouncedQuery.length > 0,
+        staleTime: 30000, // 30 секунд
     });
 
     const suggestions = autocompleteData?.suggestions || [];

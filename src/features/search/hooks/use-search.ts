@@ -12,8 +12,11 @@ export function useSearch() {
     const trpc = useTRPC();
 
     // Получаем популярные поисковые запросы
-    const popularSearchesQueryOptions = trpc.search.getPopularSearches.queryOptions();
-    const { data: popularSearches } = useQuery(popularSearchesQueryOptions);
+    const { data: popularSearches } = useQuery({
+        queryKey: ["search", "popular-searches"],
+        queryFn: () => trpc.search.getPopularSearches.query(),
+        staleTime: 300000, // 5 минут
+    });
 
     // Загружаем историю поиска из localStorage
     useEffect(() => {

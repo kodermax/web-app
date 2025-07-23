@@ -30,26 +30,44 @@ export function SearchFilters({
     const trpc = useTRPC();
 
     // Получаем категории и бренды для фильтров
-    const categoriesQueryOptions = trpc.search.getCategories.queryOptions();
-    const brandsQueryOptions = trpc.search.getBrands.queryOptions();
+    const { data: categories } = useQuery({
+        queryKey: ["search", "categories"],
+        queryFn: () => trpc.search.getCategories.query(),
+        staleTime: 300000, // 5 минут
+    });
 
-    const { data: categories } = useQuery(categoriesQueryOptions);
-    const { data: brands } = useQuery(brandsQueryOptions);
+    const { data: brands } = useQuery({
+        queryKey: ["search", "brands"],
+        queryFn: () => trpc.search.getBrands.query(),
+        staleTime: 300000, // 5 минут
+    });
 
     const handleFilterChange = (key: keyof SearchQuery, value: any) => {
-        onFiltersChange({
+        const newFilters = {
             ...filters,
             [key]: value,
-        });
+        };
+
+        // Сбрасываем страницу при изменении фильтров
+        if (key !== "page" && key !== "limit") {
+            newFilters.page = 1;
+        }
+
+        onFiltersChange(newFilters);
     };
 
     const handlePriceChange = (values: number[]) => {
-        handleFilterChange("minPrice", values[0]);
-        handleFilterChange("maxPrice", values[1]);
+        const newFilters = {
+            ...filters,
+            minPrice: values[0],
+            maxPrice: values[1],
+            page: 1, // Сбрасываем страницу при изменении цены
+        };
+        onFiltersChange(newFilters);
     };
 
     const activeFiltersCount = Object.entries(filters).filter(([key, value]) => {
-        if (key === "q") return false; // Исключаем основной поисковый запрос
+        if (key === "q" || key === "page" || key === "limit") return false; // Исключаем основные параметры
         return value !== undefined && value !== "" && value !== null;
     }).length;
 
@@ -117,9 +135,10 @@ export function SearchFilters({
                                     type="number"
                                     placeholder="0"
                                     value={filters.minPrice || ""}
-                                    onChange={(e) =>
-                                        handleFilterChange("minPrice", Number(e.target.value))
-                                    }
+                                    onChange={(e) => {
+                                        const value = e.target.value ? Number(e.target.value) : undefined;
+                                        handleFilterChange("minPrice", value);
+                                    }}
                                     className="mt-1"
                                 />
                             </div>
@@ -129,9 +148,10 @@ export function SearchFilters({
                                     type="number"
                                     placeholder="100000"
                                     value={filters.maxPrice || ""}
-                                    onChange={(e) =>
-                                        handleFilterChange("maxPrice", Number(e.target.value))
-                                    }
+                                    onChange={(e) => {
+                                        const value = e.target.value ? Number(e.target.value) : undefined;
+                                        handleFilterChange("maxPrice", value);
+                                    }}
                                     className="mt-1"
                                 />
                             </div>

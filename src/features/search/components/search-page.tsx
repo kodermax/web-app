@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { SearchInput } from "./search-input";
 import { SearchFilters } from "./search-filters";
 import { SearchProductCard } from "./search-product-card";
-import type { SearchQuery } from "@qco/web-validators";
+import type { SearchQuery, SearchResult } from "@qco/web-validators";
 
 export function SearchPage() {
     const searchParams = useSearchParams();
@@ -28,8 +28,8 @@ export function SearchPage() {
 
     const [filters, setFilters] = useState<SearchQuery>({
         q: query,
-        category,
-        brand,
+        category: category || undefined,
+        brand: brand || undefined,
         minPrice,
         maxPrice,
         sortBy,
@@ -41,8 +41,8 @@ export function SearchPage() {
     useEffect(() => {
         setFilters({
             q: query,
-            category,
-            brand,
+            category: category || undefined,
+            brand: brand || undefined,
             minPrice,
             maxPrice,
             sortBy,
@@ -52,10 +52,11 @@ export function SearchPage() {
     }, [query, category, brand, minPrice, maxPrice, sortBy, page, limit]);
 
     // Получаем результаты поиска
-    const searchQueryOptions = trpc.search.search.queryOptions(filters);
     const { data: searchData, isPending, error } = useQuery({
-        ...searchQueryOptions,
-        enabled: !!filters.q,
+        queryKey: ["search", filters],
+        queryFn: () => trpc.search.search.query(filters),
+        enabled: !!filters.q && filters.q.trim().length > 0,
+        staleTime: 30000, // 30 секунд
     });
 
     // Обработка изменения фильтров
@@ -95,6 +96,12 @@ export function SearchPage() {
         // Здесь будет логика добавления в корзину
         console.log("Add to cart:", productId);
     };
+
+    // Преобразуем данные для совместимости с типом SearchResult
+    const transformedProducts: SearchResult[] = searchData?.products.map(product => ({
+        ...product,
+        discount: product.discount || undefined, // Преобразуем null в undefined
+    })) || [];
 
     if (!query) {
         return (
@@ -176,7 +183,7 @@ export function SearchPage() {
                                 Попробовать снова
                             </Button>
                         </div>
-                    ) : searchData?.products.length === 0 ? (
+                    ) : transformedProducts.length === 0 ? (
                         <div className="text-center py-12">
                             <Search className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                             <h3 className="text-lg font-medium text-gray-900 mb-2">
@@ -196,7 +203,7 @@ export function SearchPage() {
                         <>
                             {/* Сетка товаров */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {searchData?.products.map((product) => (
+                                {transformedProducts.map((product) => (
                                     <SearchProductCard
                                         key={product.id}
                                         product={product}

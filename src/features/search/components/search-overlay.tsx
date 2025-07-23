@@ -18,8 +18,6 @@ interface SearchOverlayProps {
 
 const recentSearches = ["платье", "кроссовки", "сумка"];
 
-
-
 export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
     const [activeTab, setActiveTab] = useState<"history" | "popular">("history");
     const router = useRouter();
@@ -27,14 +25,15 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
     const trpc = useTRPC();
 
     // Получаем популярные товары
-    const popularProductsQueryOptions = trpc.search.search.queryOptions({
-        q: "",
-        limit: 4,
-        sortBy: "popular",
-    });
     const { data: popularProductsData } = useQuery({
-        ...popularProductsQueryOptions,
+        queryKey: ["search", "popular-products"],
+        queryFn: () => trpc.search.search.query({
+            q: "",
+            limit: 4,
+            sortBy: "popular",
+        }),
         enabled: activeTab === "popular",
+        staleTime: 300000, // 5 минут
     });
 
     useEffect(() => {
@@ -56,8 +55,6 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
             onClose();
         }
     };
-
-
 
     const formatPrice = (price: number) => {
         return new Intl.NumberFormat("ru-RU", {
