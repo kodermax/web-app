@@ -24,14 +24,16 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
     const { searchHistory, popularSearches, addToHistory, clearHistory } = useSearch();
     const trpc = useTRPC();
 
+    // Создаем опции запроса для популярных товаров
+    const popularProductsQueryOptions = trpc.search.search.queryOptions({
+        q: "",
+        limit: 4,
+        sortBy: "popular",
+    });
+
     // Получаем популярные товары
     const { data: popularProductsData } = useQuery({
-        queryKey: ["search", "popular-products"],
-        queryFn: () => trpc.search.search.query({
-            q: "",
-            limit: 4,
-            sortBy: "popular",
-        }),
+        ...popularProductsQueryOptions,
         enabled: activeTab === "popular",
         staleTime: 300000, // 5 минут
     });
@@ -125,101 +127,111 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                                     variant="ghost"
                                     size="sm"
                                     onClick={clearHistory}
-                                    className="text-gray-500 hover:text-gray-700"
+                                    className="text-xs text-gray-500 hover:text-gray-700"
                                 >
                                     Очистить
                                 </Button>
                             </div>
                         )}
 
-                        {searchHistory.length > 0 ? (
-                            <div className="space-y-2">
-                                {searchHistory.map((search, index) => (
-                                    <button
-                                        type="button"
-                                        key={`recent-search-${search}-${index}`}
-                                        onClick={() => handleSearch(search)}
-                                        className="flex items-center gap-3 w-full p-2 text-left hover:bg-gray-50 rounded-lg transition-colors"
-                                    >
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {searchHistory.map((query) => (
+                                <button
+                                    key={query}
+                                    type="button"
+                                    onClick={() => handleSearch(query)}
+                                    className="text-left p-3 rounded-lg border hover:bg-gray-50 transition-colors"
+                                >
+                                    <div className="flex items-center gap-2">
                                         <Clock className="h-4 w-4 text-gray-400" />
-                                        <span className="text-sm">{search}</span>
-                                    </button>
-                                ))}
-                            </div>
-                        ) : (
-                            <p className="text-gray-500 text-sm">История поиска пуста</p>
-                        )}
+                                        <span className="text-sm font-medium">{query}</span>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
 
-                        {/* Popular Searches in History Tab */}
-                        {popularSearches && popularSearches.length > 0 && (
-                            <div className="mt-8">
-                                <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
-                                    <TrendingUp className="h-4 w-4" />
-                                    ЧАСТО ИЩУТ
-                                </h3>
-                                <div className="space-y-2">
-                                    {popularSearches.slice(0, 5).map((search, index) => (
+                        {popularSearches.length > 0 && (
+                            <>
+                                <div className="flex items-center gap-2 mt-8">
+                                    <TrendingUp className="h-4 w-4 text-gray-400" />
+                                    <span className="text-sm text-gray-600">Популярные запросы</span>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {popularSearches.slice(0, 6).map((search) => (
                                         <button
+                                            key={search.query}
                                             type="button"
-                                            key={`popular-search-${search.query}-${index}`}
                                             onClick={() => handleSearch(search.query)}
-                                            className="flex items-center justify-between w-full p-2 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                                            className="text-left p-3 rounded-lg border hover:bg-gray-50 transition-colors"
                                         >
-                                            <div className="flex items-center gap-3">
-                                                <Search className="h-4 w-4 text-gray-400" />
-                                                <span className="text-sm">{search.query}</span>
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-sm font-medium">{search.query}</span>
+                                                <span className="text-xs text-gray-500">{search.count}</span>
                                             </div>
-                                            <span className="text-xs text-gray-500">
-                                                {search.count}
-                                            </span>
                                         </button>
                                     ))}
                                 </div>
-                            </div>
+                            </>
                         )}
                     </div>
                 )}
 
                 {/* Popular Products Tab */}
                 {activeTab === "popular" && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {popularProductsData?.products.map((product) => (
-                            <Link key={product.id} href={`/products/${product.slug}`} onClick={onClose}>
-                                <div className="group cursor-pointer">
-                                    <div className="relative aspect-[3/4] mb-4 overflow-hidden rounded-lg bg-gray-100">
-                                        {product.discount && (
-                                            <div className="absolute top-3 left-3 z-10 bg-red-500 text-white text-xs font-medium px-2 py-1 rounded">
-                                                -{product.discount}%
-                                            </div>
-                                        )}
+                    <div className="space-y-6">
+                        <div className="flex items-center gap-2">
+                            <TrendingUp className="h-4 w-4 text-gray-400" />
+                            <span className="text-sm text-gray-600">Популярные товары</span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            {popularProductsData?.products.map((product) => (
+                                <Link
+                                    key={product.id}
+                                    href={`/products/${product.slug}`}
+                                    className="group block"
+                                    onClick={onClose}
+                                >
+                                    <div className="aspect-square relative overflow-hidden rounded-lg bg-gray-100 mb-3">
                                         <Image
                                             src={product.image || "/placeholder.svg"}
                                             alt={product.name}
                                             fill
-                                            className="object-cover group-hover:scale-105 transition-transform duration-300"
+                                            className="object-cover group-hover:scale-105 transition-transform"
                                         />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <h3 className="font-medium text-sm text-gray-900 uppercase tracking-wide">
-                                            {product.brand.name}
-                                        </h3>
-                                        <p className="text-sm text-gray-600 line-clamp-2">
-                                            {product.name}
-                                        </p>
-                                        <div className="flex items-center gap-2">
-                                            <span className="font-medium text-sm">
-                                                {formatPrice(product.price)}
-                                            </span>
-                                            {product.originalPrice && (
-                                                <span className="text-sm text-gray-500 line-through">
-                                                    {formatPrice(product.originalPrice)}
+                                        {product.isNew && (
+                                            <div className="absolute top-2 left-2">
+                                                <span className="bg-blue-500 text-white text-xs px-2 py-1 rounded">
+                                                    NEW
                                                 </span>
-                                            )}
-                                        </div>
+                                            </div>
+                                        )}
+                                        {product.isSale && (
+                                            <div className="absolute top-2 right-2">
+                                                <span className="bg-red-500 text-white text-xs px-2 py-1 rounded">
+                                                    SALE
+                                                </span>
+                                            </div>
+                                        )}
                                     </div>
-                                </div>
-                            </Link>
-                        ))}
+                                    <h3 className="text-sm font-medium text-gray-900 group-hover:text-blue-600 transition-colors">
+                                        {product.name}
+                                    </h3>
+                                    <p className="text-sm text-gray-500">{product.brand.name}</p>
+                                    <div className="flex items-center gap-2 mt-1">
+                                        <span className="text-sm font-semibold text-gray-900">
+                                            {formatPrice(product.price)}
+                                        </span>
+                                        {product.originalPrice && product.originalPrice > product.price && (
+                                            <span className="text-sm text-gray-500 line-through">
+                                                {formatPrice(product.originalPrice)}
+                                            </span>
+                                        )}
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
                     </div>
                 )}
             </div>

@@ -11,6 +11,29 @@ import { SearchFilters } from "./search-filters";
 import { SearchProductCard } from "./search-product-card";
 import type { SearchQuery, SearchResult } from "@qco/web-validators";
 
+// Интерфейс для данных с сервера (с null значениями)
+interface ServerSearchResult {
+    id: string;
+    name: string;
+    slug: string;
+    brand: {
+        id: string;
+        name: string;
+        slug: string;
+    };
+    price: number;
+    originalPrice: number | undefined;
+    discount: number | null;
+    image: string;
+    category: {
+        id: string;
+        name: string;
+        slug: string;
+    };
+    isNew: boolean;
+    isSale: boolean;
+}
+
 export function SearchPage() {
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -51,10 +74,12 @@ export function SearchPage() {
         });
     }, [query, category, brand, minPrice, maxPrice, sortBy, page, limit]);
 
-    // Получаем результаты поиска
+    // Создаем опции запроса с помощью queryOptions
+    const searchQueryOptions = trpc.search.search.queryOptions(filters);
+
+    // Используем опции с хуком useQuery
     const { data: searchData, isPending, error } = useQuery({
-        queryKey: ["search", filters],
-        queryFn: () => trpc.search.search.query(filters),
+        ...searchQueryOptions,
         enabled: !!filters.q && filters.q.trim().length > 0,
         staleTime: 30000, // 30 секунд
     });
@@ -98,7 +123,7 @@ export function SearchPage() {
     };
 
     // Преобразуем данные для совместимости с типом SearchResult
-    const transformedProducts: SearchResult[] = searchData?.products.map(product => ({
+    const transformedProducts: SearchResult[] = searchData?.products.map((product: ServerSearchResult) => ({
         ...product,
         discount: product.discount || undefined, // Преобразуем null в undefined
     })) || [];

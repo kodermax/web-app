@@ -23,6 +23,27 @@ interface UseProductSearchOptions {
   onSale?: boolean;
 }
 
+interface SearchProduct {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  basePrice: number | null;
+  salePrice: number | null;
+  discountPercent: number | null;
+  stock: number | null;
+  sku: string | null;
+  isActive: boolean;
+  isFeatured: boolean;
+  isNew: boolean;
+  isBestseller: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  image: string | null;
+  category: string | null;
+  brand: string | null;
+}
+
 export function useProductSearch({
   query,
   categoryId,
@@ -59,7 +80,7 @@ export function useProductSearch({
 
   // Преобразуем данные в формат ProductItem
   const products: ProductItem[] = (data?.products || []).map(
-    (product: any) => ({
+    (product: SearchProduct) => ({
       id: product.id,
       name: product.name,
       slug: product.slug,
@@ -70,10 +91,10 @@ export function useProductSearch({
       image: product.image,
       images: product.images || [],
       brand: product.brand || "",
-      inStock: product.stock > 0,
+      inStock: product.stock ? product.stock > 0 : false,
       category: product.category || "",
       isNew: product.isNew || false,
-      rating: product.rating || 0,
+      rating: 0, // Рейтинг не предоставляется в текущей схеме
     }),
   );
 

@@ -29,16 +29,20 @@ export function SearchFilters({
     const [isOpen, setIsOpen] = useState(false);
     const trpc = useTRPC();
 
+    // Создаем опции запроса для категорий
+    const categoriesQueryOptions = trpc.search.getCategories.queryOptions();
+
+    // Создаем опции запроса для брендов
+    const brandsQueryOptions = trpc.search.getBrands.queryOptions();
+
     // Получаем категории и бренды для фильтров
     const { data: categories } = useQuery({
-        queryKey: ["search", "categories"],
-        queryFn: () => trpc.search.getCategories.query(),
+        ...categoriesQueryOptions,
         staleTime: 300000, // 5 минут
     });
 
     const { data: brands } = useQuery({
-        queryKey: ["search", "brands"],
-        queryFn: () => trpc.search.getBrands.query(),
+        ...brandsQueryOptions,
         staleTime: 300000, // 5 минут
     });
 
@@ -121,38 +125,38 @@ export function SearchFilters({
                     <Label className="text-sm font-medium">Цена</Label>
                     <div className="space-y-4">
                         <Slider
-                            value={[filters.minPrice || 0, filters.maxPrice || 100000]}
+                            value={[filters.minPrice || 0, filters.maxPrice || 10000000]}
                             onValueChange={handlePriceChange}
-                            max={100000}
+                            max={10000000}
                             min={0}
-                            step={1000}
+                            step={100000}
                             className="w-full"
                         />
                         <div className="flex gap-2">
                             <div className="flex-1">
-                                <Label className="text-xs text-gray-500">От</Label>
+                                <Label htmlFor="min-price" className="text-xs text-gray-500">
+                                    От
+                                </Label>
                                 <Input
+                                    id="min-price"
                                     type="number"
                                     placeholder="0"
                                     value={filters.minPrice || ""}
-                                    onChange={(e) => {
-                                        const value = e.target.value ? Number(e.target.value) : undefined;
-                                        handleFilterChange("minPrice", value);
-                                    }}
-                                    className="mt-1"
+                                    onChange={(e) => handleFilterChange("minPrice", Number(e.target.value) || undefined)}
+                                    className="text-sm"
                                 />
                             </div>
                             <div className="flex-1">
-                                <Label className="text-xs text-gray-500">До</Label>
+                                <Label htmlFor="max-price" className="text-xs text-gray-500">
+                                    До
+                                </Label>
                                 <Input
+                                    id="max-price"
                                     type="number"
-                                    placeholder="100000"
+                                    placeholder="10,000,000"
                                     value={filters.maxPrice || ""}
-                                    onChange={(e) => {
-                                        const value = e.target.value ? Number(e.target.value) : undefined;
-                                        handleFilterChange("maxPrice", value);
-                                    }}
-                                    className="mt-1"
+                                    onChange={(e) => handleFilterChange("maxPrice", Number(e.target.value) || undefined)}
+                                    className="text-sm"
                                 />
                             </div>
                         </div>
@@ -161,62 +165,70 @@ export function SearchFilters({
 
                 <Separator />
 
-                {/* Категория */}
-                <div className="space-y-3">
-                    <Label className="text-sm font-medium">Категория</Label>
-                    <Select
-                        value={filters.category || "all"}
-                        onValueChange={(value) => handleFilterChange("category", value === "all" ? undefined : value)}
-                    >
-                        <SelectTrigger>
-                            <SelectValue placeholder="Все категории" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Все категории</SelectItem>
-                            {categories?.map((category) => (
-                                <SelectItem key={category.id} value={category.slug}>
-                                    {category.name} ({category.count})
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
+                {/* Категории */}
+                {categories && categories.length > 0 && (
+                    <>
+                        <div className="space-y-3">
+                            <Label className="text-sm font-medium">Категории</Label>
+                            <Select
+                                value={filters.category || "all"}
+                                onValueChange={(value) => handleFilterChange("category", value === "all" ? undefined : value)}
+                            >
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Выберите категорию" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">Все категории</SelectItem>
+                                    {categories.map((category) => (
+                                        <SelectItem key={category.slug} value={category.slug}>
+                                            {category.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
 
-                <Separator />
+                        <Separator />
+                    </>
+                )}
 
-                {/* Бренд */}
-                <div className="space-y-3">
-                    <Label className="text-sm font-medium">Бренд</Label>
-                    <Select
-                        value={filters.brand || "all"}
-                        onValueChange={(value) => handleFilterChange("brand", value === "all" ? undefined : value)}
-                    >
-                        <SelectTrigger>
-                            <SelectValue placeholder="Все бренды" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Все бренды</SelectItem>
-                            {brands?.map((brand) => (
-                                <SelectItem key={brand.id} value={brand.slug}>
-                                    {brand.name} ({brand.count})
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
+                {/* Бренды */}
+                {brands && brands.length > 0 && (
+                    <>
+                        <div className="space-y-3">
+                            <Label className="text-sm font-medium">Бренды</Label>
+                            <Select
+                                value={filters.brand || "all"}
+                                onValueChange={(value) => handleFilterChange("brand", value === "all" ? undefined : value)}
+                            >
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Выберите бренд" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">Все бренды</SelectItem>
+                                    {brands.map((brand) => (
+                                        <SelectItem key={brand.slug} value={brand.slug}>
+                                            {brand.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <Separator />
+                    </>
+                )}
 
                 {/* Кнопка очистки фильтров */}
                 {activeFiltersCount > 0 && (
-                    <div className="pt-4">
-                        <Button
-                            variant="outline"
-                            onClick={onClearFilters}
-                            className="w-full"
-                        >
-                            <X className="h-4 w-4 mr-2" />
-                            Очистить фильтры
-                        </Button>
-                    </div>
+                    <Button
+                        variant="outline"
+                        onClick={onClearFilters}
+                        className="w-full"
+                    >
+                        <X className="h-4 w-4 mr-2" />
+                        Очистить фильтры
+                    </Button>
                 )}
             </div>
         </div>

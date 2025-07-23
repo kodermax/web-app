@@ -11,10 +11,12 @@ export function useSearch() {
     const [searchHistory, setSearchHistory] = useState<string[]>([]);
     const trpc = useTRPC();
 
+    // Создаем опции запроса для популярных поисковых запросов
+    const popularSearchesQueryOptions = trpc.search.getPopularSearches.queryOptions();
+
     // Получаем популярные поисковые запросы
     const { data: popularSearches } = useQuery({
-        queryKey: ["search", "popular-searches"],
-        queryFn: () => trpc.search.getPopularSearches.query(),
+        ...popularSearchesQueryOptions,
         staleTime: 300000, // 5 минут
     });
 
@@ -52,13 +54,7 @@ export function useSearch() {
         });
     };
 
-    // Очищаем историю поиска
-    const clearHistory = () => {
-        setSearchHistory([]);
-        localStorage.removeItem(SEARCH_HISTORY_KEY);
-    };
-
-    // Удаляем конкретный запрос из истории
+    // Удаляем поисковый запрос из истории
     const removeFromHistory = (query: string) => {
         setSearchHistory((prev) => {
             const newHistory = prev.filter((item) => item !== query);
@@ -67,11 +63,17 @@ export function useSearch() {
         });
     };
 
+    // Очищаем всю историю поиска
+    const clearHistory = () => {
+        setSearchHistory([]);
+        localStorage.removeItem(SEARCH_HISTORY_KEY);
+    };
+
     return {
         searchHistory,
-        popularSearches: popularSearches || [],
+        popularSearches: popularSearches?.searches || [],
         addToHistory,
-        clearHistory,
         removeFromHistory,
+        clearHistory,
     };
 } 

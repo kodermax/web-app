@@ -2,11 +2,12 @@
 
 import { Badge } from "@qco/ui/components/badge";
 import { Button } from "@qco/ui/components/button";
-import { Heart, ShoppingBag } from "lucide-react";
+import { Heart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { SearchResult } from "@qco/web-validators";
+import { useFavorites } from "@/features/favorites/hooks/use-favorites";
 
 interface SearchProductCardProps {
     product: SearchResult;
@@ -19,116 +20,89 @@ export function SearchProductCard({
     onAddToFavorites,
     onAddToCart,
 }: SearchProductCardProps) {
-    const [isFavorite, setIsFavorite] = useState(false);
-    const [isAddingToCart, setIsAddingToCart] = useState(false);
+    const {
+        toggleFavorite,
+        isFavorite,
+        isAddingToFavorites,
+        isRemovingFromFavorites,
+    } = useFavorites();
 
-    const handleAddToFavorites = () => {
-        setIsFavorite(!isFavorite);
-        onAddToFavorites?.(product.id);
-    };
+    const isInFavorites = isFavorite(product.id);
+    const isLoading = isAddingToFavorites || isRemovingFromFavorites;
 
-    const handleAddToCart = async () => {
-        setIsAddingToCart(true);
-        try {
-            await onAddToCart?.(product.id);
-        } finally {
-            setIsAddingToCart(false);
+    const handleToggleFavorite = () => {
+        if (!isLoading) {
+            toggleFavorite(product.id);
+            onAddToFavorites?.(product.id);
         }
     };
 
-    const formatPrice = (price: number) => {
-        return new Intl.NumberFormat("ru-RU", {
-            style: "currency",
-            currency: "RUB",
-            minimumFractionDigits: 0,
-        }).format(price);
-    };
+    const discountPercentage = product.discount || 0;
+    const productImage = product.image || "/placeholder.svg";
+    const currentPrice = product.price;
 
     return (
-        <div className="group relative bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-300">
-            {/* Изображение товара */}
-            <div className="relative aspect-[3/4] overflow-hidden bg-gray-100">
+        <div className="group relative">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-gray-100">
                 <Link href={`/products/${product.slug}`}>
                     <Image
-                        src={product.image || "/placeholder.svg?height=400&width=300"}
+                        src={productImage}
                         alt={product.name}
                         fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                 </Link>
 
-                {/* Бейджи */}
-                <div className="absolute top-3 left-3 flex flex-col gap-1">
+                {/* Badges */}
+                <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 sm:gap-2">
                     {product.isNew && (
-                        <Badge variant="secondary" className="bg-green-500 text-white">
-                            NEW
+                        <Badge className="bg-black text-white text-xs sm:text-sm">
+                            Новинка
                         </Badge>
                     )}
-                    {product.isSale && product.discount && (
-                        <Badge variant="destructive">
-                            -{product.discount}%
+                    {product.isSale && discountPercentage > 0 && (
+                        <Badge variant="destructive" className="text-xs sm:text-sm">
+                            -{discountPercentage}%
                         </Badge>
                     )}
                 </div>
 
-                {/* Кнопка избранного */}
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="absolute top-3 right-3 h-8 w-8 bg-white/80 hover:bg-white shadow-sm"
-                    onClick={handleAddToFavorites}
-                >
-                    <Heart
-                        className={`h-4 w-4 ${isFavorite ? "fill-red-500 text-red-500" : "text-gray-600"
-                            }`}
-                    />
-                </Button>
+                {/* Actions */}
+                <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1 sm:gap-2">
+                    <Button
+                        size="icon"
+                        variant="secondary"
+                        className={`h-7 w-7 sm:h-8 sm:w-8 ${isInFavorites ? "bg-red-100 text-red-600" : ""} ${isLoading ? "opacity-50" : ""}`}
+                        onClick={handleToggleFavorite}
+                        disabled={isLoading}
+                    >
+                        <Heart
+                            className={`h-3 w-3 sm:h-4 sm:w-4 ${isInFavorites ? "fill-current" : ""}`}
+                        />
+                    </Button>
+                </div>
             </div>
 
-            {/* Информация о товаре */}
-            <div className="p-4">
+            <div className="mt-3 sm:mt-4 space-y-1 sm:space-y-2">
+                <div className="text-xs sm:text-sm text-muted-foreground">
+                    {product.brand.name}
+                </div>
                 <Link href={`/products/${product.slug}`}>
-                    <div className="space-y-2">
-                        {/* Бренд */}
-                        <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-                            {product.brand.name}
-                        </p>
-
-                        {/* Название товара */}
-                        <h3 className="text-sm font-medium text-gray-900 line-clamp-2 group-hover:text-primary transition-colors">
-                            {product.name}
-                        </h3>
-
-                        {/* Категория */}
-                        <p className="text-xs text-gray-500">
-                            {product.category.name}
-                        </p>
-
-                        {/* Цена */}
-                        <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-gray-900">
-                                {formatPrice(product.price)}
-                            </span>
-                            {product.originalPrice && product.originalPrice > product.price && (
-                                <span className="text-xs text-gray-500 line-through">
-                                    {formatPrice(product.originalPrice)}
-                                </span>
-                            )}
-                        </div>
-                    </div>
+                    <h3 className="font-medium text-sm sm:text-base leading-tight hover:underline line-clamp-2">
+                        {product.name}
+                    </h3>
                 </Link>
 
-                {/* Кнопка добавления в корзину */}
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full mt-3 group-hover:bg-primary group-hover:text-white transition-colors"
-                    onClick={handleAddToCart}
-                    disabled={isAddingToCart}
-                >
-                    <ShoppingBag className="h-4 w-4 mr-2" />
-                    {isAddingToCart ? "Добавляем..." : "В корзину"}
-                </Button>
+                <div className="flex items-center gap-2">
+                    <span className="font-semibold text-sm sm:text-base">
+                        {currentPrice ? currentPrice.toLocaleString("ru-RU") : "0"} ₽
+                    </span>
+                    {product.originalPrice && product.originalPrice > currentPrice && (
+                        <span className="text-xs sm:text-sm text-muted-foreground line-through">
+                            {product.originalPrice.toLocaleString("ru-RU")} ₽
+                        </span>
+                    )}
+                </div>
             </div>
         </div>
     );

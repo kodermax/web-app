@@ -34,10 +34,14 @@ export function SearchInput({
 
     const debouncedQuery = useDebounce(query, 300);
 
+    // Создаем опции запроса для автодополнения
+    const autocompleteQueryOptions = trpc.search.autocomplete.queryOptions({
+        query: debouncedQuery
+    });
+
     // Получаем автодополнение
     const { data: autocompleteData } = useQuery({
-        queryKey: ["search", "autocomplete", debouncedQuery],
-        queryFn: () => trpc.search.autocomplete.query({ query: debouncedQuery }),
+        ...autocompleteQueryOptions,
         enabled: debouncedQuery.length > 0,
         staleTime: 30000, // 30 секунд
     });
@@ -98,20 +102,30 @@ export function SearchInput({
         };
 
         document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
     }, []);
 
-    // Показываем/скрываем подсказки
-    useEffect(() => {
-        setIsOpen(suggestions.length > 0 && query.length > 0);
+    // Обработка изменения запроса
+    const handleQueryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setQuery(value);
+        setIsOpen(value.length > 0);
         setSelectedIndex(-1);
-    }, [suggestions.length, query]);
+    };
 
+    // Очистка запроса
     const clearQuery = () => {
         setQuery("");
         setIsOpen(false);
         setSelectedIndex(-1);
         inputRef.current?.focus();
+    };
+
+    // Обработка клика по подсказке
+    const handleSuggestionClick = (suggestion: { value: string }) => {
+        handleSearch(suggestion.value);
     };
 
     return (
@@ -123,16 +137,15 @@ export function SearchInput({
                     type="text"
                     placeholder={placeholder}
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={handleQueryChange}
                     onKeyDown={handleKeyDown}
-                    onFocus={() => {
-                        if (suggestions.length > 0) setIsOpen(true);
-                    }}
-                    className="pl-10 pr-10"
+                    onFocus={() => setIsOpen(query.length > 0)}
                     autoFocus={autoFocus}
+                    className="pl-10 pr-10"
                 />
                 {showClearButton && query && (
                     <Button
+                        type="button"
                         variant="ghost"
                         size="icon"
                         className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2"
@@ -143,7 +156,7 @@ export function SearchInput({
                 )}
             </div>
 
-            {/* Подсказки автодополнения */}
+            {/* Подсказки */}
             {isOpen && suggestions.length > 0 && (
                 <div
                     ref={suggestionsRef}
@@ -151,11 +164,11 @@ export function SearchInput({
                 >
                     {suggestions.map((suggestion, index) => (
                         <button
-                            key={`${suggestion.type}-${suggestion.value}-${index}`}
+                            key={`${suggestion.type}-${suggestion.value}`}
                             type="button"
-                            onClick={() => handleSearch(suggestion.value)}
                             className={`flex w-full items-center justify-between px-4 py-2 text-left hover:bg-gray-50 ${index === selectedIndex ? "bg-gray-50" : ""
                                 }`}
+                            onClick={() => handleSuggestionClick(suggestion)}
                         >
                             <div className="flex items-center gap-2">
                                 <Search className="h-3 w-3 text-gray-400" />
