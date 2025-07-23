@@ -5,6 +5,7 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
 } from "@qco/ui/components/navigation-menu";
 import { Skeleton } from "@qco/ui/components/skeleton";
 import Link from "next/link";
@@ -67,7 +68,7 @@ export function CategoryDropdown() {
 
   if (isLoadingDynamic) {
     return (
-      <div className="hidden md:block border-b bg-white w-full">
+      <div className="hidden md:block border-b bg-background w-full">
         <div className="px-4 max-w-[1168px] mx-auto">
           <div className="flex space-x-8">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -94,7 +95,7 @@ export function CategoryDropdown() {
   ];
 
   return (
-    <div className="hidden md:block bg-white w-full">
+    <div className="hidden md:block bg-background w-full">
       <div className="px-4 max-w-[1168px] mx-auto border-b">
         <NavigationMenu>
           <NavigationMenuList className="space-x-8">
@@ -144,7 +145,7 @@ function CategoryWithDropdown({
 
   return (
     <>
-      <NavigationMenuTrigger className="text-sm font-medium transition-colors hover:text-primary bg-transparent [&>svg]:hidden">
+      <NavigationMenuTrigger className={navigationMenuTriggerStyle()}>
         {category.name}
       </NavigationMenuTrigger>
       <NavigationMenuContent>

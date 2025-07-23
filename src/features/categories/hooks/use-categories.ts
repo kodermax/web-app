@@ -15,11 +15,10 @@ export function useCategories(options?: {
 }) {
   const trpc = useTRPC();
   const queryOptions = trpc.category.list.queryOptions(
-    categoryListInputV2.parse({
-      limit: options?.limit ?? 10,
-      offset: options?.offset ?? 0,
+    z.object({
+      parentId: z.string().optional()
+    }).parse({
       parentId: options?.parentId,
-      includeChildren: options?.includeChildren ?? false,
     }),
     {
       staleTime: 5 * 60 * 1000, // 5 minutes
@@ -65,11 +64,10 @@ export function useCategoryMenu() {
 export function useSubcategories(parentId: string) {
   const trpc = useTRPC();
   const queryOptions = trpc.category.list.queryOptions(
-    categoryListInputV2.parse({
+    z.object({
+      parentId: z.string().optional()
+    }).parse({
       parentId,
-      limit: 50,
-      offset: 0,
-      includeChildren: false,
     }),
     {
       staleTime: 5 * 60 * 1000, // 5 minutes
