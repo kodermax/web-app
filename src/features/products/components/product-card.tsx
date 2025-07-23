@@ -27,16 +27,29 @@ export default function ProductCard({
   const isInFavorites = isFavorite(product.id);
   const isLoading = isAddingToFavorites || isRemovingFromFavorites;
 
-  const discountPercentage =
-    product.salePrice && product.basePrice
+  // Вычисляем процент скидки
+  const discountPercentage = product.discountPercent ||
+    (product.salePrice && product.basePrice
       ? Math.round(
-          ((product.basePrice - product.salePrice) / product.basePrice) * 100,
-        )
-      : 0;
+        ((product.basePrice - product.salePrice) / product.basePrice) * 100,
+      )
+      : 0);
 
   const productImage =
     product.images?.[0] || product.image || "/placeholder.svg";
   const currentPrice = product.salePrice || product.basePrice;
+  const hasDiscount = product.salePrice && product.basePrice && product.salePrice < product.basePrice;
+
+  // Функция для форматирования цены
+  const formatPrice = (price: number | null) => {
+    if (!price) return "0 ₽";
+    return new Intl.NumberFormat("ru-RU", {
+      style: "currency",
+      currency: "RUB",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(price);
+  };
 
   const handleToggleFavorite = () => {
     if (!isLoading) {
@@ -66,8 +79,8 @@ export default function ProductCard({
                     Новинка
                   </Badge>
                 )}
-                {product.onSale && discountPercentage > 0 && (
-                  <Badge variant="destructive" className="text-xs sm:text-sm">
+                {hasDiscount && discountPercentage > 0 && (
+                  <Badge variant="destructive" className="text-xs sm:text-sm font-semibold">
                     -{discountPercentage}%
                   </Badge>
                 )}
@@ -93,12 +106,12 @@ export default function ProductCard({
               )}
 
               <div className="flex items-center gap-2 mb-3 sm:mb-4">
-                <span className="font-semibold text-base sm:text-lg">
-                  {currentPrice ? currentPrice.toLocaleString("ru-RU") : "0"} ₽
+                <span className="font-bold text-lg sm:text-xl text-primary">
+                  {formatPrice(currentPrice)}
                 </span>
-                {product.salePrice && product.basePrice && (
-                  <span className="text-xs sm:text-sm text-muted-foreground line-through">
-                    {product.basePrice.toLocaleString("ru-RU")} ₽
+                {hasDiscount && (
+                  <span className="text-sm sm:text-base text-muted-foreground line-through">
+                    {formatPrice(product.basePrice)}
                   </span>
                 )}
               </div>
@@ -143,8 +156,8 @@ export default function ProductCard({
               Новинка
             </Badge>
           )}
-          {product.onSale && discountPercentage > 0 && (
-            <Badge variant="destructive" className="text-xs sm:text-sm">
+          {hasDiscount && discountPercentage > 0 && (
+            <Badge variant="destructive" className="text-xs sm:text-sm font-semibold">
               -{discountPercentage}%
             </Badge>
           )}
@@ -177,12 +190,12 @@ export default function ProductCard({
         </Link>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-sm sm:text-base">
-            {currentPrice ? currentPrice.toLocaleString("ru-RU") : "0"} ₽
+          <span className="font-bold text-base sm:text-lg text-primary">
+            {formatPrice(currentPrice)}
           </span>
-          {product.salePrice && product.basePrice && (
+          {hasDiscount && (
             <span className="text-xs sm:text-sm text-muted-foreground line-through">
-              {product.basePrice.toLocaleString("ru-RU")} ₽
+              {formatPrice(product.basePrice)}
             </span>
           )}
         </div>
