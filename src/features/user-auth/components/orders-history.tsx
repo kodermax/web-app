@@ -28,7 +28,7 @@ const getStatusIcon = (status: string) => {
   switch (status) {
     case "processing":
       return <Clock className="h-4 w-4" />;
-    case "shipping":
+    case "shipped":
       return <Truck className="h-4 w-4" />;
     case "delivered":
       return <CheckCircle className="h-4 w-4" />;
@@ -41,7 +41,7 @@ const getStatusColor = (status: string) => {
   switch (status) {
     case "processing":
       return "bg-yellow-100 text-yellow-800";
-    case "shipping":
+    case "shipped":
       return "bg-blue-100 text-blue-800";
     case "delivered":
       return "bg-green-100 text-green-800";
@@ -54,7 +54,7 @@ const getStatusText = (status: string) => {
   switch (status) {
     case "processing":
       return "Обрабатывается";
-    case "shipping":
+    case "shipped":
       return "В пути";
     case "delivered":
       return "Доставлен";
@@ -65,12 +65,28 @@ const getStatusText = (status: string) => {
   }
 };
 
-const formatDate = (date: Date) => {
-  return new Intl.DateTimeFormat("ru-RU", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(date));
+const formatDate = (date: Date | string | null | undefined) => {
+  if (!date) {
+    return "Дата не указана";
+  }
+
+  try {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+
+    // Проверяем, что дата валидна
+    if (isNaN(dateObj.getTime())) {
+      return "Некорректная дата";
+    }
+
+    return new Intl.DateTimeFormat("ru-RU", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(dateObj);
+  } catch (error) {
+    console.error("Error formatting date:", error);
+    return "Ошибка форматирования даты";
+  }
 };
 
 export default function OrdersHistory() {
@@ -85,8 +101,10 @@ export default function OrdersHistory() {
   });
 
   // Получаем данные заказов через tRPC
-  const queryOptions = trpc.account.getOrders.queryOptions(filterParams);
-  const { data, isLoading, error } = useQuery(queryOptions);
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["orders", filterParams],
+    queryFn: () => trpc.account.getOrders.query(filterParams),
+  });
 
   const orders = data?.orders || [];
 
@@ -103,7 +121,7 @@ export default function OrdersHistory() {
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="all">Все заказы</TabsTrigger>
           <TabsTrigger value="processing">Обрабатываются</TabsTrigger>
-          <TabsTrigger value="shipping">В пути</TabsTrigger>
+          <TabsTrigger value="shipped">В пути</TabsTrigger>
           <TabsTrigger value="delivered">Доставлены</TabsTrigger>
         </TabsList>
 
@@ -161,7 +179,7 @@ export default function OrdersHistory() {
                         {order.orderNumber}
                       </CardTitle>
                       <p className="text-sm text-muted-foreground">
-                        {formatDate(order.date)}
+                        {formatDate(order.createdAt)}
                       </p>
                     </div>
                     <div className="text-right">
@@ -172,7 +190,7 @@ export default function OrdersHistory() {
                         </span>
                       </Badge>
                       <p className="text-lg font-semibold mt-1">
-                        {order.total.toLocaleString("ru-RU")} ₽
+                        {order.totalAmount.toLocaleString("ru-RU")} ₽
                       </p>
                     </div>
                   </div>
@@ -185,18 +203,18 @@ export default function OrdersHistory() {
                         <div key={item.id} className="flex items-center gap-4">
                           <div className="relative w-16 h-16 bg-gray-100 rounded-md overflow-hidden">
                             <Image
-                              src={item.image || "/placeholder.svg"}
-                              alt={item.name}
+                              src="/placeholder.svg"
+                              alt={item.productName}
                               fill
                               className="object-cover"
                             />
                           </div>
                           <div className="flex-1">
                             <Link
-                              href={`/products/${item.id}`}
+                              href={`/products/${item.productId}`}
                               className="font-medium hover:underline"
                             >
-                              {item.name}
+                              {item.productName}
                             </Link>
                             {item.attributes &&
                               typeof item.attributes === "object" && (
@@ -207,7 +225,7 @@ export default function OrdersHistory() {
                                 </div>
                               )}
                             <p className="text-sm">
-                              {item.price.toLocaleString("ru-RU")} ₽ ×{" "}
+                              {item.unitPrice.toLocaleString("ru-RU")} ₽ ×{" "}
                               {item.quantity}
                             </p>
                           </div>
@@ -231,7 +249,7 @@ export default function OrdersHistory() {
                             <Eye className="h-4 w-4 mr-2" />
                             Детали
                           </Button>
-                          {order.status === "shipping" && (
+                          {order.status === "shipped" && (
                             <Button size="sm">
                               <Truck className="h-4 w-4 mr-2" />
                               Отследить

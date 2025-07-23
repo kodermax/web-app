@@ -21,7 +21,10 @@ export function useCategories(options?: {
       parentId: options?.parentId,
     }),
     {
-      staleTime: 5 * 60 * 1000, // 5 minutes
+      staleTime: 10 * 60 * 1000, // 10 minutes - увеличил с 5 до 10 минут
+      gcTime: 15 * 60 * 1000, // 15 minutes - добавил gcTime
+      refetchOnWindowFocus: false, // Отключаем refetch при фокусе окна
+      refetchOnMount: false, // Отключаем refetch при монтировании, если данные уже есть
     },
   );
 
@@ -63,6 +66,7 @@ export function useCategoryMenu() {
 
 export function useSubcategories(parentId: string) {
   const trpc = useTRPC();
+
   const queryOptions = trpc.category.list.queryOptions(
     z.object({
       parentId: z.string().optional()
@@ -70,7 +74,11 @@ export function useSubcategories(parentId: string) {
       parentId,
     }),
     {
-      staleTime: 5 * 60 * 1000, // 5 minutes
+      staleTime: 10 * 60 * 1000, // 10 minutes - увеличил с 5 до 10 минут
+      gcTime: 15 * 60 * 1000, // 15 minutes - добавил gcTime
+      refetchOnWindowFocus: false, // Отключаем refetch при фокусе окна
+      refetchOnMount: false, // Отключаем refetch при монтировании, если данные уже есть
+      enabled: !!parentId, // Запрос выполняется только если parentId не пустой
     },
   );
 

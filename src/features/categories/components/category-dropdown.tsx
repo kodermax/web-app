@@ -10,6 +10,7 @@ import {
 import { Skeleton } from "@qco/ui/components/skeleton";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useMemo, useState, memo, useEffect, useRef } from "react";
 import {
   useChildrenByParentSlug,
   useSubcategories,
@@ -57,7 +58,110 @@ function getSectionByPath(pathname: string): "women" | "men" | "kids" {
   return "women";
 }
 
-export function CategoryDropdown() {
+// Мемоизируем компонент CategoryWithDropdown
+const CategoryWithDropdown = memo(function CategoryWithDropdown({
+  category,
+  categoryId,
+}: {
+  category: {
+    id: string;
+    name: string;
+    slug: string;
+    href: string;
+    hasDropdown: boolean;
+  };
+  categoryId: string;
+}) {
+  // Используем состояние для отслеживания, открыто ли меню
+  const [isOpen, setIsOpen] = useState(false);
+  const timeoutRef = useRef<NodeJS.Timeout>();
+
+  // Загружаем подкатегории только когда меню открыто
+  const { data: subcategories, isLoading } = useSubcategories(
+    isOpen ? categoryId : ""
+  );
+
+  // Очищаем таймер при размонтировании
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
+  const handleMouseEnter = () => {
+    // Очищаем предыдущий таймер
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    setIsOpen(true);
+  };
+
+  const handleMouseLeave = () => {
+    // Небольшая задержка перед закрытием, чтобы пользователь мог перейти к подкатегориям
+    timeoutRef.current = setTimeout(() => {
+      setIsOpen(false);
+    }, 100);
+  };
+
+  return (
+    <>
+      <NavigationMenuTrigger
+        className={navigationMenuTriggerStyle()}
+        onPointerEnter={handleMouseEnter}
+        onPointerLeave={handleMouseLeave}
+      >
+        {category.name}
+      </NavigationMenuTrigger>
+      <NavigationMenuContent>
+        <div
+          className="w-[600px] p-6"
+          onPointerEnter={handleMouseEnter}
+          onPointerLeave={handleMouseLeave}
+        >
+          <div className="grid grid-cols-2 gap-8">
+            <div>
+              <h3 className="font-medium text-base mb-4 uppercase tracking-wide">
+                {category.name}
+              </h3>
+              <div className="mb-3">
+                <NavigationMenuLink asChild>
+                  <Link
+                    href={`/catalog/${category.slug}`}
+                    className="block text-sm text-muted-foreground hover:text-foreground transition-colors py-1"
+                  >
+                    Все товары
+                  </Link>
+                </NavigationMenuLink>
+              </div>
+              <div className="space-y-1">
+                {isLoading
+                  ? // Скелетон для загрузки подкатегорий
+                  Array.from({ length: 6 }).map((_, i) => (
+                    <Skeleton key={i} className="h-4 w-32" />
+                  ))
+                  : (subcategories || [])?.map((subcategory) => (
+                    <NavigationMenuLink key={subcategory.id} asChild>
+                      <Link
+                        href={`/catalog/${subcategory.slug}`}
+                        className="block text-sm text-foreground hover:text-primary transition-colors py-1"
+                      >
+                        {subcategory.name}
+                      </Link>
+                    </NavigationMenuLink>
+                  ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </NavigationMenuContent>
+    </>
+  );
+});
+
+// Мемоизируем основной компонент CategoryDropdown
+export const CategoryDropdown = memo(function CategoryDropdown() {
   const pathname = usePathname();
   const section = getSectionByPath(pathname);
   const parentCategorySlug = PARENT_CATEGORY_MAP[section];
@@ -65,6 +169,25 @@ export function CategoryDropdown() {
   // Получаем динамические подкатегории из базы данных
   const { data: dynamicCategories, isLoading: isLoadingDynamic } =
     useChildrenByParentSlug(parentCategorySlug);
+
+  // Мемоизируем вычисление allCategories
+  const allCategories = useMemo(() => {
+    if (isLoadingDynamic || !dynamicCategories) {
+      return getStaticCategories(section);
+    }
+
+    const staticCategories = getStaticCategories(section);
+    return [
+      ...staticCategories,
+      ...dynamicCategories.map((cat) => ({
+        id: cat.id,
+        name: cat.name,
+        slug: cat.slug,
+        href: cat.href,
+        hasDropdown: true,
+      })),
+    ];
+  }, [section, dynamicCategories, isLoadingDynamic]);
 
   if (isLoadingDynamic) {
     return (
@@ -79,20 +202,6 @@ export function CategoryDropdown() {
       </div>
     );
   }
-
-  // Получаем статические категории для текущего раздела
-  const staticCategories = getStaticCategories(section);
-  // Объединяем статические и динамические категории
-  const allCategories = [
-    ...staticCategories,
-    ...(dynamicCategories?.map((cat) => ({
-      id: cat.id,
-      name: cat.name,
-      slug: cat.slug,
-      href: cat.href,
-      hasDropdown: true,
-    })) || []),
-  ];
 
   return (
     <div className="hidden md:block bg-background w-full">
@@ -126,66 +235,4 @@ export function CategoryDropdown() {
       </div>
     </div>
   );
-}
-
-function CategoryWithDropdown({
-  category,
-  categoryId,
-}: {
-  category: {
-    id: string;
-    name: string;
-    slug: string;
-    href: string;
-    hasDropdown: boolean;
-  };
-  categoryId: string;
-}) {
-  const { data: subcategories, isLoading } = useSubcategories(categoryId);
-
-  return (
-    <>
-      <NavigationMenuTrigger className={navigationMenuTriggerStyle()}>
-        {category.name}
-      </NavigationMenuTrigger>
-      <NavigationMenuContent>
-        <div className="w-[600px] p-6">
-          <div className="grid grid-cols-2 gap-8">
-            <div>
-              <h3 className="font-medium text-base mb-4 uppercase tracking-wide">
-                {category.name}
-              </h3>
-              <div className="mb-3">
-                <NavigationMenuLink asChild>
-                  <Link
-                    href={`/catalog/${category.slug}`}
-                    className="block text-sm text-muted-foreground hover:text-foreground transition-colors py-1"
-                  >
-                    Все товары
-                  </Link>
-                </NavigationMenuLink>
-              </div>
-              <div className="space-y-1">
-                {isLoading
-                  ? // Скелетон для загрузки подкатегорий
-                  Array.from({ length: 6 }).map((_, i) => (
-                    <Skeleton key={i} className="h-4 w-32" />
-                  ))
-                  : subcategories?.map((subcategory) => (
-                    <NavigationMenuLink key={subcategory.id} asChild>
-                      <Link
-                        href={`/catalog/${subcategory.slug}`}
-                        className="block text-sm text-foreground hover:text-primary transition-colors py-1"
-                      >
-                        {subcategory.name}
-                      </Link>
-                    </NavigationMenuLink>
-                  ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </NavigationMenuContent>
-    </>
-  );
-}
+});
