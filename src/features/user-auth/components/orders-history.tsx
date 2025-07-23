@@ -16,13 +16,11 @@ import {
   TabsList,
   TabsTrigger,
 } from "@qco/ui/components/tabs";
-import { type AccountOrder, OrdersFilterSchema } from "@qco/web-validators";
-import { useQuery } from "@tanstack/react-query";
 import { CheckCircle, Clock, Eye, Package, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { useTRPC } from "@/trpc/react";
+import { useOrders, type OrderStatus } from "../hooks/use-orders";
 
 const getStatusIcon = (status: string) => {
   switch (status) {
@@ -91,19 +89,28 @@ const formatDate = (date: Date | string | null | undefined) => {
 
 export default function OrdersHistory() {
   const [selectedTab, setSelectedTab] = useState("all");
-  const trpc = useTRPC();
 
-  // Подготавливаем параметры для запроса
-  const filterParams = OrdersFilterSchema.parse({
-    status: selectedTab === "all" ? undefined : selectedTab,
-    sortBy: "date-desc",
+  // Определяем правильный статус для API
+  const getApiStatus = (tab: string): OrderStatus => {
+    switch (tab) {
+      case "all":
+        return "all";
+      case "processing":
+        return "processing";
+      case "shipped":
+        return "shipping"; // API использует "shipping" вместо "shipped"
+      case "delivered":
+        return "delivered";
+      default:
+        return "all";
+    }
+  };
+
+  // Используем хук для получения заказов
+  const { data, isLoading, error } = useOrders({
+    status: getApiStatus(selectedTab),
     limit: 20,
-  });
-
-  // Получаем данные заказов через tRPC
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["orders", filterParams],
-    queryFn: () => trpc.account.getOrders.query(filterParams),
+    offset: 0,
   });
 
   const orders = data?.orders || [];
@@ -170,7 +177,7 @@ export default function OrdersHistory() {
               </CardContent>
             </Card>
           ) : (
-            orders.map((order: AccountOrder) => (
+            orders.map((order: any) => (
               <Card key={order.id}>
                 <CardHeader>
                   <div className="flex items-center justify-between">
@@ -199,33 +206,30 @@ export default function OrdersHistory() {
                   <div className="space-y-4">
                     {/* Order Items */}
                     <div className="space-y-3">
-                      {order.items.map((item) => (
+                      {order.items.map((item: any) => (
                         <div key={item.id} className="flex items-center gap-4">
                           <div className="relative w-16 h-16 bg-gray-100 rounded-md overflow-hidden">
                             <Image
                               src="/placeholder.svg"
-                              alt={item.productName}
+                              alt={item.name}
                               fill
                               className="object-cover"
                             />
                           </div>
                           <div className="flex-1">
                             <Link
-                              href={`/products/${item.productId}`}
+                              href={`/products/${item.productId || '#'}`}
                               className="font-medium hover:underline"
                             >
-                              {item.productName}
+                              {item.name}
                             </Link>
-                            {item.attributes &&
-                              typeof item.attributes === "object" && (
-                                <div className="text-xs text-muted-foreground">
-                                  {Object.entries(item.attributes)
-                                    .map(([key, value]) => `${key}: ${value}`)
-                                    .join(", ")}
-                                </div>
-                              )}
+                            {item.sku && (
+                              <div className="text-xs text-muted-foreground">
+                                SKU: {item.sku}
+                              </div>
+                            )}
                             <p className="text-sm">
-                              {item.unitPrice.toLocaleString("ru-RU")} ₽ ×{" "}
+                              {item.price.toLocaleString("ru-RU")} ₽ ×{" "}
                               {item.quantity}
                             </p>
                           </div>
@@ -245,9 +249,11 @@ export default function OrdersHistory() {
                           </p>
                         </div>
                         <div className="flex gap-2">
-                          <Button variant="outline" size="sm">
-                            <Eye className="h-4 w-4 mr-2" />
-                            Детали
+                          <Button variant="outline" size="sm" asChild>
+                            <Link href={`/profile/orders/${order.id}`}>
+                              <Eye className="h-4 w-4 mr-2" />
+                              Детали
+                            </Link>
                           </Button>
                           {order.status === "shipped" && (
                             <Button size="sm">
