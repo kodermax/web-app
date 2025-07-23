@@ -1,6 +1,6 @@
 "use client";
 
-import Breadcrumbs from "@/components/breadcrumbs";
+import Breadcrumbs, { BreadcrumbItem } from "@/components/breadcrumbs";
 import { useCategoryHierarchy } from "@/features/categories/hooks/use-category-hierarchy";
 
 interface CategoryBreadcrumbsProps {
@@ -13,18 +13,17 @@ export function CategoryBreadcrumbs({
   subcategorySlug,
 }: CategoryBreadcrumbsProps) {
   const { categoryHierarchy, isLoading } = useCategoryHierarchy(categorySlug);
-
   if (isLoading || !categoryHierarchy) {
-    const breadcrumbItems = [
+    const breadcrumbItems: BreadcrumbItem[] = [
       { label: "Главная", href: "/" },
       { label: "Загрузка...", href: undefined },
     ];
     return <Breadcrumbs items={breadcrumbItems} />;
   }
 
-  const breadcrumbItems = [{ label: "Главная", href: "/" }];
+  const breadcrumbItems: BreadcrumbItem[] = [{ label: "Главная", href: "/" }];
 
-  // Добавляем иерархию категорий
+  // Добавляем иерархию категорий (от корня к текущей категории)
   if (categoryHierarchy.length > 0) {
     categoryHierarchy.forEach((category, index) => {
       // Для последней категории не добавляем ссылку (текущая страница)

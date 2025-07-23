@@ -6,7 +6,7 @@ export function useCategoryHierarchy(categorySlug: string) {
 
   // Создаем опции запроса с помощью queryOptions
   const categoryHierarchyQueryOptions =
-    trpc.categories.getCategoryHierarchy.queryOptions({
+    trpc.categories.getCategoryHierarchyBySlug.queryOptions({
       categorySlug,
     });
 
