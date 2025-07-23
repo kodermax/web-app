@@ -57,9 +57,24 @@ function CategoryItem({
   const isThisActive =
     activeCategory === category.slug || activeSubcategory === category.slug;
 
+  // Функция для проверки, есть ли товары в категории или её подкатегориях
+  const hasProductsInCategoryOrChildren = (
+    category: CategoryItemProps["category"],
+  ): boolean => {
+    // Если у категории есть товары, показываем её
+    if ((category.productsCount || 0) > 0) return true;
+
+    // Если у категории есть дочерние категории с товарами, показываем её
+    if (category.children && category.children.length > 0) {
+      return category.children.some((child) => hasProductsInCategoryOrChildren(child));
+    }
+
+    return false;
+  };
+
   // Фильтруем дочерние категории, если нужно скрыть пустые
   const filteredChildren = hideEmptyCategories
-    ? category.children?.filter((child) => (child.productsCount || 0) > 0)
+    ? category.children?.filter(hasProductsInCategoryOrChildren)
     : category.children;
 
   const hasVisibleChildren = filteredChildren && filteredChildren.length > 0;
@@ -69,11 +84,10 @@ function CategoryItem({
       <div className="flex items-center">
         <Link
           href={`/catalog/${category.slug}`}
-          className={`flex-1 flex items-center justify-between px-2 py-1.5 rounded text-sm transition-colors ${
-            isThisActive
-              ? "bg-primary text-primary-foreground font-medium"
-              : "hover:bg-muted"
-          } ${isSubcategory ? "ml-4" : ""}`}
+          className={`flex-1 flex items-center justify-between px-2 py-1.5 rounded text-sm transition-colors ${isThisActive
+            ? "bg-primary text-primary-foreground font-medium"
+            : "hover:bg-muted"
+            } ${isSubcategory ? "ml-4" : ""}`}
         >
           <span className="truncate">{category.name}</span>
           <Badge
@@ -156,6 +170,7 @@ export function CategoryFilter({
   hideEmptyCategories = true,
 }: CategoryFilterProps) {
   const { data: categories, isLoading } = useCategoriesWithChildren();
+  console.log(categories);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
     new Set(),
   );
@@ -197,31 +212,28 @@ export function CategoryFilter({
     return false;
   };
 
+  // Функция для проверки, есть ли товары в категории или её подкатегориях
+  const hasProductsInCategoryOrChildren = (
+    category: CategoryItemProps["category"],
+  ): boolean => {
+    // Если у категории есть товары, показываем её
+    if ((category.productsCount || 0) > 0) return true;
+
+    // Если у категории есть дочерние категории с товарами, показываем её
+    if (category.children && category.children.length > 0) {
+      return category.children.some((child) => hasProductsInCategoryOrChildren(child));
+    }
+
+    return false;
+  };
+
   // Функция для фильтрации категорий
   const filterCategories = (
     cats: CategoryItemProps["category"][],
   ): CategoryItemProps["category"][] => {
     if (!hideEmptyCategories) return cats;
 
-    return cats.filter((category) => {
-      // Показываем категорию, если у неё есть товары
-      if ((category.productsCount || 0) > 0) return true;
-
-      // Показываем категорию, если у неё есть дочерние категории с товарами
-      if (category.children) {
-        const hasChildrenWithProducts = category.children.some(
-          (child) =>
-            (child.productsCount || 0) > 0 ||
-            (child.children &&
-              child.children.some(
-                (grandChild) => (grandChild.productsCount || 0) > 0,
-              )),
-        );
-        return hasChildrenWithProducts;
-      }
-
-      return false;
-    });
+    return cats.filter(hasProductsInCategoryOrChildren);
   };
 
   // Автоматически раскрываем категории, которые содержат активные элементы

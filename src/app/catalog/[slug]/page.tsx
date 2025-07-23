@@ -26,8 +26,6 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       "zhenshchinam",
       "muzhchinam",
       "detyam",
-      "aksessuary",
-      "krasota",
     ];
     if (knownCategories.includes(category)) {
       subcategory = slugParts.slice(1).join("-");

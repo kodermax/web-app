@@ -35,6 +35,7 @@ interface CatalogPageLayoutProps {
 
 const sortOptions: SortOption[] = [
   { value: "newest", label: "Сначала новые" },
+  { value: "popular", label: "Популярные" },
   { value: "price-asc", label: "Сначала дешевые" },
   { value: "price-desc", label: "Сначала дорогие" },
   { value: "name-asc", label: "По алфавиту А-Я" },
@@ -65,6 +66,11 @@ export default function CatalogPageLayout({
     removeFilter,
     isPending: isProductsLoading,
   } = useCatalogTRPC(category, subcategory);
+
+  // Функция-обертка для setSortBy с правильной типизацией
+  const handleSortChange = (value: string) => {
+    setSortBy(value as "newest" | "price-asc" | "price-desc" | "name-asc" | "name-desc" | "popular");
+  };
 
   const isLoading = isCategoryLoading || isProductsLoading;
 
@@ -138,7 +144,7 @@ export default function CatalogPageLayout({
             <span className="text-sm text-muted-foreground hidden sm:inline">
               Сортировать:
             </span>
-            <Select value={sortBy} onValueChange={setSortBy}>
+            <Select value={sortBy} onValueChange={handleSortChange}>
               <SelectTrigger className="w-[180px]">
                 <SelectValue />
               </SelectTrigger>
