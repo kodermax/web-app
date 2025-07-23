@@ -27,10 +27,11 @@ function transformApiProductToProductItem(product: any): ProductItem {
     description: product.description || undefined,
     basePrice: product.basePrice || 0,
     salePrice: product.salePrice || null,
-    onSale:
+    onSale: Boolean(
       product.salePrice && product.basePrice
         ? product.salePrice < product.basePrice
-        : false,
+        : false
+    ),
     image: product.image || undefined,
     images: product.images || [],
     brand: product.brand || "",

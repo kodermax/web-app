@@ -61,7 +61,7 @@ export default function FavoritesPage() {
       description: "",
       basePrice: favorite.product?.basePrice || 0,
       salePrice: favorite.product?.salePrice || null,
-      onSale: !!favorite.product?.salePrice,
+      onSale: Boolean(favorite.product?.salePrice),
       image: favorite.product?.image || "/placeholder.svg", // Используем главное изображение
       images: favorite.product?.images || [],
       brand: "",

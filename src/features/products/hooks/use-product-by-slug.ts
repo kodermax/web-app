@@ -25,10 +25,11 @@ export function useProductBySlug(slug?: string) {
       description: (data as any).description || null,
       basePrice: (data as any).basePrice || 0,
       salePrice: (data as any).salePrice || null,
-      onSale:
+      onSale: Boolean(
         (data as any).salePrice !== null &&
         (data as any).salePrice !== undefined &&
-        (data as any).salePrice < ((data as any).basePrice || 0),
+        (data as any).salePrice < ((data as any).basePrice || 0)
+      ),
       image: (data as any).image || null,
       images: (data as any).images || [],
       category: (data as any).category || null,

@@ -40,7 +40,7 @@ export function useRecommendedProducts({
       description: product.description || "",
       basePrice: product.basePrice || 0,
       salePrice: product.salePrice,
-      onSale: product.salePrice && product.salePrice < (product.basePrice || 0),
+      onSale: Boolean(product.salePrice && product.salePrice < (product.basePrice || 0)),
       image: product.image,
       images: product.images || [],
       brand: product.brand || "",

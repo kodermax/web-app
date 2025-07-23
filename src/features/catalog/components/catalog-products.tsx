@@ -45,9 +45,9 @@ export function CatalogProducts() {
     description: product.description || undefined,
     basePrice: product.basePrice || 0,
     salePrice: product.salePrice || undefined,
-    onSale: product.salePrice
+    onSale: Boolean(product.salePrice
       ? product.salePrice < (product.basePrice || 0)
-      : false,
+      : false),
     image: product.image || undefined,
     images: product.image ? [product.image] : undefined,
     brand: product.brand || "",

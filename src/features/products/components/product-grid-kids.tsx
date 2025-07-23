@@ -61,10 +61,11 @@ export default function ProductGridKids() {
             ? product.stock > 0
             : true,
       basePrice: product.basePrice ?? 0,
-      onSale:
+      onSale: Boolean(
         typeof product.onSale === "boolean"
           ? product.onSale
-          : !!product.salePrice,
+          : !!product.salePrice
+      ),
       brand: product.brand ?? "",
       description: product.description ?? "",
       salePrice: product.salePrice,
