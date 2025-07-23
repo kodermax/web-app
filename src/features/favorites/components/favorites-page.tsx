@@ -1,13 +1,34 @@
 "use client";
 
 import { Button } from "@qco/ui/components/button";
-import { Card, CardContent } from "@qco/ui/components/card";
-import { Grid, Heart, List, LogIn, ShoppingBag, X } from "lucide-react";
+import { Grid, Heart, List, LogIn, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useFavorites } from "@/features/favorites/hooks/use-favorites";
 import ProductCard from "@/features/products/components/product-card";
-import { CatalogSkeleton } from "@/features/catalog/components/catalog-skeleton";
+import { ProductGridSkeleton } from "@/features/products/components/product-skeleton";
+import type { ProductItem } from "@qco/web-validators";
+
+// Тип для данных избранного из API
+interface FavoriteItem {
+  id: string;
+  productId: string;
+  customerId: string | null;
+  guestId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  product: {
+    id: string;
+    name: string;
+    slug: string;
+    basePrice: number | null;
+    salePrice: number | null;
+    discountPercent: number | null;
+    isActive: boolean;
+    image: string | null; // Главное изображение
+    images: string[];
+  } | null;
+}
 
 export default function FavoritesPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -30,6 +51,26 @@ export default function FavoritesPage() {
     clearFavorites();
   };
 
+  // Преобразуем данные избранного в формат ProductItem
+  const favoriteProducts: ProductItem[] = (favorites as FavoriteItem[])
+    .filter((favorite) => favorite.product) // Фильтруем только те, у которых есть данные о продукте
+    .map((favorite) => ({
+      id: favorite.productId,
+      name: favorite.product?.name || "Товар",
+      slug: favorite.product?.slug || favorite.productId,
+      description: "",
+      basePrice: favorite.product?.basePrice || 0,
+      salePrice: favorite.product?.salePrice || null,
+      onSale: !!favorite.product?.salePrice,
+      image: favorite.product?.image || "/placeholder.svg", // Используем главное изображение
+      images: favorite.product?.images || [],
+      brand: "",
+      inStock: true,
+      category: "",
+      isNew: false,
+      rating: 0,
+    }));
+
   if (isLoading) {
     return (
       <div className="space-y-6 sm:space-y-8">
@@ -44,7 +85,7 @@ export default function FavoritesPage() {
         </div>
 
         {/* Скелетон продуктов */}
-        <CatalogSkeleton count={6} showTitle={false} />
+        <ProductGridSkeleton count={8} />
       </div>
     );
   }
@@ -66,7 +107,7 @@ export default function FavoritesPage() {
     );
   }
 
-  if (favorites.length === 0) {
+  if (favoriteProducts.length === 0) {
     return (
       <div className="text-center py-8 sm:py-16">
         <Heart className="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-gray-400 mb-4 sm:mb-6" />
@@ -77,7 +118,7 @@ export default function FavoritesPage() {
           Добавляйте товары в избранное, чтобы не потерять понравившиеся вещи
         </p>
         <Button asChild size="lg">
-          <a href="/catalog">Перейти к покупкам</a>
+          <Link href="/catalog">Перейти к покупкам</Link>
         </Button>
       </div>
     );
@@ -91,7 +132,7 @@ export default function FavoritesPage() {
             Избранное
           </h1>
           <p className="text-sm sm:text-base text-muted-foreground">
-            {favorites.length} товар(ов) в избранном
+            {favoriteProducts.length} товар(ов) в избранном
           </p>
 
           {/* Показываем предупреждение для гостей */}
@@ -148,34 +189,17 @@ export default function FavoritesPage() {
 
       {/* Grid View */}
       {viewMode === "grid" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
-          {favorites.map((favorite) => (
-            <div key={favorite.productId} className="relative group">
-              <ProductCard
-                product={{
-                  id: favorite.productId,
-                  name: favorite.product?.name || "Товар",
-                  slug: favorite.product?.slug || favorite.productId,
-                  description: "",
-                  basePrice: favorite.product?.basePrice || 0,
-                  salePrice: favorite.product?.salePrice || null,
-                  onSale: !!favorite.product?.salePrice,
-                  image: favorite.product?.images?.[0] || "/placeholder.svg",
-                  images: favorite.product?.images || [],
-                  brand: "",
-                  inStock: true,
-                  category: "",
-                  isNew: false,
-                  rating: 0,
-                }}
-              />
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-8">
+          {favoriteProducts.map((product) => (
+            <div key={product.id} className="relative group">
+              <ProductCard product={product} />
               <Button
                 size="icon"
                 variant="secondary"
-                className="absolute top-2 right-2 sm:top-3 sm:right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-red-100 text-red-600 hover:bg-red-200 h-7 w-7 sm:h-8 sm:w-8"
-                onClick={() => removeFavorite(favorite.productId)}
+                className="absolute top-2 right-2 sm:top-3 sm:right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-red-100 text-red-600 hover:bg-red-200 h-7 w-7 sm:h-8 sm:w-8 z-10"
+                onClick={() => removeFavorite(product.id)}
               >
-                <Heart className="h-3 w-3 sm:h-4 sm:w-4 fill-current" />
+                <X className="h-3 w-3 sm:h-4 sm:w-4" />
               </Button>
             </div>
           ))}
@@ -185,63 +209,18 @@ export default function FavoritesPage() {
       {/* List View */}
       {viewMode === "list" && (
         <div className="space-y-3 sm:space-y-4">
-          {favorites.map((favorite) => (
-            <Card key={favorite.productId}>
-              <CardContent className="p-4 sm:p-6">
-                <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
-                  <div className="relative w-full sm:w-32 h-48 sm:h-40 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                    <img
-                      src={favorite.product?.images?.[0] || "/placeholder.svg"}
-                      alt={favorite.product?.name || "Товар"}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-
-                  <div className="flex-1 space-y-3 sm:space-y-4">
-                    <div>
-                      <h3 className="font-medium text-base sm:text-lg">
-                        {favorite.product?.name || "Товар"}
-                      </h3>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-lg sm:text-xl">
-                        {favorite.product?.salePrice || favorite.product?.basePrice
-                          ? (favorite.product?.salePrice || favorite.product?.basePrice || 0).toLocaleString("ru-RU")
-                          : "0"}{" "}
-                        ₽
-                      </span>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
-                      <Button size="sm" className="flex-1 sm:flex-none">
-                        <ShoppingBag className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                        <span className="text-xs sm:text-sm">В корзину</span>
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        asChild
-                        className="flex-1 sm:flex-none"
-                      >
-                        <a href={`/products/${favorite.product?.slug || favorite.productId}`}>
-                          <span className="text-xs sm:text-sm">Подробнее</span>
-                        </a>
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => removeFavorite(favorite.productId)}
-                        className="flex-1 sm:flex-none"
-                      >
-                        <X className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                        <span className="text-xs sm:text-sm">Удалить</span>
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+          {favoriteProducts.map((product) => (
+            <div key={product.id} className="relative group">
+              <ProductCard product={product} viewMode="list" />
+              <Button
+                size="icon"
+                variant="secondary"
+                className="absolute top-2 right-2 sm:top-3 sm:right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-red-100 text-red-600 hover:bg-red-200 h-7 w-7 sm:h-8 sm:w-8 z-10"
+                onClick={() => removeFavorite(product.id)}
+              >
+                <X className="h-3 w-3 sm:h-4 sm:w-4" />
+              </Button>
+            </div>
           ))}
         </div>
       )}

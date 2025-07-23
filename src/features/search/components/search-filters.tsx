@@ -7,10 +7,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@qco/ui/components/separator";
 import { Slider } from "@qco/ui/components/slider";
 import { Badge } from "@qco/ui/components/badge";
-import { Filter, X } from "lucide-react";
-import { useState } from "react";
+import { Filter, X, Clock } from "lucide-react";
+import { useState, useEffect } from "react";
 import { useTRPC } from "@/trpc/react";
 import { useQuery } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/use-debounce";
 import type { SearchQuery } from "@qco/web-validators";
 
 interface SearchFiltersProps {
@@ -29,6 +30,17 @@ export function SearchFilters({
     const [isOpen, setIsOpen] = useState(false);
     const trpc = useTRPC();
 
+    // Локальное состояние для полей цены с умной задержкой
+    const [localMinPrice, setLocalMinPrice] = useState<number | undefined>(filters.minPrice);
+    const [localMaxPrice, setLocalMaxPrice] = useState<number | undefined>(filters.maxPrice);
+
+    // Дебаунсированные значения для применения фильтров
+    const debouncedMinPrice = useDebounce(localMinPrice, 800); // 800ms задержка
+    const debouncedMaxPrice = useDebounce(localMaxPrice, 800); // 800ms задержка
+
+    // Состояние для индикации задержки
+    const [isPriceDebouncing, setIsPriceDebouncing] = useState(false);
+
     // Создаем опции запроса для категорий
     const categoriesQueryOptions = trpc.search.getCategories.queryOptions();
 
@@ -46,6 +58,34 @@ export function SearchFilters({
         staleTime: 300000, // 5 минут
     });
 
+    // Синхронизируем локальное состояние с фильтрами
+    useEffect(() => {
+        setLocalMinPrice(filters.minPrice);
+        setLocalMaxPrice(filters.maxPrice);
+    }, [filters.minPrice, filters.maxPrice]);
+
+    // Отслеживаем изменения локальных значений для индикации задержки
+    useEffect(() => {
+        const isLocalDifferent =
+            localMinPrice !== filters.minPrice ||
+            localMaxPrice !== filters.maxPrice;
+
+        setIsPriceDebouncing(isLocalDifferent);
+    }, [localMinPrice, localMaxPrice, filters.minPrice, filters.maxPrice]);
+
+    // Применяем дебаунсированные значения цены
+    useEffect(() => {
+        if (debouncedMinPrice !== filters.minPrice || debouncedMaxPrice !== filters.maxPrice) {
+            const newFilters = {
+                ...filters,
+                minPrice: debouncedMinPrice,
+                maxPrice: debouncedMaxPrice,
+                page: 1, // Сбрасываем страницу при изменении цены
+            };
+            onFiltersChange(newFilters);
+        }
+    }, [debouncedMinPrice, debouncedMaxPrice, filters, onFiltersChange]);
+
     const handleFilterChange = (key: keyof SearchQuery, value: any) => {
         const newFilters = {
             ...filters,
@@ -61,6 +101,7 @@ export function SearchFilters({
     };
 
     const handlePriceChange = (values: number[]) => {
+        // Для слайдера применяем изменения сразу
         const newFilters = {
             ...filters,
             minPrice: values[0],
@@ -68,6 +109,20 @@ export function SearchFilters({
             page: 1, // Сбрасываем страницу при изменении цены
         };
         onFiltersChange(newFilters);
+
+        // Обновляем локальное состояние
+        setLocalMinPrice(values[0]);
+        setLocalMaxPrice(values[1]);
+    };
+
+    const handleMinPriceInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value === "" ? undefined : Number(e.target.value);
+        setLocalMinPrice(value);
+    };
+
+    const handleMaxPriceInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value === "" ? undefined : Number(e.target.value);
+        setLocalMaxPrice(value);
     };
 
     const activeFiltersCount = Object.entries(filters).filter(([key, value]) => {
@@ -122,7 +177,15 @@ export function SearchFilters({
 
                 {/* Цена */}
                 <div className="space-y-3">
-                    <Label className="text-sm font-medium">Цена</Label>
+                    <div className="flex items-center justify-between">
+                        <Label className="text-sm font-medium">Цена</Label>
+                        {isPriceDebouncing && (
+                            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                <Clock className="h-3 w-3 animate-pulse" />
+                                <span>Применяется...</span>
+                            </div>
+                        )}
+                    </div>
                     <div className="space-y-4">
                         <Slider
                             value={[filters.minPrice || 0, filters.maxPrice || 10000000]}
@@ -141,8 +204,8 @@ export function SearchFilters({
                                     id="min-price"
                                     type="number"
                                     placeholder="0"
-                                    value={filters.minPrice || ""}
-                                    onChange={(e) => handleFilterChange("minPrice", Number(e.target.value) || undefined)}
+                                    value={localMinPrice || ""}
+                                    onChange={handleMinPriceInputChange}
                                     className="text-sm"
                                 />
                             </div>
@@ -154,12 +217,15 @@ export function SearchFilters({
                                     id="max-price"
                                     type="number"
                                     placeholder="10,000,000"
-                                    value={filters.maxPrice || ""}
-                                    onChange={(e) => handleFilterChange("maxPrice", Number(e.target.value) || undefined)}
+                                    value={localMaxPrice || ""}
+                                    onChange={handleMaxPriceInputChange}
                                     className="text-sm"
                                 />
                             </div>
                         </div>
+                        <p className="text-xs text-muted-foreground">
+                            💡 Фильтр применяется автоматически через 0.8 секунды после остановки ввода
+                        </p>
                     </div>
                 </div>
 
