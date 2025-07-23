@@ -23,14 +23,19 @@ interface BannerFile {
 
 interface Banner {
   id: string;
-  title: string;
+  name: string;
+  title: string | null;
+  subtitle: string | null;
   description: string | null;
   link: string | null;
-  linkText?: string;
+  buttonText: string | null;
+  buttonLink: string | null;
   isActive: boolean;
   isFeatured: boolean;
   position: string;
-  categoryId?: string | null;
+  page: string | null;
+  categoryId: string | null;
+  sortOrder: number;
   createdAt: Date;
   updatedAt: Date;
   files: BannerFile[];
@@ -40,7 +45,7 @@ interface Slide {
   id: string;
   desktopImage: string | null;
   mobileImage: string | null;
-  title: string;
+  title: string | null;
   subtitle: string;
   description: string;
   primaryButton: string | null;
@@ -130,8 +135,8 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
   // Создаем опции запроса с помощью queryOptions
   const bannersQueryOptions = trpc.banners.getByPosition.queryOptions({
     position: "hero",
-    section: "home",
-    categorySlug: categorySlug, // Передаем categorySlug если он есть
+    page: "home",
+    categorySlug: categorySlug || undefined, // Передаем categorySlug напрямую
     limit: 10,
   });
 
@@ -149,11 +154,11 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
         mobileImage:
           getImageByType(banner.files, "mobile") ||
           getBestImage(banner.files),
-        title: "",
+        title: banner.title || "",
         subtitle: banner.description || "",
         description: banner.description || "",
         primaryButton:
-          banner.link && banner.linkText ? banner.linkText : null,
+          banner.link && banner.buttonText ? banner.buttonText : null,
         secondaryButton: null,
         primaryLink: banner.link || null,
         secondaryLink: null,
@@ -224,7 +229,7 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
                   {/* Desktop изображение */}
                   <Image
                     src={slide.desktopImage || "/placeholder.svg"}
-                    alt={slide.title}
+                    alt={slide.title || "Banner image"}
                     fill
                     className="object-cover object-center hidden md:block"
                     priority={index === 0}
@@ -238,7 +243,7 @@ export default function HeroSection({ categorySlug }: HeroSectionProps) {
                       slide.desktopImage ||
                       "/placeholder.svg"
                     }
-                    alt={slide.title}
+                    alt={slide.title || "Banner image"}
                     fill
                     className="object-cover object-center md:hidden"
                     priority={index === 0}
