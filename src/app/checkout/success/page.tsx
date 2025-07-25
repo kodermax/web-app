@@ -19,6 +19,7 @@ import {
   MapPin,
   Package,
   Truck,
+  UserPlus,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -251,6 +252,59 @@ function CheckoutSuccessContent() {
             Спасибо за ваш заказ. Мы отправили подтверждение на ваш email.
           </p>
         </div>
+
+        {/* Информация о созданном профиле */}
+        {order.metadata?.createProfile && (
+          <Card className="mb-8 border-green-200 bg-green-50">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                    <UserPlus className="h-6 w-6 text-green-600" />
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold text-green-900 mb-2">
+                    Профиль создан!
+                  </h3>
+                  <p className="text-green-800 mb-4">
+                    На основе данных вашего заказа был создан профиль. Теперь вы можете:
+                  </p>
+                  <ul className="text-sm text-green-700 space-y-1 mb-4">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-green-600" />
+                      Быстрее оформлять заказы в будущем
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-green-600" />
+                      Отслеживать статус заказов
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-green-600" />
+                      Сохранять избранные товары
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-green-600" />
+                      Получать персональные предложения
+                    </li>
+                  </ul>
+                  <div className="flex gap-3">
+                    <Button size="sm" variant="outline" asChild>
+                      <Link href="/profile">
+                        Перейти в профиль
+                      </Link>
+                    </Button>
+                    <Button size="sm" variant="outline" asChild>
+                      <Link href="/auth/login">
+                        Войти в аккаунт
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Основная информация о заказе */}
