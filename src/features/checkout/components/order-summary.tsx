@@ -27,7 +27,6 @@ export function OrderSummary({
   cart,
   isCreatingOrder,
 }: OrderSummaryProps) {
-  console.log("OrderSummary - isCreatingOrder:", isCreatingOrder);
   const trpc = useTRPC();
 
   // Получаем настройки доставки
@@ -140,16 +139,15 @@ export function OrderSummary({
           type="submit"
           className="w-full"
           size="lg"
-          disabled={false} // Временно убираем ограничение
-          onClick={() => console.log("Button clicked, isCreatingOrder:", isCreatingOrder)}
+          disabled={isCreatingOrder}
         >
           {isCreatingOrder ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Создание заказа... (isCreatingOrder: {String(isCreatingOrder)})
+              Создание заказа...
             </>
           ) : (
-            `Оформить заказ (isCreatingOrder: ${String(isCreatingOrder)})`
+            "Оформить заказ"
           )}
         </Button>
       </CardFooter>
