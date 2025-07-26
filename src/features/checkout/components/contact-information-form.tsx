@@ -99,6 +99,25 @@ export function ContactInformationForm({ form }: ContactInformationFormProps) {
             )}
           />
         </div>
+        <FormField
+          control={form.control}
+          name="company"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Компания</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder="Название компании (необязательно)"
+                  {...field}
+                />
+              </FormControl>
+              <FormDescription>
+                Укажите название компании, если заказ оформляется от имени организации
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       </CardContent>
     </Card>
   );

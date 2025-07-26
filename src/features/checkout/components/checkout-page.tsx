@@ -33,6 +33,7 @@ const checkoutFormSchema = z.object({
   lastName: z.string().min(2, "Фамилия должна содержать минимум 2 символа"),
   email: z.string().email("Введите корректный email"),
   phone: z.string().min(10, "Телефон должен содержать минимум 10 цифр"),
+  company: z.string().optional().or(z.literal("")),
 
   // Адрес доставки
   address: z.string().min(5, "Адрес должен содержать минимум 5 символов"),
@@ -130,7 +131,36 @@ const CheckoutPage = () => {
   // Очистка корзины
   const clearCartMutation = useMutation(trpc.cart.clearCart.mutationOptions());
 
-  // Создание заказа
+  // Инициализация формы
+  const form = useForm<CheckoutFormValues>({
+    resolver: zodResolver(checkoutFormSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      company: "",
+      address: "",
+      apartment: "",
+      city: "",
+      state: "",
+      postalCode: "",
+      shippingMethod: "",
+      paymentMethod: "cash-on-delivery",
+      billingAddressSame: true,
+      saveToProfile: false,
+      createProfile: false,
+    },
+    mode: "onChange", // Валидация при изменении
+  });
+
+  // Отладочная информация для ошибок валидации
+  const formErrors = form.formState.errors;
+  const formIsValid = form.formState.isValid;
+  console.log("Form errors:", formErrors);
+  console.log("Form is valid:", formIsValid);
+
+  // Создание заказа (после инициализации формы)
   const createOrderMutationOptions = trpc.orders.createOrder.mutationOptions({
     onSuccess: async (data) => {
       // Очищаем корзину после успешного создания заказа
@@ -165,26 +195,8 @@ const CheckoutPage = () => {
     createOrderMutationOptions,
   );
 
-  // Инициализация формы
-  const form = useForm<CheckoutFormValues>({
-    resolver: zodResolver(checkoutFormSchema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      phone: "",
-      address: "",
-      apartment: "",
-      city: "",
-      state: "",
-      postalCode: "",
-      shippingMethod: "",
-      paymentMethod: "cash-on-delivery",
-      billingAddressSame: true,
-      saveToProfile: false,
-      createProfile: false,
-    },
-  });
+  // Отладочная информация для состояния мутации
+  console.log("isCreatingOrder:", isCreatingOrder);
 
   // Получаем существующие профили по email (после инициализации формы)
   const currentEmail = form.watch("email");
@@ -197,6 +209,7 @@ const CheckoutPage = () => {
       form.setValue("lastName", profile.lastName || "");
       form.setValue("email", profile.email || "");
       form.setValue("phone", profile.phone || "");
+      form.setValue("company", profile.name || ""); // Добавляем компанию из профиля
 
       // Если есть основной адрес, заполняем его тоже
       if (primaryAddress) {
@@ -246,6 +259,7 @@ const CheckoutPage = () => {
     form.setValue("lastName", profile.lastName);
     form.setValue("email", profile.email);
     form.setValue("phone", profile.phone || "");
+    form.setValue("company", profile.name || ""); // Добавляем компанию из профиля
     form.setValue("address", profile.address || "");
     form.setValue("apartment", profile.apartment || "");
     form.setValue("city", profile.city || "");
@@ -265,6 +279,7 @@ const CheckoutPage = () => {
     form.setValue("lastName", "");
     form.setValue("email", "");
     form.setValue("phone", "");
+    form.setValue("company", "");
     form.setValue("address", "");
     form.setValue("apartment", "");
     form.setValue("city", "");
@@ -274,6 +289,9 @@ const CheckoutPage = () => {
 
   // Обработчик отправки формы
   const onSubmit = (values: CheckoutFormValues) => {
+    console.log("Form values:", values); // Отладочная информация
+    console.log("Cart:", cart); // Отладочная информация
+
     if (!cart) {
       toast.error("Корзина пуста");
       return;
@@ -290,6 +308,7 @@ const CheckoutPage = () => {
       firstName: values.firstName,
       lastName: values.lastName,
       phone: values.phone,
+      company: values.company,
       address: values.address,
       apartment: values.apartment,
       city: values.city,
@@ -352,6 +371,38 @@ const CheckoutPage = () => {
       billingAddress: values.billingAddressSame ? undefined : customerInfo,
       createProfile: values.createProfile, // Передаем параметр создания профиля
     });
+
+    console.log("Calling createOrder with data:", {
+      cartId: cart.id,
+      customerInfo: {
+        ...customerInfo,
+        saveAddress: values.saveToProfile,
+      },
+      shippingMethod: {
+        id: selectedShippingSetting.id,
+        name: selectedShippingSetting.name,
+        description: selectedShippingSetting.description || "",
+        price: finalShippingCost,
+        estimatedDelivery: selectedShippingSetting.estimatedDays
+          ? `${selectedShippingSetting.estimatedDays} дн.`
+          : "Не указан",
+      },
+      paymentMethod: {
+        id: values.paymentMethod,
+        type: values.paymentMethod === "cash-on-delivery" ? "cash_on_delivery" : "credit_card",
+        name:
+          values.paymentMethod === "cash-on-delivery"
+            ? "Наличные курьеру"
+            : "Банковской картой курьеру",
+        description:
+          values.paymentMethod === "cash-on-delivery"
+            ? "Оплата наличными при получении"
+            : "Оплата картой при получении",
+      },
+      billingAddressSameAsShipping: values.billingAddressSame,
+      billingAddress: values.billingAddressSame ? undefined : customerInfo,
+      createProfile: values.createProfile,
+    });
   };
 
   // Проверяем состояния загрузки и ошибок
@@ -378,11 +429,34 @@ const CheckoutPage = () => {
 
         <Form {...form}>
           <form
-            onSubmit={form.handleSubmit(onSubmit)}
+            onSubmit={form.handleSubmit(onSubmit, (errors) => {
+              console.log("Form validation errors:", errors);
+              toast.error("Ошибки валидации формы. Проверьте все поля.");
+            })}
             className="grid grid-cols-1 lg:grid-cols-3 gap-8"
           >
             {/* Left Column - Forms */}
             <div className="lg:col-span-2 space-y-6">
+              {/* Отображение ошибок валидации */}
+              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <h3 className="text-blue-800 font-medium mb-2">Состояние формы:</h3>
+                <p className="text-blue-700 text-sm">Валидна: {formIsValid ? "Да" : "Нет"}</p>
+                <p className="text-blue-700 text-sm">Ошибок: {Object.keys(formErrors).length}</p>
+              </div>
+
+              {Object.keys(formErrors).length > 0 && (
+                <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                  <h3 className="text-red-800 font-medium mb-2">Ошибки в форме:</h3>
+                  <ul className="text-red-700 text-sm space-y-1">
+                    {Object.entries(formErrors).map(([field, error]) => (
+                      <li key={field}>
+                        {field}: {error?.message}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {/* Селектор режима заполнения данных */}
               <ProfileDataSelector
                 profile={profile}
