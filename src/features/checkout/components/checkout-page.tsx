@@ -6,9 +6,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
 import { clearCartData, getCartIdForApi, saveCartData } from "@/lib/cart-utils";
 import { useTRPC } from "@/trpc/react";
+import { checkoutFormSchema, type CheckoutFormValues } from "@qco/web-validators";
 
 import { CheckoutSkeleton } from "./checkout-skeleton";
 import { CheckoutStates } from "./checkout-states";
@@ -26,44 +26,7 @@ import { ExistingProfilesSelector } from "./existing-profiles-selector";
 import { useProfileDataForCheckout, type AddressData } from "../hooks/use-profile-data";
 import { useExistingProfiles } from "../hooks/use-existing-profiles";
 
-// Схема валидации для формы оформления заказа
-const checkoutFormSchema = z.object({
-  // Контактная информация
-  firstName: z.string().min(2, "Имя должно содержать минимум 2 символа"),
-  lastName: z.string().min(2, "Фамилия должна содержать минимум 2 символа"),
-  email: z.string().email("Введите корректный email"),
-  phone: z.string().min(10, "Телефон должен содержать минимум 10 цифр"),
-  company: z.string().optional().or(z.literal("")),
 
-  // Адрес доставки
-  address: z.string().min(5, "Адрес должен содержать минимум 5 символов"),
-  apartment: z.string().optional(),
-  city: z.string().min(2, "Город должен содержать минимум 2 символа"),
-  state: z.string().min(2, "Регион должен содержать минимум 2 символа"),
-  postalCode: z
-    .string()
-    .min(5, "Почтовый индекс должен содержать минимум 5 символов"),
-
-  // Способ доставки
-  shippingMethod: z.string().min(1, "Выберите способ доставки"),
-  deliveryDate: z.date().optional(),
-  deliveryTimeSlot: z.string().optional(),
-  deliveryInstructions: z.string().optional(),
-
-  // Способ оплаты
-  paymentMethod: z.enum(["cash-on-delivery", "card-on-delivery"]),
-
-  // Дополнительные опции
-  billingAddressSame: z.boolean(),
-
-  // Опция сохранения данных в профиль
-  saveToProfile: z.boolean().optional(),
-
-  // Опция создания профиля
-  createProfile: z.boolean().optional(),
-});
-
-type CheckoutFormValues = z.infer<typeof checkoutFormSchema>;
 
 const CheckoutPage = () => {
   const trpc = useTRPC();
@@ -134,7 +97,6 @@ const CheckoutPage = () => {
       lastName: "",
       email: "",
       phone: "",
-      company: "",
       address: "",
       apartment: "",
       city: "",
@@ -197,7 +159,6 @@ const CheckoutPage = () => {
       form.setValue("lastName", profile.lastName || "");
       form.setValue("email", profile.email || "");
       form.setValue("phone", profile.phone || "");
-      form.setValue("company", profile.name || "");
 
       // Если есть основной адрес, заполняем его тоже
       if (primaryAddress) {
@@ -247,7 +208,6 @@ const CheckoutPage = () => {
     form.setValue("lastName", profile.lastName);
     form.setValue("email", profile.email);
     form.setValue("phone", profile.phone || "");
-    form.setValue("company", profile.name || "");
     form.setValue("address", profile.address || "");
     form.setValue("apartment", profile.apartment || "");
     form.setValue("city", profile.city || "");
@@ -267,7 +227,6 @@ const CheckoutPage = () => {
     form.setValue("lastName", "");
     form.setValue("email", "");
     form.setValue("phone", "");
-    form.setValue("company", "");
     form.setValue("address", "");
     form.setValue("apartment", "");
     form.setValue("city", "");
@@ -292,7 +251,6 @@ const CheckoutPage = () => {
       firstName: values.firstName,
       lastName: values.lastName,
       phone: values.phone,
-      company: values.company,
       address: values.address,
       apartment: values.apartment,
       city: values.city,
