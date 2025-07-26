@@ -42,10 +42,13 @@ export function SaveToProfileCheckbox({
                                     <div className="space-y-1 leading-none">
                                         <FormLabel className="flex items-center gap-2 cursor-pointer">
                                             <Save className="h-4 w-4 text-muted-foreground" />
-                                            Сохранить данные в профиль
+                                            {dataMode === "profile" ? "Обновить данные в профиле" : "Сохранить данные в профиль"}
                                         </FormLabel>
                                         <FormDescription className="text-xs">
-                                            Ваши контактные данные и адрес будут сохранены в профиле для быстрого оформления следующих заказов
+                                            {dataMode === "profile"
+                                                ? "Обновить контактные данные и адрес в вашем профиле на основе изменений в форме"
+                                                : "Ваши контактные данные и адрес будут сохранены в профиле для быстрого оформления следующих заказов"
+                                            }
                                         </FormDescription>
                                     </div>
                                 </FormItem>

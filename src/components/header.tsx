@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@qco/ui/components/button";
-import { Heart, MapPin, Search, ShoppingBag, User, X } from "lucide-react";
+import { Heart, Search, ShoppingBag, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -62,7 +62,6 @@ export default function Header() {
       <div className="hidden md:block bg-black text-white text-xs">
         <div className="container mx-auto px-4 py-2 flex flex-row justify-between items-center gap-2 md:gap-0">
           <div className="flex items-center gap-4">
-            <MapPin className="h-3 w-3" />
             <span className="ml-4">8 800 333 49 29</span>
           </div>
           <div className="flex items-center gap-4">

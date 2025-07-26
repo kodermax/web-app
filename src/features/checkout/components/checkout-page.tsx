@@ -98,12 +98,7 @@ const CheckoutPage = () => {
     setCartParams(params);
   }, []);
 
-  // Автоматически выбираем режим профиля, если у пользователя есть данные
-  useEffect(() => {
-    if (isAuthenticated && hasProfileData && dataMode === "manual") {
-      setDataMode("profile");
-    }
-  }, [isAuthenticated, hasProfileData, dataMode]);
+
 
   // Получаем корзину
   const {
@@ -156,21 +151,19 @@ const CheckoutPage = () => {
 
 
 
-  // Создание заказа (после инициализации формы)
+
+
   const createOrderMutationOptions = trpc.orders.createOrder.mutationOptions({
     onSuccess: async (data) => {
-      // Очищаем корзину после успешного создания заказа
       if (cart?.id) {
         try {
           await clearCartMutation.mutateAsync({ cartId: cart.id });
-          // Очищаем данные корзины из localStorage и cookies
           clearCartData();
         } catch (error) {
           console.error("Ошибка при очистке корзины:", error);
         }
       }
 
-      // Показываем сообщение о создании заказа
       const formValues = form.getValues();
       if (formValues.createProfile) {
         toast.success("Заказ создан и профиль создан!", {
@@ -204,7 +197,7 @@ const CheckoutPage = () => {
       form.setValue("lastName", profile.lastName || "");
       form.setValue("email", profile.email || "");
       form.setValue("phone", profile.phone || "");
-      form.setValue("company", profile.name || ""); // Добавляем компанию из профиля
+      form.setValue("company", profile.name || "");
 
       // Если есть основной адрес, заполняем его тоже
       if (primaryAddress) {
@@ -254,7 +247,7 @@ const CheckoutPage = () => {
     form.setValue("lastName", profile.lastName);
     form.setValue("email", profile.email);
     form.setValue("phone", profile.phone || "");
-    form.setValue("company", profile.name || ""); // Добавляем компанию из профиля
+    form.setValue("company", profile.name || "");
     form.setValue("address", profile.address || "");
     form.setValue("apartment", profile.apartment || "");
     form.setValue("city", profile.city || "");
@@ -282,7 +275,6 @@ const CheckoutPage = () => {
     form.setValue("postalCode", "");
   };
 
-  // Обработчик отправки формы
   const onSubmit = (values: CheckoutFormValues) => {
     if (!cart) {
       toast.error("Корзина пуста");
@@ -336,7 +328,7 @@ const CheckoutPage = () => {
       cartId: cart.id,
       customerInfo: {
         ...customerInfo,
-        saveAddress: values.saveToProfile, // Добавляем флаг сохранения адреса
+        saveAddress: values.saveToProfile,
       },
       shippingMethod: {
         id: selectedShippingSetting.id,
@@ -361,7 +353,7 @@ const CheckoutPage = () => {
       },
       billingAddressSameAsShipping: values.billingAddressSame,
       billingAddress: values.billingAddressSame ? undefined : customerInfo,
-      createProfile: values.createProfile, // Передаем параметр создания профиля
+      createProfile: values.createProfile,
     });
   };
 
@@ -406,7 +398,14 @@ const CheckoutPage = () => {
                 selectedMode={dataMode}
               />
 
-              <ContactInformationForm form={form} />
+              <ContactInformationForm
+                form={form}
+                dataMode={dataMode}
+                onUseProfileData={handleUseProfileData}
+                onUseManualInput={handleUseManualInput}
+                isAuthenticated={isAuthenticated}
+                hasProfileData={hasProfileData}
+              />
 
               {/* Селектор существующих профилей для неавторизованных пользователей */}
               {!isAuthenticated && hasProfiles && (

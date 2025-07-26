@@ -71,10 +71,13 @@ export function ProfileDataSelector({
                     <RadioGroup
                         value={selectedMode}
                         onValueChange={(value: "profile" | "manual") => {
-                            if (value === "profile") {
-                                onUseProfileData();
-                            } else {
-                                onUseManualInput();
+                            // Предотвращаем автоматическое переключение при инициализации
+                            if (value !== selectedMode) {
+                                if (value === "profile") {
+                                    onUseProfileData();
+                                } else {
+                                    onUseManualInput();
+                                }
                             }
                         }}
                         className="space-y-3"
@@ -85,7 +88,6 @@ export function ProfileDataSelector({
                                 "flex items-start space-x-3 p-3 border rounded-lg transition-colors cursor-pointer hover:bg-muted/50",
                                 selectedMode === "profile" && "border-primary bg-primary/5"
                             )}
-                            onClick={() => onUseProfileData()}
                         >
                             <RadioGroupItem value="profile" id="use-profile" className="mt-1 flex-shrink-0" />
                             <div className="flex-1 space-y-2">
@@ -95,6 +97,7 @@ export function ProfileDataSelector({
                                         <Badge variant="secondary" className="text-xs">
                                             Рекомендуется
                                         </Badge>
+
                                     </div>
                                 </Label>
                                 <div className="text-sm text-muted-foreground space-y-1">
@@ -131,7 +134,6 @@ export function ProfileDataSelector({
                                 "flex items-start space-x-3 p-3 border rounded-lg transition-colors cursor-pointer hover:bg-muted/50",
                                 selectedMode === "manual" && "border-primary bg-primary/5"
                             )}
-                            onClick={() => onUseManualInput()}
                         >
                             <RadioGroupItem value="manual" id="use-manual" className="mt-1 flex-shrink-0" />
                             <div className="flex-1">

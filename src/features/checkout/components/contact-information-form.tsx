@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@qco/ui/components/card";
+import { Button } from "@qco/ui/components/button";
 import {
   FormControl,
   FormDescription,
@@ -21,19 +22,60 @@ import type { UseFormReturn } from "react-hook-form";
 
 interface ContactInformationFormProps {
   form: UseFormReturn<any>;
+  dataMode?: "profile" | "manual";
+  onUseProfileData?: () => void;
+  onUseManualInput?: () => void;
+  isAuthenticated?: boolean;
+  hasProfileData?: boolean;
 }
 
-export function ContactInformationForm({ form }: ContactInformationFormProps) {
+export function ContactInformationForm({
+  form,
+  dataMode,
+  onUseProfileData,
+  onUseManualInput,
+  isAuthenticated,
+  hasProfileData
+}: ContactInformationFormProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <User className="h-5 w-5" />
-          Контактная информация
-        </CardTitle>
-        <CardDescription>
-          Укажите ваши контактные данные для связи
-        </CardDescription>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <User className="h-5 w-5" />
+              Контактная информация
+            </CardTitle>
+            <CardDescription>
+              Укажите ваши контактные данные для связи
+            </CardDescription>
+          </div>
+          {isAuthenticated && hasProfileData && (
+            <div className="flex gap-2">
+              {dataMode === "profile" ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onUseManualInput}
+                  className="text-xs"
+                >
+                  Ввести вручную
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onUseProfileData}
+                  className="text-xs"
+                >
+                  Использовать профиль
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
       </CardHeader>
       <CardContent className="grid gap-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
