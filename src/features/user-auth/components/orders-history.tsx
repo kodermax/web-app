@@ -24,12 +24,17 @@ import { useOrders, type OrderStatus } from "../hooks/use-orders";
 
 const getStatusIcon = (status: string) => {
   switch (status) {
+    case "pending":
+      return <Clock className="h-4 w-4" />;
     case "processing":
       return <Clock className="h-4 w-4" />;
+    case "shipping":
     case "shipped":
       return <Truck className="h-4 w-4" />;
     case "delivered":
       return <CheckCircle className="h-4 w-4" />;
+    case "cancelled":
+      return <Package className="h-4 w-4" />;
     default:
       return <Package className="h-4 w-4" />;
   }
@@ -37,12 +42,17 @@ const getStatusIcon = (status: string) => {
 
 const getStatusColor = (status: string) => {
   switch (status) {
+    case "pending":
+      return "bg-orange-100 text-orange-800";
     case "processing":
       return "bg-yellow-100 text-yellow-800";
+    case "shipping":
     case "shipped":
       return "bg-blue-100 text-blue-800";
     case "delivered":
       return "bg-green-100 text-green-800";
+    case "cancelled":
+      return "bg-red-100 text-red-800";
     default:
       return "bg-gray-100 text-gray-800";
   }
@@ -50,8 +60,11 @@ const getStatusColor = (status: string) => {
 
 const getStatusText = (status: string) => {
   switch (status) {
+    case "pending":
+      return "Ожидает оплаты";
     case "processing":
       return "Обрабатывается";
+    case "shipping":
     case "shipped":
       return "В пути";
     case "delivered":
@@ -112,7 +125,7 @@ export default function OrdersHistory() {
     limit: 20,
     offset: 0,
   });
-
+  console.log(error);
   const orders = data?.orders || [];
 
   return (
@@ -210,8 +223,8 @@ export default function OrdersHistory() {
                         <div key={item.id} className="flex items-center gap-4">
                           <div className="relative w-16 h-16 bg-gray-100 rounded-md overflow-hidden">
                             <Image
-                              src="/placeholder.svg"
-                              alt={item.name}
+                              src={item.image || "/placeholder.svg"}
+                              alt={item.name || item.productName || "Товар"}
                               fill
                               className="object-cover"
                             />
@@ -221,7 +234,7 @@ export default function OrdersHistory() {
                               href={`/products/${item.productId || '#'}`}
                               className="font-medium hover:underline"
                             >
-                              {item.name}
+                              {item.name || item.productName}
                             </Link>
                             {item.sku && (
                               <div className="text-xs text-muted-foreground">

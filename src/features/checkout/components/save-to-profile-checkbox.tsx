@@ -19,10 +19,8 @@ export function SaveToProfileCheckbox({
     dataMode,
     className,
 }: SaveToProfileCheckboxProps) {
-    // Если используются данные из профиля, нет смысла предлагать сохранение
-    if (dataMode === "profile") {
-        return null;
-    }
+    // Показываем чекбокс для авторизованных пользователей, даже если они используют данные из профиля
+    // так как они могут изменить данные и захотеть их сохранить
 
     return (
         <Card className={className}>
