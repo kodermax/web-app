@@ -15,22 +15,45 @@ import {
   FormMessage,
 } from "@qco/ui/components/form";
 import { Input } from "@qco/ui/components/input";
-import { MapPin } from "lucide-react";
+import { Button } from "@qco/ui/components/button";
+import { MapPin, ArrowLeft } from "lucide-react";
 import type { UseFormReturn } from "react-hook-form";
 
 interface DeliveryAddressFormProps {
   form: UseFormReturn<any>;
+  showBackToAddresses?: boolean;
+  onBackToAddresses?: () => void;
 }
 
-export function DeliveryAddressForm({ form }: DeliveryAddressFormProps) {
+export function DeliveryAddressForm({
+  form,
+  showBackToAddresses = false,
+  onBackToAddresses
+}: DeliveryAddressFormProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <MapPin className="h-5 w-5" />
-          Адрес доставки
-        </CardTitle>
-        <CardDescription>Укажите адрес для доставки заказа</CardDescription>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <MapPin className="h-5 w-5" />
+              Адрес доставки
+            </CardTitle>
+            <CardDescription>Укажите адрес для доставки заказа</CardDescription>
+          </div>
+          {showBackToAddresses && onBackToAddresses && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onBackToAddresses}
+              className="h-8"
+            >
+              <ArrowLeft className="h-4 w-4 mr-1" />
+              К сохранённым адресам
+            </Button>
+          )}
+        </div>
       </CardHeader>
       <CardContent className="grid gap-4">
         <FormField

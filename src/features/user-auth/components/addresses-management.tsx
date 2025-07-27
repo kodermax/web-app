@@ -65,6 +65,7 @@ export function AddressesManagement() {
       addressLine1: "",
       addressLine2: "",
       city: "",
+      state: "",
       postalCode: "",
       country: "Россия",
       isPrimary: false,
@@ -99,6 +100,7 @@ export function AddressesManagement() {
       addressLine1: address.addressLine1,
       addressLine2: address.addressLine2 || "",
       city: address.city,
+      state: address.state || "",
       postalCode: address.postalCode,
       country: address.country,
       isPrimary: address.isPrimary,
@@ -232,7 +234,7 @@ export function AddressesManagement() {
                       />
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                       <FormField
                         control={form.control}
                         name="city"
@@ -241,6 +243,20 @@ export function AddressesManagement() {
                             <FormLabel>Город</FormLabel>
                             <FormControl>
                               <Input placeholder="Москва" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="state"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Регион</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Московская область" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -330,9 +346,9 @@ export function AddressesManagement() {
                           editingAddressId
                             ? handleCancelEdit
                             : () => {
-                                setIsAddingNew(false);
-                                form.reset();
-                              }
+                              setIsAddingNew(false);
+                              form.reset();
+                            }
                         }
                       >
                         Отмена
@@ -373,7 +389,7 @@ export function AddressesManagement() {
                             </p>
                           )}
                           <p className="text-muted-foreground">
-                            {address.city}, {address.postalCode}
+                            {address.city}{address.state && `, ${address.state}`}, {address.postalCode}
                           </p>
                           <p className="text-muted-foreground">
                             {address.country}

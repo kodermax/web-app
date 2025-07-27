@@ -11,12 +11,12 @@ import {
 import { ArrowRight, CheckCircle, Mail, AlertCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useTRPC } from "@/trpc/react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-export function EmailVerified() {
+function EmailVerifiedContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const trpc = useTRPC();
@@ -184,5 +184,33 @@ export function EmailVerified() {
         </p>
       </div>
     </div>
+  );
+}
+
+function EmailVerifiedFallback() {
+  return (
+    <div className="flex min-h-screen-content items-center justify-center bg-white px-2 py-12 flex-col">
+      <Card className="w-full max-w-md shadow-lg border border-slate-200 rounded-2xl bg-white">
+        <CardHeader className="space-y-2 text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
+            <Loader2 className="h-8 w-8 text-blue-600 animate-spin" />
+          </div>
+          <CardTitle className="text-2xl font-bold text-blue-700">
+            Загрузка
+          </CardTitle>
+          <CardDescription className="text-base">
+            Подготавливаем страницу подтверждения...
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    </div>
+  );
+}
+
+export function EmailVerified() {
+  return (
+    <Suspense fallback={<EmailVerifiedFallback />}>
+      <EmailVerifiedContent />
+    </Suspense>
   );
 }

@@ -74,7 +74,7 @@ export function useProfileDataForCheckout() {
         addressLine1: address.addressLine1,
         addressLine2: address.addressLine2,
         city: address.city,
-        state: "", // Добавим состояние/регион позже если нужно
+        state: address.state || "",
         postalCode: address.postalCode,
         country: address.country,
         isPrimary: address.isPrimary,

@@ -43,6 +43,7 @@ const CheckoutPage = () => {
   const [selectedAddressId, setSelectedAddressId] = useState<string | undefined>();
   const [showManualAddressForm, setShowManualAddressForm] = useState(true);
   const [selectedProfileId, setSelectedProfileId] = useState<string | undefined>();
+  const [showAddressSelector, setShowAddressSelector] = useState(false);
 
   // Получаем данные профиля
   const {
@@ -54,6 +55,17 @@ const CheckoutPage = () => {
     hasProfileData,
     hasAddresses,
   } = useProfileDataForCheckout();
+
+  // Инициализируем состояние отображения селектора адресов
+  useEffect(() => {
+    if (isAuthenticated && hasAddresses) {
+      setShowAddressSelector(true);
+      setShowManualAddressForm(false);
+    } else {
+      setShowAddressSelector(false);
+      setShowManualAddressForm(true);
+    }
+  }, [isAuthenticated, hasAddresses, isProfileLoading]);
 
   // Получаем ID корзины при монтировании компонента
   useEffect(() => {
@@ -172,6 +184,7 @@ const CheckoutPage = () => {
 
       setDataMode("profile");
       setShowManualAddressForm(!primaryAddress);
+      setShowAddressSelector(true);
     }
   };
 
@@ -179,6 +192,7 @@ const CheckoutPage = () => {
     setDataMode("manual");
     setSelectedAddressId(undefined);
     setShowManualAddressForm(true);
+    setShowAddressSelector(true);
   };
 
   const handleAddressSelect = (address: AddressData) => {
@@ -189,17 +203,21 @@ const CheckoutPage = () => {
     form.setValue("postalCode", address.postalCode);
     setSelectedAddressId(address.id);
     setShowManualAddressForm(false);
+    setShowAddressSelector(true);
   };
 
   const handleNewAddressClick = () => {
     setSelectedAddressId(undefined);
     setShowManualAddressForm(true);
+    setShowAddressSelector(false);
     // Очищаем поля адреса
     form.setValue("address", "");
     form.setValue("apartment", "");
     form.setValue("city", "");
     form.setValue("state", "");
     form.setValue("postalCode", "");
+    // Устанавливаем режим ручного ввода
+    setDataMode("manual");
   };
 
   // Функции для работы с существующими профилями
@@ -340,6 +358,7 @@ const CheckoutPage = () => {
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit, (errors) => {
+              console.log(errors);
               toast.error("Ошибки валидации формы. Проверьте все поля.");
             })}
             className="grid grid-cols-1 lg:grid-cols-3 gap-8"
@@ -378,7 +397,7 @@ const CheckoutPage = () => {
               )}
 
               {/* Селектор сохранённых адресов */}
-              {isAuthenticated && hasAddresses && (
+              {isAuthenticated && hasAddresses && showAddressSelector && (
                 <SavedAddressesSelector
                   addresses={addresses}
                   isLoading={isProfileLoading}
@@ -389,7 +408,16 @@ const CheckoutPage = () => {
               )}
 
               {/* Форма адреса доставки - показываем когда нет выбранного адреса или пользователь хочет ввести новый */}
-              {showManualAddressForm && <DeliveryAddressForm form={form} />}
+              {showManualAddressForm && (
+                <DeliveryAddressForm
+                  form={form}
+                  showBackToAddresses={isAuthenticated && hasAddresses && !showAddressSelector}
+                  onBackToAddresses={() => {
+                    setShowAddressSelector(true);
+                    setShowManualAddressForm(false);
+                  }}
+                />
+              )}
 
               <ShippingMethodForm
                 form={form}
