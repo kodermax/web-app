@@ -8,7 +8,7 @@ import { Label } from "@qco/ui/components/label";
 import { Separator } from "@qco/ui/components/separator";
 import { User, Edit3, Check, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { type ProfileData } from "../hooks/use-profile-data";
+import type { ProfileData } from "../hooks/use-profile-data";
 
 interface ProfileDataSelectorProps {
     profile: ProfileData;

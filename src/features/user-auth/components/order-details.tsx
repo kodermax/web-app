@@ -218,7 +218,7 @@ export function OrderDetails({ orderId }: OrderDetailsProps) {
                 <CardContent>
                     <div className="space-y-4">
                         <div className="flex items-center gap-4">
-                            <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                            <div className="w-3 h-3 bg-green-500 rounded-full" />
                             <div>
                                 <p className="font-medium">Заказ создан</p>
                                 <p className="text-sm text-muted-foreground">
@@ -229,7 +229,7 @@ export function OrderDetails({ orderId }: OrderDetailsProps) {
 
                         {order.shippedAt && (
                             <div className="flex items-center gap-4">
-                                <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                <div className="w-3 h-3 bg-blue-500 rounded-full" />
                                 <div>
                                     <p className="font-medium">Заказ отправлен</p>
                                     <p className="text-sm text-muted-foreground">
@@ -241,7 +241,7 @@ export function OrderDetails({ orderId }: OrderDetailsProps) {
 
                         {order.deliveredAt && (
                             <div className="flex items-center gap-4">
-                                <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <div className="w-3 h-3 bg-green-500 rounded-full" />
                                 <div>
                                     <p className="font-medium">Заказ доставлен</p>
                                     <p className="text-sm text-muted-foreground">

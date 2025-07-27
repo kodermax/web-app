@@ -143,7 +143,7 @@ export function OrdersList({ customerId, className }: OrdersListProps) {
                         <div className="space-y-4">
                             {Array.from({ length: 3 }).map((_, i) => (
                                 <div key={i} className="animate-pulse">
-                                    <div className="h-24 bg-gray-200 rounded-lg"></div>
+                                    <div className="h-24 bg-gray-200 rounded-lg" />
                                 </div>
                             ))}
                         </div>

@@ -10,7 +10,6 @@ import {
 } from "@qco/ui/components/card";
 import {
   Award,
-  Heart,
   Loader2,
   Package,
   ShoppingBag,

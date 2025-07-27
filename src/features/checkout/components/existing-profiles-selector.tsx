@@ -49,7 +49,7 @@ export function ExistingProfilesSelector({
             <Card className={cn("border-blue-200 bg-blue-50", className)}>
                 <CardContent className="p-4">
                     <div className="flex items-center gap-3">
-                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600" />
                         <span className="text-sm text-blue-800">Загрузка профилей...</span>
                     </div>
                 </CardContent>

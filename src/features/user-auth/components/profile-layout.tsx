@@ -3,7 +3,6 @@
 import { Separator } from "@qco/ui/components/separator";
 import {
   Bell,
-  Heart,
   MapPin,
   Settings,
   ShoppingBag,
@@ -130,8 +129,8 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
                     key={item.id}
                     href={item.href}
                     className={`flex items-center justify-between w-full p-3 rounded-lg text-sm font-medium transition-colors ${isActive
-                        ? "bg-black text-white"
-                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                      ? "bg-black text-white"
+                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                       }`}
                   >
                     <div className="flex items-center gap-3">
@@ -141,8 +140,8 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
                     {item.badge && item.badge > 0 && (
                       <span
                         className={`text-xs px-2 py-1 rounded-full ${isActive
-                            ? "bg-white text-black"
-                            : "bg-gray-200 text-gray-600"
+                          ? "bg-white text-black"
+                          : "bg-gray-200 text-gray-600"
                           }`}
                       >
                         {item.badge}

@@ -8,7 +8,7 @@ import { Badge } from "@qco/ui/components/badge";
 import { Home, MapPin, Plus } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { type AddressData } from "../hooks/use-profile-data";
+import type { AddressData } from "../hooks/use-profile-data";
 
 interface SavedAddressesSelectorProps {
     addresses: AddressData[];

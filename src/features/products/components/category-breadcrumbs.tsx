@@ -1,6 +1,6 @@
 "use client";
 
-import Breadcrumbs, { BreadcrumbItem } from "@/components/breadcrumbs";
+import Breadcrumbs, { type BreadcrumbItem } from "@/components/breadcrumbs";
 import { useCategoryHierarchy } from "@/features/categories/hooks/use-category-hierarchy";
 
 interface CategoryBreadcrumbsProps {
