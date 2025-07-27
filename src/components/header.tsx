@@ -129,6 +129,16 @@ export default function Header() {
                 ДЕТСКОЕ
               </Link>
             </nav>
+
+            {/* Mobile Search Button - Left of Logo */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsSearchOpen(!isSearchOpen)}
+              className="md:hidden"
+            >
+              <Search className="h-5 w-5" />
+            </Button>
           </div>
 
           {/* Center - Logo */}
@@ -170,10 +180,12 @@ export default function Header() {
 
           {/* Right - Actions */}
           <div className="flex items-center space-x-2">
+            {/* Desktop Search Button */}
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setIsSearchOpen(!isSearchOpen)}
+              className="hidden md:flex"
             >
               <Search className="h-5 w-5" />
             </Button>
