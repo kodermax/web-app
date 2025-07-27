@@ -164,7 +164,7 @@ export function OrderDetails({ orderId }: OrderDetailsProps) {
                 </CardHeader>
                 <CardContent>
                     <div className="space-y-4">
-                        {order.items.map((item: any) => (
+                        {order.items?.map((item: any) => (
                             <div key={item.id} className="flex items-center gap-4 p-4 border rounded-lg">
                                 <div className="relative w-20 h-20 bg-gray-100 rounded-md overflow-hidden">
                                     <Image

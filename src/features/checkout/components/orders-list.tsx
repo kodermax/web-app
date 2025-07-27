@@ -197,7 +197,7 @@ export function OrdersList({ customerId, className }: OrdersListProps) {
                                                     {order.items && order.items.length > 0 && (
                                                         <div className="mt-3">
                                                             <p className="text-sm text-gray-500 mb-2">
-                                                                Товары: {order.items.length} {order.items.length === 1 ? "шт." : "шт."}
+                                                                Товары: {order.items?.length || 0} {(order.items?.length || 0) === 1 ? "шт." : "шт."}
                                                             </p>
                                                             <div className="flex flex-wrap gap-2">
                                                                 {order.items.slice(0, 3).map((item) => (
@@ -205,9 +205,9 @@ export function OrdersList({ customerId, className }: OrdersListProps) {
                                                                         {item.productName} x{item.quantity}
                                                                     </span>
                                                                 ))}
-                                                                {order.items.length > 3 && (
+                                                                {(order.items?.length || 0) > 3 && (
                                                                     <span className="text-xs text-gray-500">
-                                                                        +{order.items.length - 3} еще
+                                                                        +{(order.items?.length || 0) - 3} еще
                                                                     </span>
                                                                 )}
                                                             </div>

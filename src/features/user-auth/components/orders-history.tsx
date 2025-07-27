@@ -188,7 +188,7 @@ export default function OrdersHistory() {
                 <div className="space-y-4">
                   {/* Order Items */}
                   <div className="space-y-3">
-                    {order.items.map((item: any) => (
+                    {order.items?.map((item: any) => (
                       <div key={item.id} className="flex items-center gap-4">
                         <div className="relative w-16 h-16 bg-gray-100 rounded-md overflow-hidden">
                           <Image
