@@ -181,14 +181,18 @@ function CheckoutSuccessContent() {
   // Функция для перевода статуса оплаты
   const getPaymentStatusText = (status: string) => {
     switch (status) {
-      case "paid":
+      case "COMPLETED":
         return "Оплачено";
-      case "pending":
+      case "PENDING":
         return "Ожидает оплаты";
-      case "failed":
+      case "PROCESSING":
+        return "Обрабатывается";
+      case "FAILED":
         return "Ошибка оплаты";
-      case "refunded":
+      case "REFUNDED":
         return "Возвращено";
+      case "PARTIALLY_REFUNDED":
+        return "Частичный возврат";
       default:
         return "Неизвестно";
     }
@@ -493,7 +497,7 @@ function CheckoutSuccessContent() {
                   </p>
                   <Badge
                     variant={
-                      order.paymentStatus === "paid" ? "default" : "secondary"
+                      order.paymentStatus === "COMPLETED" ? "default" : "secondary"
                     }
                   >
                     {getPaymentStatusText(order.paymentStatus)}
