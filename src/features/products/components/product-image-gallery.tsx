@@ -140,7 +140,7 @@ export default function ProductImageGallery({
 
       {/* Scrollable Photo Gallery Modal */}
       {isZoomed && (
-        <div className="fixed inset-0 bg-black/95 z-50 flex">
+        <div className="fixed inset-0 bg-black/95 z-[9999] flex">
           {/* Close Button */}
           <button
             onClick={() => setIsZoomed(false)}
@@ -160,8 +160,8 @@ export default function ProductImageGallery({
                   key={index}
                   onClick={() => scrollToImage(index)}
                   className={`relative aspect-square rounded-lg overflow-hidden border-2 transition-all flex-shrink-0 ${activeImageIndex === index
-                      ? "border-white shadow-lg scale-105"
-                      : "border-gray-500 hover:border-gray-300 opacity-70 hover:opacity-100"
+                    ? "border-white shadow-lg scale-105"
+                    : "border-gray-500 hover:border-gray-300 opacity-70 hover:opacity-100"
                     }`}
                 >
                   <Image
