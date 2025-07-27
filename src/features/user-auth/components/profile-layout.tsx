@@ -34,13 +34,6 @@ const baseMenuItems = [
     badgeKey: "activeOrders",
   },
   {
-    id: "favorites",
-    label: "Избранное",
-    icon: Heart,
-    href: "/profile/favorites",
-    badgeKey: "favorites",
-  },
-  {
     id: "addresses",
     label: "Адреса",
     icon: MapPin,
@@ -136,11 +129,10 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
                   <Link
                     key={item.id}
                     href={item.href}
-                    className={`flex items-center justify-between w-full p-3 rounded-lg text-sm font-medium transition-colors ${
-                      isActive
+                    className={`flex items-center justify-between w-full p-3 rounded-lg text-sm font-medium transition-colors ${isActive
                         ? "bg-black text-white"
                         : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center gap-3">
                       <Icon className="h-4 w-4" />
@@ -148,11 +140,10 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
                     </div>
                     {item.badge && item.badge > 0 && (
                       <span
-                        className={`text-xs px-2 py-1 rounded-full ${
-                          isActive
+                        className={`text-xs px-2 py-1 rounded-full ${isActive
                             ? "bg-white text-black"
                             : "bg-gray-200 text-gray-600"
-                        }`}
+                          }`}
                       >
                         {item.badge}
                       </span>
