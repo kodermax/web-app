@@ -5,6 +5,7 @@ export default function Cart() {
     <div className="min-h-screen">
       <main className="container mx-auto px-4 py-8">
         <CartPage />
-      </main></div>
+      </main>
+    </div>
   );
 }

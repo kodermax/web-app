@@ -177,7 +177,6 @@ export default function CartPage() {
                         <p className="text-sm text-muted-foreground">
                           {item.product?.brand?.name}
                         </p>
-                        <CartItemVariantInfo variant={item.variant} />
                       </div>
                       <div className="flex gap-2">
                         <Button
