@@ -18,6 +18,7 @@ export default function ProductCard({
   product,
   viewMode = "grid",
 }: ProductCardProps) {
+  console.log(product)
   const {
     toggleFavorite,
     isFavorite,

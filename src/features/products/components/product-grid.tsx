@@ -16,21 +16,6 @@ interface ProductGridProps {
   categorySlug?: string;
 }
 
-// Адаптер для преобразования данных API в формат ProductCard
-const adaptProductForCard = (apiProduct: any) => ({
-  id: apiProduct.id,
-  name: apiProduct.name,
-  price: apiProduct.salePrice || apiProduct.basePrice || 0,
-  originalPrice: apiProduct.basePrice && apiProduct.salePrice ? apiProduct.basePrice : undefined,
-  rating: 4.5, // Заглушка
-  reviewCount: 12, // Заглушка
-  colors: [], // Заглушка
-  sizes: [], // Заглушка
-  image: apiProduct.image || "",
-  images: apiProduct.images || [],
-  description: apiProduct.description || "",
-  features: [], // Заглушка
-});
 
 export default function ProductGrid({ categorySlug }: ProductGridProps) {
   const [scrollPosition, setScrollPosition] = useState(0);
@@ -122,7 +107,7 @@ export default function ProductGrid({ categorySlug }: ProductGridProps) {
                       key={`new-${product.id}-${index}`}
                       className="w-52 flex-shrink-0 first:ml-4 last:mr-4"
                     >
-                      <ProductCard product={adaptProductForCard(product)} />
+                      <ProductCard product={product} />
                     </div>
                   ))}
                 </div>
@@ -154,7 +139,7 @@ export default function ProductGrid({ categorySlug }: ProductGridProps) {
                     key={`new-mobile-${product.id}-${index}`}
                     className="w-44 flex-shrink-0"
                   >
-                    <ProductCard product={adaptProductForCard(product)} />
+                    <ProductCard product={product} />
                   </div>
                 ))}
               </div>
@@ -188,7 +173,7 @@ export default function ProductGrid({ categorySlug }: ProductGridProps) {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-8">
             {featuredProducts?.map((product) => (
-              <ProductCard key={product.id} product={adaptProductForCard(product)} />
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         )}
