@@ -4,15 +4,10 @@ import { useTRPC } from "@/trpc/react";
 export function useProductAttributes(slug?: string) {
     const trpc = useTRPC();
 
-    // Создаем опции запроса с помощью queryOptions только если slug определен
-    const attributesQueryOptions = slug
-        ? trpc.products.getAttributes.queryOptions({ slug })
-        : null;
-
-    // Используем опции с хуком useQuery, но только если slug не пустой
+    // Используем useQuery только если slug определен
     const { data, isPending, error, refetch } = useQuery({
-        ...attributesQueryOptions!,
-        enabled: !!slug && !!attributesQueryOptions, // Запрос выполняется только если slug не пустой и опции существуют
+        ...trpc.products.getAttributes.queryOptions({ slug: slug || "" }),
+        enabled: !!slug, // Запрос выполняется только если slug не пустой
     });
 
     return {

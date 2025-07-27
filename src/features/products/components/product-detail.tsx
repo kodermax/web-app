@@ -13,7 +13,6 @@ import { Heart, Loader2, RotateCcw, Share2, Shield, Truck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FavoriteButton } from "@/features/favorites/components/favorite-button";
 import { useAddToCart } from "../hooks/use-add-to-cart";
-import { useProductBySlug } from "../hooks/use-product-by-slug";
 import { useProductAttributes } from "../hooks/use-product-attributes";
 import ProductImageGallery from "./product-image-gallery";
 import ProductSpecifications from "./product-specifications";
@@ -21,11 +20,11 @@ import RelatedProducts from "./related-products";
 import SizeGuide from "./size-guide";
 
 interface ProductDetailProps {
+  product: any; // Передаем продукт как пропс
   slug?: string;
 }
 
-export default function ProductDetail({ slug }: ProductDetailProps) {
-  const { product, isLoading, error } = useProductBySlug(slug);
+export default function ProductDetail({ product, slug }: ProductDetailProps) {
   const { attributes, isLoading: isAttributesLoading } = useProductAttributes(slug);
   const { addToCart, isPending } = useAddToCart();
 
@@ -34,9 +33,13 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
   const [selectedColor, setSelectedColor] = useState<string>("");
   const [selectedVariant, setSelectedVariant] = useState<any>(null);
 
-  // useEffect хуки также должны быть в начале, но с проверкой на product
+  // Инициализация при загрузке продукта
   useEffect(() => {
     if (!product) return;
+
+    // Инициализируем selectedVariant
+    const defaultVariant = product.variants.find((v: any) => v.isDefault) || product.variants[0] || null;
+    setSelectedVariant(defaultVariant);
 
     // Автоматически выбираем цвет, если он единственный
     if (product.colors.length === 1) {
@@ -55,20 +58,15 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
         setSelectedSize(sizeValue);
       }
     }
-
-    // Автоматически выбираем вариант, если он единственный
-    if (product.variants.length === 1) {
-      setSelectedVariant(product.variants[0]);
-    }
-  }, [product?.colors, product?.sizes, product?.variants]);
+  }, [product?.id]); // Зависимость только от ID продукта
 
   // Автоматический выбор варианта на основе выбранных цвета и размера
   useEffect(() => {
-    if (!product) return;
+    if (!product || !selectedColor && !selectedSize) return;
 
     // Ищем вариант, который соответствует выбранным атрибутам
     const findMatchingVariant = () => {
-      return product.variants.find((variant) => {
+      return product.variants.find((variant: any) => {
         if (!variant.attributes) return false;
 
         let matchesColor = true;
@@ -76,7 +74,7 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
 
         // Проверяем цвет, если он выбран
         if (selectedColor) {
-          matchesColor = variant.attributes.some((attr) => {
+          matchesColor = variant.attributes.some((attr: any) => {
             const optionName = attr.option.toLowerCase();
             const attrValue = attr.value.toLowerCase();
             const selectedColorLower = selectedColor.toLowerCase();
@@ -90,7 +88,7 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
 
         // Проверяем размер, если он выбран
         if (selectedSize) {
-          matchesSize = variant.attributes.some((attr) => {
+          matchesSize = variant.attributes.some((attr: any) => {
             const optionName = attr.option.toLowerCase();
             const attrValue = attr.value.toLowerCase();
             const selectedSizeLower = selectedSize.toLowerCase();
@@ -113,10 +111,10 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
     } else if (selectedColor || selectedSize) {
       // Если не нашли точное совпадение, но есть выбранные атрибуты,
       // ищем вариант с частичным совпадением
-      const partialMatch = product.variants.find((variant) => {
+      const partialMatch = product.variants.find((variant: any) => {
         if (!variant.attributes) return false;
 
-        return variant.attributes.some((attr) => {
+        return variant.attributes.some((attr: any) => {
           const optionName = attr.option.toLowerCase();
           const attrValue = attr.value.toLowerCase();
 
@@ -142,18 +140,12 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
     }
   }, [selectedColor, selectedSize, product?.variants]);
 
-  if (isLoading || isAttributesLoading) {
+  if (isAttributesLoading) {
     return <div>Загрузка...</div>;
   }
-  if (error || !product) {
-    return <div>Ошибка загрузки продукта</div>;
-  }
 
-  // Инициализируем selectedVariant после загрузки продукта
-  if (!selectedVariant) {
-    setSelectedVariant(
-      product.variants.find((v) => v.isDefault) || product.variants[0] || null,
-    );
+  if (!product) {
+    return <div>Ошибка загрузки продукта</div>;
   }
 
   // Логика цен: приоритет у варианта, затем salePrice, затем basePrice
@@ -169,11 +161,11 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
       : 0;
 
   // Получаем URL изображений для галереи
-  const imageUrls = product.images.map((img) => img.url);
+  const imageUrls = product.images.map((img: any) => img.url);
 
   // Функция для получения объекта цвета по имени
   const getColorObject = (colorName: string) => {
-    return product.colors.find((color) =>
+    return product.colors.find((color: any) =>
       typeof color === "string"
         ? color === colorName
         : color.name === colorName,
@@ -182,7 +174,7 @@ export default function ProductDetail({ slug }: ProductDetailProps) {
 
   // Функция для получения объекта размера по значению
   const getSizeObject = (sizeValue: string) => {
-    return product.sizes.find((size) =>
+    return product.sizes.find((size: any) =>
       typeof size === "string" ? size === sizeValue : size.value === sizeValue,
     );
   };

@@ -5,15 +5,10 @@ import type { Product } from "../types/product";
 export function useProductBySlug(slug?: string) {
   const trpc = useTRPC();
 
-  // Создаем опции запроса с помощью queryOptions только если slug определен
-  const productQueryOptions = slug
-    ? trpc.products.getBySlug.queryOptions({ slug })
-    : null;
-
-  // Используем опции с хуком useQuery, но только если slug не пустой
+  // Используем useQuery только если slug определен
   const { data, isPending, error, refetch } = useQuery({
-    ...productQueryOptions!,
-    enabled: !!slug && !!productQueryOptions, // Запрос выполняется только если slug не пустой и опции существуют
+    ...trpc.products.getBySlug.queryOptions({ slug: slug || "" }),
+    enabled: !!slug, // Запрос выполняется только если slug не пустой
   });
 
   // Преобразуем данные в формат, ожидаемый фронтендом
