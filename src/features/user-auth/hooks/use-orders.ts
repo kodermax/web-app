@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/react";
 
-export type OrderStatus = "all" | "processing" | "shipping" | "delivered" | "cancelled";
+export type OrderStatus = "all" | "processing" | "shipped" | "delivered" | "cancelled";
 
 interface UseOrdersOptions {
   status?: OrderStatus;

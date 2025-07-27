@@ -168,19 +168,25 @@ export function OrderDetails({ orderId }: OrderDetailsProps) {
                             <div key={item.id} className="flex items-center gap-4 p-4 border rounded-lg">
                                 <div className="relative w-20 h-20 bg-gray-100 rounded-md overflow-hidden">
                                     <Image
-                                        src="/placeholder.svg"
+                                        src={item.image || "/placeholder.svg"}
                                         alt={item.name}
                                         fill
                                         className="object-cover"
                                     />
                                 </div>
                                 <div className="flex-1">
-                                    <Link
-                                        href={`/products/${item.productId || '#'}`}
-                                        className="font-medium hover:underline text-lg"
-                                    >
-                                        {item.name}
-                                    </Link>
+                                    {item.slug ? (
+                                        <Link
+                                            href={`/products/${item.slug}`}
+                                            className="font-medium hover:underline text-lg"
+                                        >
+                                            {item.name}
+                                        </Link>
+                                    ) : (
+                                        <span className="font-medium text-lg">
+                                            {item.name}
+                                        </span>
+                                    )}
                                     {item.sku && (
                                         <p className="text-sm text-muted-foreground">
                                             SKU: {item.sku}
