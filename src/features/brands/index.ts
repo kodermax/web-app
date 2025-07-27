@@ -1,6 +1,7 @@
 // Types
 
 // Components
+export { BrandBreadcrumbs } from "./components/brand-breadcrumbs";
 export { BrandCard } from "./components/brand-card";
 export { BrandsAlphabetical } from "./components/brands-alphabetical";
 export { BrandsByCategory } from "./components/brands-by-category";
@@ -17,7 +18,7 @@ export { useBrands } from "./hooks/use-brands";
 export { useBrandsAlphabetical } from "./hooks/use-brands-alphabetical";
 export { useBrandsByCategory } from "./hooks/use-brands-by-category";
 export { useFeaturedBrands } from "./hooks/use-featured-brands";
-export { BrandDetailPage } from "./pages/brand-detail-page";
+export { BrandDetailPage, BrandPageSkeleton } from "./pages/brand-detail-page";
 
 // Pages
 export { BrandsListPage } from "./pages/brands-list-page";

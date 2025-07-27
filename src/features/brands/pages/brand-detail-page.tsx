@@ -111,7 +111,7 @@ function BrandProductsWithFilters({ products }: { products: ProductItem[] }) {
   );
 }
 
-function BrandPageSkeleton() {
+export function BrandPageSkeleton() {
   return (
     <div className="grid lg:grid-cols-4 gap-8 mt-8">
       {/* Скелетон фильтров */}
