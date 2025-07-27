@@ -172,21 +172,6 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
     );
   };
 
-  // Функция для получения объекта размера по значению
-  const getSizeObject = (sizeValue: string) => {
-    return product.sizes.find((size: any) =>
-      typeof size === "string" ? size === sizeValue : size.value === sizeValue,
-    );
-  };
-
-  // Функция для получения hex цвета
-  const getColorHex = (colorName: string) => {
-    const colorObj = getColorObject(colorName);
-    if (typeof colorObj === "object" && colorObj.hex) {
-      return colorObj.hex;
-    }
-    return "#000000"; // Дефолтный цвет
-  };
 
   return (
     <div className="grid lg:grid-cols-2 gap-6 sm:gap-12">
