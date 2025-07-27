@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
         const rateLimit = rateLimitStore.get(rateLimitKey);
 
         if (rateLimit && now < rateLimit.resetTime) {
-            if (rateLimit.count >= 3) {
+            if (rateLimit.count >= 10) {
                 return NextResponse.json(
                     { error: "Too many requests. Please wait before requesting another verification email." },
                     { status: 429 }
@@ -69,27 +69,29 @@ export async function POST(request: NextRequest) {
             ),
         });
 
+        let token: string;
+        let expiresAt: Date;
+
         if (existingVerification) {
-            return NextResponse.json(
-                { error: "Verification email already sent. Please check your email or wait before requesting another one." },
-                { status: 409 }
-            );
+            // Используем существующий токен
+            token = existingVerification.value;
+            expiresAt = existingVerification.expiresAt;
+        } else {
+            // Генерируем новый токен верификации
+            token = createId();
+            expiresAt = new Date();
+            expiresAt.setHours(expiresAt.getHours() + 24); // Токен действителен 24 часа
+
+            // Сохраняем токен в базе данных
+            await db.insert(customerVerifications).values({
+                identifier: email,
+                value: token,
+                expiresAt,
+            });
         }
 
-        // Генерируем токен верификации
-        const token = createId();
-        const expiresAt = new Date();
-        expiresAt.setHours(expiresAt.getHours() + 24); // Токен действителен 24 часа
-
-        // Сохраняем токен в базе данных
-        await db.insert(customerVerifications).values({
-            identifier: email,
-            value: token,
-            expiresAt,
-        });
-
         // Формируем URL для подтверждения
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3003";
         const verificationUrl = `${baseUrl}/auth/email-verified?token=${token}`;
 
         // Отправляем email
