@@ -152,9 +152,6 @@ export default function ProductImageGallery({
           {/* Thumbnail Sidebar */}
           {images.length > 1 && (
             <div className="w-24 md:w-32 bg-black/80 flex flex-col py-6 px-3 gap-3 overflow-y-auto">
-              <div className="text-white text-xs font-medium text-center mb-2 hidden md:block">
-                Фото ({images.length})
-              </div>
               {images.map((image, index) => (
                 <button
                   key={index}
@@ -181,13 +178,6 @@ export default function ProductImageGallery({
 
           {/* Main Scrollable Photo Area */}
           <div className="flex-1 flex flex-col">
-            <div className="text-white text-center py-4 bg-black/50">
-              <h2 className="text-lg font-semibold">{productName}</h2>
-              <p className="text-sm text-gray-300">
-                {images.length > 1 ? "Прокрутите для просмотра всех фото" : "Фото товара"}
-              </p>
-            </div>
-
             <div
               ref={scrollContainerRef}
               className="flex-1 overflow-y-auto px-4 md:px-8 py-4 space-y-6"
@@ -208,11 +198,7 @@ export default function ProductImageGallery({
                       priority={index === 0}
                     />
                   </div>
-                  <div className="text-center mt-3">
-                    <span className="text-white text-sm bg-black/50 px-3 py-1 rounded-full">
-                      Фото {index + 1} из {images.length}
-                    </span>
-                  </div>
+
                 </div>
               ))}
 
