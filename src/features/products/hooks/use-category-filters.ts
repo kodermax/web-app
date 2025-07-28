@@ -33,6 +33,6 @@ export function useCategoryFilters(categorySlug: string) {
         hasColors: filters.colors.length > 0,
         hasBrands: filters.brands.length > 0,
         hasPriceRange: filters.priceRange.max > filters.priceRange.min,
-        hasFilters: filters.sizes.length > 0 || filters.colors.length > 0 || filters.brands.length > 0,
+        hasFilters: filters.sizes.length > 0 || filters.colors.length > 0 || filters.brands.length > 0 || (filters.attributes && Object.keys(filters.attributes).length > 0),
     };
 } 

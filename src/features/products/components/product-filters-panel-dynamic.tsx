@@ -188,9 +188,6 @@ export default function ProductFiltersPanelDynamic({
                             <div className="text-sm text-muted-foreground">
                                 {availableFilters.priceRange.min.toLocaleString()} ₽ - {availableFilters.priceRange.max.toLocaleString()} ₽
                             </div>
-                            <p className="text-xs text-muted-foreground">
-                                💡 Фильтр применяется автоматически через 0.8 секунды после остановки
-                            </p>
                         </CollapsibleContent>
                     </Collapsible>
                     <Separator />

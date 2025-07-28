@@ -141,9 +141,6 @@ export default function ProductFilters({
               <span>{localPriceRange[0].toLocaleString("ru-RU")} ₽</span>
               <span>{localPriceRange[1].toLocaleString("ru-RU")} ₽</span>
             </div>
-            <p className="text-xs text-muted-foreground mt-2">
-              💡 Фильтр применяется автоматически через 0.8 секунды после остановки
-            </p>
           </div>
         </CollapsibleContent>
       </Collapsible>

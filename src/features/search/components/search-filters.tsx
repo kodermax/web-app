@@ -223,9 +223,6 @@ export function SearchFilters({
                                 />
                             </div>
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                            💡 Фильтр применяется автоматически через 0.8 секунды после остановки ввода
-                        </p>
                     </div>
                 </div>
 
