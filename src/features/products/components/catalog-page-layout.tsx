@@ -24,7 +24,7 @@ import { useCatalogTRPC } from "../hooks/use-catalog-trcp";
 import { useCategoryData } from "../hooks/use-category-data";
 import type { SortOption, ViewMode } from "../types/catalog";
 import ProductCard from "./product-card";
-import ProductFiltersPanel from "./product-filters-panel";
+import ProductFiltersPanelDynamic from "./product-filters-panel-dynamic";
 
 interface CatalogPageLayoutProps {
   category?: string;
@@ -265,11 +265,11 @@ export default function CatalogPageLayout({
             activeSubsubcategory={subsubcategory}
           />
           <Separator />
-          <ProductFiltersPanel
+          <ProductFiltersPanelDynamic
             filters={filters}
             onFilterChange={updateFilter}
             onClearFilters={clearFilters}
-            categorySlug={category} // Передаем slug категории
+            categorySlug={category || "all"} // Передаем slug категории
           />
         </div>
 
@@ -320,11 +320,11 @@ export default function CatalogPageLayout({
               activeSubsubcategory={subsubcategory}
             />
             <Separator />
-            <ProductFiltersPanel
+            <ProductFiltersPanelDynamic
               filters={filters}
               onFilterChange={updateFilter}
               onClearFilters={clearFilters}
-              categorySlug={category} // Передаем slug категории
+              categorySlug={category || "all"} // Передаем slug категории
             />
             <div className="pt-4">
               <Button

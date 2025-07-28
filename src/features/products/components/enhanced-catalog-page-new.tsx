@@ -21,7 +21,7 @@ import { useState } from "react";
 import { useCatalogTRPC } from "../hooks/use-catalog-trcp";
 import CategorySidebar from "./category-sidebar";
 import ProductCard from "./product-card";
-import ProductFilters from "./product-filters";
+import ProductFiltersPanelDynamic from "./product-filters-panel-dynamic";
 
 interface EnhancedCatalogPageProps {
   categorySlug?: string;
@@ -126,102 +126,102 @@ export default function EnhancedCatalogPage({
         filters.colors.length > 0 ||
         filters.priceRange[0] > 0 ||
         filters.priceRange[1] < 500000) && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium">Фильтры:</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-medium">Фильтры:</span>
 
-          {filters.priceRange[0] > 0 || filters.priceRange[1] < 500000 ? (
-            <Badge variant="secondary" className="flex items-center gap-1">
-              {filters.priceRange[0].toLocaleString("ru-RU")} ₽ -{" "}
-              {filters.priceRange[1].toLocaleString("ru-RU")} ₽
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-4 w-4 p-0"
-                onClick={() => handleFilterChange("priceRange", [0, 500000])}
+            {filters.priceRange[0] > 0 || filters.priceRange[1] < 500000 ? (
+              <Badge variant="secondary" className="flex items-center gap-1">
+                {filters.priceRange[0].toLocaleString("ru-RU")} ₽ -{" "}
+                {filters.priceRange[1].toLocaleString("ru-RU")} ₽
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-4 w-4 p-0"
+                  onClick={() => handleFilterChange("priceRange", [0, 500000])}
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </Badge>
+            ) : null}
+
+            {filters.brands.map((brand) => (
+              <Badge
+                key={brand}
+                variant="secondary"
+                className="flex items-center gap-1"
               >
-                <X className="h-3 w-3" />
-              </Button>
-            </Badge>
-          ) : null}
+                {brand}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-4 w-4 p-0"
+                  onClick={() =>
+                    handleFilterChange(
+                      "brands",
+                      filters.brands.filter((b) => b !== brand),
+                    )
+                  }
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </Badge>
+            ))}
 
-          {filters.brands.map((brand) => (
-            <Badge
-              key={brand}
-              variant="secondary"
-              className="flex items-center gap-1"
+            {filters.sizes.map((size) => (
+              <Badge
+                key={size}
+                variant="secondary"
+                className="flex items-center gap-1"
+              >
+                {size}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-4 w-4 p-0"
+                  onClick={() =>
+                    handleFilterChange(
+                      "sizes",
+                      filters.sizes.filter((s) => s !== size),
+                    )
+                  }
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </Badge>
+            ))}
+
+            {filters.colors.map((color) => (
+              <Badge
+                key={color}
+                variant="secondary"
+                className="flex items-center gap-1"
+              >
+                {color}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-4 w-4 p-0"
+                  onClick={() =>
+                    handleFilterChange(
+                      "colors",
+                      filters.colors.filter((c) => c !== color),
+                    )
+                  }
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </Badge>
+            ))}
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleFilterChange("brands", [])}
             >
-              {brand}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-4 w-4 p-0"
-                onClick={() =>
-                  handleFilterChange(
-                    "brands",
-                    filters.brands.filter((b) => b !== brand),
-                  )
-                }
-              >
-                <X className="h-3 w-3" />
-              </Button>
-            </Badge>
-          ))}
-
-          {filters.sizes.map((size) => (
-            <Badge
-              key={size}
-              variant="secondary"
-              className="flex items-center gap-1"
-            >
-              {size}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-4 w-4 p-0"
-                onClick={() =>
-                  handleFilterChange(
-                    "sizes",
-                    filters.sizes.filter((s) => s !== size),
-                  )
-                }
-              >
-                <X className="h-3 w-3" />
-              </Button>
-            </Badge>
-          ))}
-
-          {filters.colors.map((color) => (
-            <Badge
-              key={color}
-              variant="secondary"
-              className="flex items-center gap-1"
-            >
-              {color}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-4 w-4 p-0"
-                onClick={() =>
-                  handleFilterChange(
-                    "colors",
-                    filters.colors.filter((c) => c !== color),
-                  )
-                }
-              >
-                <X className="h-3 w-3" />
-              </Button>
-            </Badge>
-          ))}
-
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => handleFilterChange("brands", [])}
-          >
-            Очистить все
-          </Button>
-        </div>
-      )}
+              Очистить все
+            </Button>
+          </div>
+        )}
 
       {/* Controls */}
       <div className="flex items-center justify-between">
@@ -270,14 +270,18 @@ export default function EnhancedCatalogPage({
             <SheetHeader>
               <SheetTitle>Фильтры</SheetTitle>
             </SheetHeader>
-            <ProductFilters
-              activeFilters={{
-                brands: filters.brands,
-                priceRange: filters.priceRange,
-                sizes: filters.sizes,
-                colors: filters.colors,
+            <ProductFiltersPanelDynamic
+              filters={filters}
+              onFilterChange={updateFilter}
+              onClearFilters={() => {
+                updateFilter("brands", []);
+                updateFilter("priceRange", [0, 500000]);
+                updateFilter("sizes", []);
+                updateFilter("colors", []);
+                updateFilter("inStock", false);
+                updateFilter("onSale", false);
               }}
-              onFilterChange={handleFilterChange}
+              categorySlug={categorySlug || "all"}
             />
           </SheetContent>
         </Sheet>
@@ -292,14 +296,18 @@ export default function EnhancedCatalogPage({
             subsubcategorySlug={subsubcategorySlug}
           />
           <Separator className="my-6" />
-          <ProductFilters
-            activeFilters={{
-              brands: filters.brands,
-              priceRange: filters.priceRange,
-              sizes: filters.sizes,
-              colors: filters.colors,
+          <ProductFiltersPanelDynamic
+            filters={filters}
+            onFilterChange={updateFilter}
+            onClearFilters={() => {
+              updateFilter("brands", []);
+              updateFilter("priceRange", [0, 500000]);
+              updateFilter("sizes", []);
+              updateFilter("colors", []);
+              updateFilter("inStock", false);
+              updateFilter("onSale", false);
             }}
-            onFilterChange={handleFilterChange}
+            categorySlug={categorySlug || "all"}
           />
         </div>
 

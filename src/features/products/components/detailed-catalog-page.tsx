@@ -12,7 +12,7 @@ import { useState } from "react";
 import { useCatalogTRPC } from "../hooks/use-catalog-trcp";
 import type { ViewMode } from "../types/catalog";
 import ActiveFilters from "./active-filters";
-import CatalogFiltersSidebar from "./catalog-filters-sidebar";
+import ProductFiltersPanelDynamic from "./product-filters-panel-dynamic";
 import CatalogHeader from "./catalog-header";
 import CategorySidebar from "./category-sidebar";
 import ProductCard from "./product-card";
@@ -128,10 +128,11 @@ export default function DetailedCatalogPage({
               <Separator />
             </>
           )}
-          <CatalogFiltersSidebar
+          <ProductFiltersPanelDynamic
             filters={filters}
             onFilterChange={updateFilter}
             onClearFilters={clearFilters}
+            categorySlug={category || "all"}
           />
         </div>
 

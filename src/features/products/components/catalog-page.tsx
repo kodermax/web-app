@@ -19,7 +19,7 @@ import { Grid, List, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { useCatalogTRPC } from "../hooks/use-catalog-trcp";
 import ProductCard from "./product-card";
-import ProductFilters from "./product-filters";
+import ProductFiltersPanelDynamic from "./product-filters-panel-dynamic";
 
 export default function CatalogPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -120,14 +120,18 @@ export default function CatalogPage() {
               <SheetHeader>
                 <SheetTitle>Фильтры</SheetTitle>
               </SheetHeader>
-              <ProductFilters
-                activeFilters={{
-                  brands: filters.brands,
-                  priceRange: filters.priceRange,
-                  sizes: filters.sizes,
-                  colors: filters.colors,
+              <ProductFiltersPanelDynamic
+                filters={filters}
+                onFilterChange={updateFilter}
+                onClearFilters={() => {
+                  updateFilter("brands", []);
+                  updateFilter("priceRange", [0, 500000]);
+                  updateFilter("sizes", []);
+                  updateFilter("colors", []);
+                  updateFilter("inStock", false);
+                  updateFilter("onSale", false);
                 }}
-                onFilterChange={handleFilterChange}
+                categorySlug="all"
               />
             </SheetContent>
           </Sheet>
@@ -137,14 +141,18 @@ export default function CatalogPage() {
       <div className="grid lg:grid-cols-4 gap-8">
         {/* Desktop Filters */}
         <div className="hidden lg:block">
-          <ProductFilters
-            activeFilters={{
-              brands: filters.brands,
-              priceRange: filters.priceRange,
-              sizes: filters.sizes,
-              colors: filters.colors,
+          <ProductFiltersPanelDynamic
+            filters={filters}
+            onFilterChange={updateFilter}
+            onClearFilters={() => {
+              updateFilter("brands", []);
+              updateFilter("priceRange", [0, 500000]);
+              updateFilter("sizes", []);
+              updateFilter("colors", []);
+              updateFilter("inStock", false);
+              updateFilter("onSale", false);
             }}
-            onFilterChange={handleFilterChange}
+            categorySlug="all"
           />
         </div>
 
