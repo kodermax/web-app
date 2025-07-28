@@ -9,17 +9,16 @@ import {
   TabsList,
   TabsTrigger,
 } from "@qco/ui/components/tabs";
-import { Heart, Loader2, RotateCcw, Share2, Shield, Truck } from "lucide-react";
+import { Loader2, RotateCcw, Share2, Shield, Truck } from "lucide-react";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { FavoriteButton } from "@/features/favorites/components/favorite-button";
 import { useAddToCart } from "../hooks/use-add-to-cart";
 import { useProductAttributes } from "../hooks/use-product-attributes";
-import { useBrandById } from "@/features/brands/hooks/use-brand-by-id";
 import ProductImageGallery from "./product-image-gallery";
 import ProductSpecifications from "./product-specifications";
 import RelatedProducts from "./related-products";
 import SizeGuide from "./size-guide";
+import { BrandLink } from "./brand-link";
 
 interface ProductDetailProps {
   product: any; // Передаем продукт как пропс
@@ -29,7 +28,6 @@ interface ProductDetailProps {
 export default function ProductDetail({ product, slug }: ProductDetailProps) {
   const { attributes, isLoading: isAttributesLoading } = useProductAttributes(slug);
   const { addToCart, isPending } = useAddToCart();
-  const { brand, isLoading: isBrandLoading } = useBrandById(product?.brandId || "");
 
   // Все хуки useState должны быть в начале компонента
   const [selectedSize, setSelectedSize] = useState<string>("");
@@ -143,7 +141,7 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
     }
   }, [selectedColor, selectedSize, product?.variants]);
 
-  if (isAttributesLoading || (product?.brandId && isBrandLoading)) {
+  if (isAttributesLoading) {
     return <div>Загрузка...</div>;
   }
 
@@ -166,14 +164,7 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
   // Получаем URL изображений для галереи
   const imageUrls = product.images.map((img: any) => img.url);
 
-  // Функция для получения объекта цвета по имени
-  const getColorObject = (colorName: string) => {
-    return product.colors.find((color: any) =>
-      typeof color === "string"
-        ? color === colorName
-        : color.name === colorName,
-    );
-  };
+
 
 
   return (
@@ -202,16 +193,10 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
 
           <div>
             <p className="text-muted-foreground mb-1 sm:mb-2 text-sm sm:text-base">
-              {product.brandSlug ? (
-                <Link
-                  href={`/brands/${product.brandSlug}`}
-                  className="hover:text-foreground transition-colors"
-                >
-                  {product.brand}
-                </Link>
-              ) : (
-                product.brand
-              )}
+              <BrandLink
+                brandName={product.brand}
+                brandSlug={product.brandSlug}
+              />
             </p>
             <h1 className="font-playfair text-xl sm:text-2xl lg:text-3xl font-bold mb-3 sm:mb-4 leading-tight">
               {product.name}
