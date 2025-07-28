@@ -15,7 +15,6 @@ interface ProductCardProps {
 export default function ProductCard({
   product,
 }: ProductCardProps) {
-  console.log(product)
   const {
     toggleFavorite,
     isFavorite,
