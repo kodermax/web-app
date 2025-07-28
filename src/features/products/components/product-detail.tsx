@@ -11,9 +11,11 @@ import {
 } from "@qco/ui/components/tabs";
 import { Heart, Loader2, RotateCcw, Share2, Shield, Truck } from "lucide-react";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { FavoriteButton } from "@/features/favorites/components/favorite-button";
 import { useAddToCart } from "../hooks/use-add-to-cart";
 import { useProductAttributes } from "../hooks/use-product-attributes";
+import { useBrandById } from "@/features/brands/hooks/use-brand-by-id";
 import ProductImageGallery from "./product-image-gallery";
 import ProductSpecifications from "./product-specifications";
 import RelatedProducts from "./related-products";
@@ -27,6 +29,7 @@ interface ProductDetailProps {
 export default function ProductDetail({ product, slug }: ProductDetailProps) {
   const { attributes, isLoading: isAttributesLoading } = useProductAttributes(slug);
   const { addToCart, isPending } = useAddToCart();
+  const { brand, isLoading: isBrandLoading } = useBrandById(product?.brandId || "");
 
   // Все хуки useState должны быть в начале компонента
   const [selectedSize, setSelectedSize] = useState<string>("");
@@ -140,7 +143,7 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
     }
   }, [selectedColor, selectedSize, product?.variants]);
 
-  if (isAttributesLoading) {
+  if (isAttributesLoading || (product?.brandId && isBrandLoading)) {
     return <div>Загрузка...</div>;
   }
 
@@ -199,7 +202,16 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
 
           <div>
             <p className="text-muted-foreground mb-1 sm:mb-2 text-sm sm:text-base">
-              {product.brand}
+              {product.brandSlug ? (
+                <Link
+                  href={`/brands/${product.brandSlug}`}
+                  className="hover:text-foreground transition-colors"
+                >
+                  {product.brand}
+                </Link>
+              ) : (
+                product.brand
+              )}
             </p>
             <h1 className="font-playfair text-xl sm:text-2xl lg:text-3xl font-bold mb-3 sm:mb-4 leading-tight">
               {product.name}
@@ -229,7 +241,7 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
               Цвет: {selectedColor || "Выберите цвет"}
             </h3>
             <div className="flex gap-2">
-              {product.colors.map((color) => {
+              {product.colors.map((color: any) => {
                 const colorName =
                   typeof color === "string" ? color : color.name;
                 const colorHex =
@@ -261,7 +273,7 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
               <SizeGuide />
             </div>
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-              {product.sizes.map((size) => {
+              {product.sizes.map((size: any) => {
                 const sizeName = typeof size === "string" ? size : size.name;
                 const sizeValue = typeof size === "string" ? size : size.value;
                 const inStock = typeof size === "string" ? true : size.inStock;
@@ -385,7 +397,7 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
                   <h3 className="font-medium text-sm sm:text-base">
                     Дополнительная информация
                   </h3>
-                  {product.details.map((detail, index) => (
+                  {product.details.map((detail: any, index: number) => (
                     <div
                       key={index}
                       className="flex justify-between py-2 border-b border-gray-100 last:border-0 text-sm sm:text-base"

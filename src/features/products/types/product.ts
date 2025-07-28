@@ -17,6 +17,7 @@ export interface Product {
   }>;
   category: string | null;
   brand: string | null;
+  brandSlug: string | null;
   inStock: boolean;
   isNew: boolean;
   isBestseller: boolean;

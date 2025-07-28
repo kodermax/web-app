@@ -29,6 +29,7 @@ export function useProductBySlug(slug?: string) {
       images: (data as any).images || [],
       category: (data as any).category || null,
       brand: (data as any).brand || null,
+      brandSlug: (data as any).brandSlug || null,
       inStock: (data as any).inStock || false,
       isNew: (data as any).isNew || false,
       isBestseller: (data as any).isBestseller || false,
