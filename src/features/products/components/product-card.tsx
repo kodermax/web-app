@@ -81,7 +81,7 @@ export default function ProductCard({
             </Badge>
           )}
           {hasDiscount && discountPercentage > 0 && (
-            <Badge className="bg-red-500/90 text-white text-xs font-semibold px-2 py-1 backdrop-blur-sm">
+            <Badge className="bg-red-600 text-white text-sm font-bold px-3 py-1.5 shadow-lg border-2 border-white/20">
               -{discountPercentage}%
             </Badge>
           )}
