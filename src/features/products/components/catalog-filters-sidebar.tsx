@@ -21,48 +21,6 @@ interface CatalogFiltersSidebarProps {
   onClearFilters: () => void;
 }
 
-const brands = [
-  { id: "chanel", name: "CHANEL", count: 24 },
-  { id: "hermes", name: "HERMÈS", count: 18 },
-  { id: "gucci", name: "GUCCI", count: 32 },
-  { id: "louboutin", name: "CHRISTIAN LOUBOUTIN", count: 15 },
-  { id: "maxmara", name: "MAX MARA", count: 21 },
-  { id: "tiffany", name: "TIFFANY & CO.", count: 12 },
-  { id: "prada", name: "PRADA", count: 28 },
-  { id: "dior", name: "DIOR", count: 30 },
-  { id: "versace", name: "VERSACE", count: 22 },
-  { id: "burberry", name: "BURBERRY", count: 19 },
-];
-
-const sizes = [
-  "XS",
-  "S",
-  "M",
-  "L",
-  "XL",
-  "XXL",
-  "35",
-  "36",
-  "37",
-  "38",
-  "39",
-  "40",
-  "41",
-  "42",
-];
-
-const colors = [
-  { value: "black", label: "Черный", hex: "#000000" },
-  { value: "white", label: "Белый", hex: "#FFFFFF" },
-  { value: "red", label: "Красный", hex: "#FF0000" },
-  { value: "blue", label: "Синий", hex: "#0000FF" },
-  { value: "green", label: "Зеленый", hex: "#008000" },
-  { value: "beige", label: "Бежевый", hex: "#F5F5DC" },
-  { value: "brown", label: "Коричневый", hex: "#A52A2A" },
-  { value: "gold", label: "Золотой", hex: "#FFD700" },
-  { value: "silver", label: "Серебряный", hex: "#C0C0C0" },
-  { value: "pink", label: "Розовый", hex: "#FFC0CB" },
-];
 
 export default function CatalogFiltersSidebar({
   filters,
@@ -86,26 +44,6 @@ export default function CatalogFiltersSidebar({
 
   const isSectionOpen = (section: string) => openSections.includes(section);
 
-  const handleBrandChange = (brandId: string, checked: boolean) => {
-    const newBrands = checked
-      ? [...filters.brands, brandId]
-      : filters.brands.filter((id) => id !== brandId);
-    onFilterChange("brands", newBrands);
-  };
-
-  const handleSizeChange = (size: string, checked: boolean) => {
-    const newSizes = checked
-      ? [...filters.sizes, size]
-      : filters.sizes.filter((s) => s !== size);
-    onFilterChange("sizes", newSizes);
-  };
-
-  const handleColorChange = (color: string, checked: boolean) => {
-    const newColors = checked
-      ? [...filters.colors, color]
-      : filters.colors.filter((c) => c !== color);
-    onFilterChange("colors", newColors);
-  };
 
   return (
     <div className="space-y-6">
@@ -168,88 +106,7 @@ export default function CatalogFiltersSidebar({
 
       <Separator />
 
-      {/* Удалена секция брендов */}
-      <Separator />
 
-      {/* Размеры */}
-      <Collapsible
-        open={isSectionOpen("sizes")}
-        onOpenChange={() => toggleSection("sizes")}
-      >
-        <CollapsibleTrigger className="flex items-center justify-between w-full">
-          <h4 className="font-medium">Размеры</h4>
-          <ChevronDown
-            className={`h-4 w-4 transition-transform ${isSectionOpen("sizes") ? "rotate-180" : ""}`}
-          />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="pt-4">
-          <div className="grid grid-cols-4 gap-2">
-            {sizes.map((size) => (
-              <div key={size} className="flex items-center space-x-1">
-                <Checkbox
-                  id={`size-${size}`}
-                  checked={filters.sizes.includes(size)}
-                  onCheckedChange={(checked) =>
-                    handleSizeChange(size, checked as boolean)
-                  }
-                />
-                <Label
-                  htmlFor={`size-${size}`}
-                  className="text-sm cursor-pointer"
-                >
-                  {size}
-                </Label>
-              </div>
-            ))}
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
-
-      <Separator />
-
-      {/* Цвета */}
-      <Collapsible
-        open={isSectionOpen("colors")}
-        onOpenChange={() => toggleSection("colors")}
-      >
-        <CollapsibleTrigger className="flex items-center justify-between w-full">
-          <h4 className="font-medium">Цвета</h4>
-          <ChevronDown
-            className={`h-4 w-4 transition-transform ${isSectionOpen("colors") ? "rotate-180" : ""}`}
-          />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="pt-4">
-          <div className="grid grid-cols-2 gap-3">
-            {colors.map((color) => (
-              <div key={color.value} className="flex items-center space-x-2">
-                <Checkbox
-                  id={`color-${color.value}`}
-                  checked={filters.colors.includes(color.value)}
-                  onCheckedChange={(checked) =>
-                    handleColorChange(color.value, checked as boolean)
-                  }
-                />
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-4 h-4 border"
-                    style={{
-                      backgroundColor: color.hex,
-                      borderColor:
-                        color.hex === "#FFFFFF" ? "#e2e2e2" : color.hex,
-                    }}
-                  />
-                  <Label
-                    htmlFor={`color-${color.value}`}
-                    className="text-sm cursor-pointer"
-                  >
-                    {color.label}
-                  </Label>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
     </div>
   );
 }

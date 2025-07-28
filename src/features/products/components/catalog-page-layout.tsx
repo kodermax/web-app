@@ -86,8 +86,6 @@ export default function CatalogPageLayout({
   const getActiveFiltersCount = () => {
     let count = 0;
     if (filters.brands.length > 0) count += filters.brands.length;
-    if (filters.sizes.length > 0) count += filters.sizes.length;
-    if (filters.colors.length > 0) count += filters.colors.length;
     if (filters.inStock) count += 1;
     if (filters.onSale) count += 1;
     if (filters.priceRange[0] > 0 || filters.priceRange[1] < 1000000)
@@ -193,28 +191,6 @@ export default function CatalogPageLayout({
               onClick={() => removeFilter("brands", brand)}
             >
               {brand} ×
-            </Badge>
-          ))}
-
-          {filters.sizes.map((size) => (
-            <Badge
-              key={size}
-              variant="secondary"
-              className="cursor-pointer"
-              onClick={() => removeFilter("sizes", size)}
-            >
-              {size} ×
-            </Badge>
-          ))}
-
-          {filters.colors.map((color) => (
-            <Badge
-              key={color}
-              variant="secondary"
-              className="cursor-pointer"
-              onClick={() => removeFilter("colors", color)}
-            >
-              {color} ×
             </Badge>
           ))}
 
