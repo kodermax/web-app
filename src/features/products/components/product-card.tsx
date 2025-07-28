@@ -2,7 +2,6 @@
 
 import { Badge } from "@qco/ui/components/badge";
 import { Button } from "@qco/ui/components/button";
-import { Card, CardContent } from "@qco/ui/components/card";
 import type { ProductItem } from "@qco/web-validators";
 import { Heart } from "lucide-react";
 import Image from "next/image";
@@ -57,73 +56,78 @@ export default function ProductCard({
   };
 
   return (
-    <Card className="group overflow-hidden">
-      <CardContent className="p-0">
-        <div className="relative">
-          <Link href={`/products/${product.slug}`}>
-            <div className="aspect-[3/4] relative overflow-hidden">
-              <Image
-                src={productImage || "/placeholder.svg"}
-                alt={product.name}
-                fill
-                className="object-cover transition-transform group-hover:scale-105"
-              />
-            </div>
-          </Link>
-
-          {/* Badges */}
-          <div className="absolute top-2 left-2 flex flex-col gap-1">
-            {product.isNew && (
-              <Badge className="bg-black text-white text-xs">
-                Новинка
-              </Badge>
-            )}
-            {hasDiscount && discountPercentage > 0 && (
-              <Badge variant="destructive" className="text-xs font-semibold">
-                -{discountPercentage}%
-              </Badge>
-            )}
-          </div>
-
-          {/* Favorite Button */}
-          <Button
-            size="icon"
-            variant="secondary"
-            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 hover:bg-white"
-            onClick={handleToggleFavorite}
-            disabled={isLoading}
-          >
-            <Heart
-              className={`h-4 w-4 ${isInFavorites ? "fill-red-500 text-red-500" : "text-gray-600"
-                }`}
+    <div className="group cursor-pointer">
+      {/* Image Container */}
+      <div className="relative mb-3">
+        <Link href={`/products/${product.slug}`}>
+          <div className="aspect-[3/4] relative overflow-hidden rounded-2xl bg-gray-50">
+            <Image
+              src={productImage || "/placeholder.svg"}
+              alt={product.name}
+              fill
+              className="object-cover transition-all duration-300 group-hover:scale-110"
             />
-          </Button>
+
+            {/* Overlay gradient for better badge visibility */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/0 via-transparent to-black/10 rounded-2xl" />
+          </div>
+        </Link>
+
+        {/* Badges */}
+        <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+          {product.isNew && (
+            <Badge className="bg-black/90 text-white text-xs font-medium px-2 py-1 backdrop-blur-sm">
+              Новинка
+            </Badge>
+          )}
+          {hasDiscount && discountPercentage > 0 && (
+            <Badge className="bg-red-500/90 text-white text-xs font-semibold px-2 py-1 backdrop-blur-sm">
+              -{discountPercentage}%
+            </Badge>
+          )}
         </div>
 
-        <div className="p-4">
-          <div className="mb-2">
-            <div className="text-xs text-muted-foreground">
-              {product.brand}
-            </div>
-            <Link href={`/products/${product.slug}`}>
-              <h3 className="font-medium text-sm hover:underline line-clamp-2">
-                {product.name}
-              </h3>
-            </Link>
-          </div>
+        {/* Favorite Button */}
+        <Button
+          size="icon"
+          variant="secondary"
+          className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-200 bg-white/90 hover:bg-white shadow-lg backdrop-blur-sm border-0 h-9 w-9 z-10"
+          onClick={handleToggleFavorite}
+          disabled={isLoading}
+        >
+          <Heart
+            className={`h-4 w-4 transition-colors ${isInFavorites ? "fill-red-500 text-red-500" : "text-gray-600"
+              }`}
+          />
+        </Button>
+      </div>
 
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-sm">
-              {formatPrice(currentPrice)}
+      {/* Product Info */}
+      <div className="space-y-2">
+        {/* Brand */}
+        <div className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+          {product.brand}
+        </div>
+
+        {/* Product Name */}
+        <Link href={`/products/${product.slug}`}>
+          <h3 className="font-semibold text-gray-900 leading-tight line-clamp-2 group-hover:text-gray-700 transition-colors">
+            {product.name}
+          </h3>
+        </Link>
+
+        {/* Price */}
+        <div className="flex items-center gap-2 pt-1">
+          <span className="text-lg font-bold text-gray-900">
+            {formatPrice(currentPrice)}
+          </span>
+          {hasDiscount && (
+            <span className="text-sm text-gray-400 line-through">
+              {formatPrice(product.basePrice)}
             </span>
-            {hasDiscount && (
-              <span className="text-xs text-muted-foreground line-through">
-                {formatPrice(product.basePrice)}
-              </span>
-            )}
-          </div>
+          )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
