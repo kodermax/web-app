@@ -71,6 +71,9 @@ export default function ProductFiltersPanelDynamic({
         }
     };
 
+    // Проверяем, есть ли валидный ценовой диапазон
+    const hasValidPriceRange = availableFilters.priceRange.max > availableFilters.priceRange.min;
+
     const handleSizeChange = (size: string, checked: boolean) => {
         const currentSizes = filters.sizes || [];
         if (checked) {
@@ -141,7 +144,7 @@ export default function ProductFiltersPanelDynamic({
             </div>
 
             {/* Ценовой диапазон */}
-            {availableFilters.priceRange.max > availableFilters.priceRange.min && (
+            {hasValidPriceRange && (
                 <>
                     <Collapsible
                         open={openSections.includes("price")}

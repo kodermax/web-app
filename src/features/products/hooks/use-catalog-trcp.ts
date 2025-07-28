@@ -1,20 +1,21 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useTRPC } from "@/trpc/react";
 import type { CatalogFilters } from "../types/catalog";
 
-const initialFilters: CatalogFilters = {
+// Начальные фильтры с динамическими ценами
+const createInitialFilters = (priceRange?: { min: number; max: number }): CatalogFilters => ({
   brands: [],
-  priceRange: [0, 500000],
+  priceRange: priceRange ? [priceRange.min, priceRange.max] : [0, 500000],
   sizes: [],
   colors: [],
   categories: [],
   inStock: false,
   onSale: false,
-  attributes: {}, // Добавляем поддержку атрибутов
-};
+  attributes: {},
+});
 
 export function useCatalogTRPC(
   category?: string,
@@ -22,8 +23,28 @@ export function useCatalogTRPC(
   searchQuery?: string,
 ) {
   const trpc = useTRPC();
-  const [filters, setFilters] = useState<CatalogFilters>(initialFilters);
+  const [filters, setFilters] = useState<CatalogFilters>(createInitialFilters());
   const [sortBy, setSortBy] = useState<"newest" | "price-asc" | "price-desc" | "name-asc" | "name-desc" | "popular">("newest");
+
+  // Получаем доступные фильтры для категории
+  const categoryFiltersQueryOptions = trpc.products.getCategoryFilters.queryOptions({
+    categorySlug: category || "all",
+  });
+
+  const { data: categoryFiltersData } = useQuery(categoryFiltersQueryOptions);
+
+  // Обновляем фильтры при получении данных о ценах
+  useEffect(() => {
+    if (categoryFiltersData?.priceRange) {
+      const { min, max } = categoryFiltersData.priceRange;
+      if (min > 0 || max > 0) {
+        setFilters(prev => ({
+          ...prev,
+          priceRange: [min, max]
+        }));
+      }
+    }
+  }, [categoryFiltersData]);
 
   // Создаем опции запроса для получения продуктов по категории с фильтрами
   const productsQueryOptions = trpc.products.getByCategory.queryOptions({
@@ -33,7 +54,7 @@ export function useCatalogTRPC(
     sort: sortBy,
     filters: {
       brands: filters.brands.length > 0 ? filters.brands : undefined,
-      priceRange: (filters.priceRange[0] > 0 || filters.priceRange[1] < 500000) ? filters.priceRange : undefined,
+      priceRange: (filters.priceRange[0] > 0 || filters.priceRange[1] < (categoryFiltersData?.priceRange?.max || 500000)) ? filters.priceRange : undefined,
       sizes: filters.sizes.length > 0 ? filters.sizes : undefined,
       colors: filters.colors.length > 0 ? filters.colors : undefined,
       inStock: filters.inStock || undefined,
@@ -69,7 +90,10 @@ export function useCatalogTRPC(
   };
 
   const clearFilters = () => {
-    setFilters(initialFilters);
+    // Используем динамические цены при сбросе фильтров
+    const maxPrice = categoryFiltersData?.priceRange?.max || 500000;
+    const minPrice = categoryFiltersData?.priceRange?.min || 0;
+    setFilters(createInitialFilters({ min: minPrice, max: maxPrice }));
   };
 
   const removeFilter = (
@@ -77,9 +101,12 @@ export function useCatalogTRPC(
     value: string | boolean,
   ) => {
     if (filterType === "priceRange") {
+      // Сбрасываем к динамическим ценам из API
+      const maxPrice = categoryFiltersData?.priceRange?.max || 500000;
+      const minPrice = categoryFiltersData?.priceRange?.min || 0;
       setFilters((prev) => ({
         ...prev,
-        priceRange: [0, 500000],
+        priceRange: [minPrice, maxPrice],
       }));
     } else if (filterType === "inStock" || filterType === "onSale") {
       setFilters((prev) => ({
@@ -106,5 +133,7 @@ export function useCatalogTRPC(
     removeFilter,
     isPending,
     error,
+    // Добавляем доступные фильтры для использования в компонентах
+    availableFilters: categoryFiltersData,
   };
 }

@@ -125,11 +125,11 @@ export default function CatalogPage() {
                 onFilterChange={updateFilter}
                 onClearFilters={() => {
                   updateFilter("brands", []);
-                  updateFilter("priceRange", [0, 500000]);
                   updateFilter("sizes", []);
                   updateFilter("colors", []);
                   updateFilter("inStock", false);
                   updateFilter("onSale", false);
+                  // Ценовой диапазон сбрасывается автоматически в хуке
                 }}
                 categorySlug="all"
               />
@@ -146,11 +146,11 @@ export default function CatalogPage() {
             onFilterChange={updateFilter}
             onClearFilters={() => {
               updateFilter("brands", []);
-              updateFilter("priceRange", [0, 500000]);
               updateFilter("sizes", []);
               updateFilter("colors", []);
               updateFilter("inStock", false);
               updateFilter("onSale", false);
+              // Ценовой диапазон сбрасывается автоматически в хуке
             }}
             categorySlug="all"
           />
