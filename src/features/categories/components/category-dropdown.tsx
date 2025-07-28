@@ -74,7 +74,7 @@ const CategoryWithDropdown = memo(function CategoryWithDropdown({
 }) {
   // Используем состояние для отслеживания, открыто ли меню
   const [isOpen, setIsOpen] = useState(false);
-  const timeoutRef = useRef<NodeJS.Timeout>();
+  const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
 
   // Загружаем подкатегории только когда меню открыто
   const { data: subcategories, isLoading } = useSubcategories(
@@ -108,7 +108,7 @@ const CategoryWithDropdown = memo(function CategoryWithDropdown({
   return (
     <>
       <NavigationMenuTrigger
-        className={navigationMenuTriggerStyle()}
+        className={`${navigationMenuTriggerStyle()} [&>svg]:hidden`}
         onPointerEnter={handleMouseEnter}
         onPointerLeave={handleMouseLeave}
       >
