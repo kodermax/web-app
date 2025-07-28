@@ -4,12 +4,14 @@ import { Badge } from "@qco/ui/components/badge";
 import { Button } from "@qco/ui/components/button";
 import { Separator } from "@qco/ui/components/separator";
 import { Skeleton } from "@qco/ui/components/skeleton";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@qco/ui/components/sheet";
 import type { ProductItem } from "@qco/web-validators";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useMemo, useState } from "react";
-import CatalogFiltersSidebar from "@/features/products/components/catalog-filters-sidebar";
+import { SlidersHorizontal } from "lucide-react";
+import BrandFiltersSidebar from "@/features/products/components/brand-filters-sidebar";
 import ProductsList from "@/features/products/components/products-list";
 import { useBrand } from "../hooks/use-brand";
 import { useBrandProducts } from "../hooks/use-brand-products";
@@ -39,6 +41,10 @@ function transformApiProductToProductItem(product: any): ProductItem {
     category: product.category || undefined,
     isNew: product.isNew || undefined,
     rating: undefined,
+    // Добавляем поля для фильтрации
+    sizes: product.sizes || [],
+    colors: product.colors || [],
+    attributes: product.attributes || {},
   };
 }
 
@@ -48,6 +54,7 @@ function filterProducts(products: ProductItem[], filters: any) {
     const price = product.salePrice ?? product.basePrice ?? 0;
     if (price < filters.priceRange[0] || price > filters.priceRange[1])
       return false;
+
     // Фильтр по размерам
     if (
       filters.sizes.length > 0 &&
@@ -57,6 +64,7 @@ function filterProducts(products: ProductItem[], filters: any) {
         ))
     )
       return false;
+
     // Фильтр по цветам
     if (
       filters.colors.length > 0 &&
@@ -68,44 +76,118 @@ function filterProducts(products: ProductItem[], filters: any) {
         ))
     )
       return false;
+
     // Фильтр по наличию
     if (filters.inStock && product.inStock === false) return false;
+
+    // Фильтр по скидкам
+    if (filters.onSale && !product.onSale) return false;
+
+    // Фильтр по динамическим атрибутам
+    if (filters.attributes && Object.keys(filters.attributes).length > 0) {
+      for (const [attributeSlug, selectedValues] of Object.entries(filters.attributes)) {
+        if (selectedValues.length > 0) {
+          const productAttribute = product.attributes?.[attributeSlug];
+          if (!productAttribute || !selectedValues.some((value: string) =>
+            productAttribute.includes(value)
+          )) {
+            return false;
+          }
+        }
+      }
+    }
+
     return true;
   });
 }
 
-function BrandProductsWithFilters({ products }: { products: ProductItem[] }) {
+function BrandProductsWithFilters({ products, brandSlug }: { products: ProductItem[]; brandSlug: string }) {
   const [filters, setFilters] = useState({
     priceRange: [0, 500000],
+    brands: [],
     sizes: [],
     colors: [],
+    categories: [],
     inStock: false,
+    onSale: false,
+    attributes: {},
   });
+  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
+
   const filteredProducts = useMemo(
     () => filterProducts(products, filters),
     [products, filters],
   );
-  // Прокидываем только нужные фильтры (без brands)
+
   return (
-    <div className="grid lg:grid-cols-4 gap-8">
-      <div className="hidden lg:block">
-        <CatalogFiltersSidebar
-          filters={filters}
-          onFilterChange={(type, value) =>
-            setFilters((prev) => ({ ...prev, [type]: value }))
-          }
-          onClearFilters={() =>
-            setFilters({
-              priceRange: [0, 500000],
-              sizes: [],
-              colors: [],
-              inStock: false,
-            })
-          }
-        />
+    <div>
+      {/* Мобильная кнопка фильтров */}
+      <div className="flex justify-between items-center mb-6 lg:hidden">
+        <h3 className="text-lg font-semibold">Товары ({filteredProducts.length})</h3>
+        <Sheet open={isFilterDrawerOpen} onOpenChange={setIsFilterDrawerOpen}>
+          <SheetTrigger asChild>
+            <Button variant="outline">
+              <SlidersHorizontal className="h-4 w-4 mr-2" />
+              Фильтры
+            </Button>
+          </SheetTrigger>
+          <SheetContent>
+            <SheetHeader>
+              <SheetTitle>Фильтры</SheetTitle>
+            </SheetHeader>
+            <div className="mt-6 space-y-6">
+              <BrandFiltersSidebar
+                filters={filters}
+                onFilterChange={(type, value) =>
+                  setFilters((prev) => ({ ...prev, [type]: value }))
+                }
+                onClearFilters={() =>
+                  setFilters({
+                    priceRange: [0, 500000],
+                    brands: [],
+                    sizes: [],
+                    colors: [],
+                    categories: [],
+                    inStock: false,
+                    onSale: false,
+                    attributes: {},
+                  })
+                }
+                brandSlug={brandSlug}
+              />
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
-      <div className="lg:col-span-3">
-        <ProductsList products={filteredProducts} />
+
+      <div className="grid lg:grid-cols-4 gap-8">
+        {/* Desktop Sidebar */}
+        <div className="hidden lg:block">
+          <BrandFiltersSidebar
+            filters={filters}
+            onFilterChange={(type, value) =>
+              setFilters((prev) => ({ ...prev, [type]: value }))
+            }
+            onClearFilters={() =>
+              setFilters({
+                priceRange: [0, 500000],
+                brands: [],
+                sizes: [],
+                colors: [],
+                categories: [],
+                inStock: false,
+                onSale: false,
+                attributes: {},
+              })
+            }
+            brandSlug={brandSlug}
+          />
+        </div>
+
+        {/* Products */}
+        <div className="lg:col-span-3">
+          <ProductsList products={filteredProducts} />
+        </div>
       </div>
     </div>
   );
@@ -277,7 +359,7 @@ export function BrandDetailPage({ slug }: BrandDetailPageProps) {
             </Button>
           </div>
         ) : (
-          <BrandProductsWithFilters products={transformedProducts} />
+          <BrandProductsWithFilters products={transformedProducts} brandSlug={slug} />
         )}
       </div>
     </div>

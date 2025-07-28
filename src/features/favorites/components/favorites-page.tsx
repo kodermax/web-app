@@ -3,11 +3,9 @@
 import { Button } from "@qco/ui/components/button";
 import { Heart, LogIn, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { useFavorites } from "../hooks/use-favorites";
 import ProductCard from "@/features/products/components/product-card";
 import { ProductGridSkeleton } from "@/features/products/components/product-skeleton";
-import type { ProductItem } from "@qco/web-validators";
 
 // Тип для данных избранного из API
 interface FavoriteItem {
@@ -31,7 +29,6 @@ interface FavoriteItem {
 }
 
 export default function FavoritesPage() {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const {
     favorites,
     isLoading,
@@ -39,8 +36,6 @@ export default function FavoritesPage() {
     removeFromFavorites,
     clearFavorites,
     isLocal,
-    syncGuestFavorites,
-    isSyncing,
   } = useFavorites();
 
   const removeFavorite = (productId: string) => {
@@ -51,8 +46,8 @@ export default function FavoritesPage() {
     clearFavorites();
   };
 
-  // Преобразуем данные избранного в формат ProductItem
-  const favoriteProducts: ProductItem[] = (favorites as FavoriteItem[])
+  // Преобразуем данные избранного в формат для ProductCard
+  const favoriteProducts = (favorites as FavoriteItem[])
     .filter((favorite) => favorite.product) // Фильтруем только те, у которых есть данные о продукте
     .map((favorite) => ({
       id: favorite.productId,

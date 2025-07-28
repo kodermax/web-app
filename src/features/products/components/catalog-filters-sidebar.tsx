@@ -16,7 +16,9 @@ import { useDebouncedPriceFilter } from "../hooks/use-debounced-price-filter";
 import type { CatalogFilters } from "../types/catalog";
 
 interface CatalogFiltersSidebarProps {
-  filters: CatalogFilters;
+  filters: Partial<CatalogFilters> & {
+    priceRange: [number, number];
+  };
   onFilterChange: (filterType: keyof CatalogFilters, value: any) => void;
   onClearFilters: () => void;
 }
@@ -26,6 +28,18 @@ export default function CatalogFiltersSidebar({
   onFilterChange,
   onClearFilters,
 }: CatalogFiltersSidebarProps) {
+  // Обеспечиваем значения по умолчанию для всех полей
+  const safeFilters = {
+    brands: filters.brands || [],
+    sizes: filters.sizes || [],
+    colors: filters.colors || [],
+    categories: filters.categories || [],
+    priceRange: filters.priceRange,
+    inStock: filters.inStock || false,
+    onSale: filters.onSale || false,
+    attributes: filters.attributes || {},
+  };
+
   const [openSections, setOpenSections] = useState<string[]>([
     "price",
     "brands",
@@ -39,7 +53,7 @@ export default function CatalogFiltersSidebar({
     isDebouncing,
     handleSliderChange,
   } = useDebouncedPriceFilter({
-    initialPriceRange: filters.priceRange,
+    initialPriceRange: safeFilters.priceRange,
     onPriceChange: (priceRange) => onFilterChange("priceRange", priceRange),
     debounceDelay: 800,
   });
@@ -118,15 +132,15 @@ export default function CatalogFiltersSidebar({
           />
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-4 space-y-2">
-          {filters.brands.map((brand) => (
+          {safeFilters.brands.map((brand) => (
             <div key={brand} className="flex items-center space-x-2">
               <Checkbox
                 id={`brand-${brand}`}
-                checked={filters.brands.includes(brand)}
+                checked={safeFilters.brands.includes(brand)}
                 onCheckedChange={(checked) => {
                   const newBrands = checked
-                    ? [...filters.brands, brand]
-                    : filters.brands.filter((b) => b !== brand);
+                    ? [...safeFilters.brands, brand]
+                    : safeFilters.brands.filter((b) => b !== brand);
                   onFilterChange("brands", newBrands);
                 }}
               />
@@ -156,15 +170,15 @@ export default function CatalogFiltersSidebar({
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-4">
           <div className="grid grid-cols-3 gap-2">
-            {filters.sizes.map((size) => (
+            {safeFilters.sizes.map((size) => (
               <div key={size} className="flex items-center space-x-2">
                 <Checkbox
                   id={`size-${size}`}
-                  checked={filters.sizes.includes(size)}
+                  checked={safeFilters.sizes.includes(size)}
                   onCheckedChange={(checked) => {
                     const newSizes = checked
-                      ? [...filters.sizes, size]
-                      : filters.sizes.filter((s) => s !== size);
+                      ? [...safeFilters.sizes, size]
+                      : safeFilters.sizes.filter((s) => s !== size);
                     onFilterChange("sizes", newSizes);
                   }}
                 />
@@ -194,15 +208,15 @@ export default function CatalogFiltersSidebar({
           />
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-4 space-y-2">
-          {filters.colors.map((color) => (
+          {safeFilters.colors.map((color) => (
             <div key={color} className="flex items-center space-x-2">
               <Checkbox
                 id={`color-${color}`}
-                checked={filters.colors.includes(color)}
+                checked={safeFilters.colors.includes(color)}
                 onCheckedChange={(checked) => {
                   const newColors = checked
-                    ? [...filters.colors, color]
-                    : filters.colors.filter((c) => c !== color);
+                    ? [...safeFilters.colors, color]
+                    : safeFilters.colors.filter((c) => c !== color);
                   onFilterChange("colors", newColors);
                 }}
               />
