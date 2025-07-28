@@ -15,15 +15,12 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@qco/ui/components/sheet";
-import { Grid, List, SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import { useCatalogTRPC } from "../hooks/use-catalog-trcp";
 import ProductCard from "./product-card";
 import ProductFiltersPanelDynamic from "./product-filters-panel-dynamic";
 
 export default function CatalogPage() {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-
   // Используем хук для получения продуктов каталога
   const { filteredProducts, isPending, error, filters, updateFilter } =
     useCatalogTRPC();
@@ -59,20 +56,13 @@ export default function CatalogPage() {
 
   if (error) {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
-              Каталог
-            </h1>
-            <p className="text-red-500">Ошибка загрузки: {error.message}</p>
-          </div>
-        </div>
-        <div className="text-center py-16">
-          <Button onClick={() => window.location.reload()} size="lg">
-            Попробовать снова
-          </Button>
-        </div>
+      <div className="text-center py-16">
+        <h2 className="font-playfair text-2xl font-bold mb-4">
+          Ошибка загрузки
+        </h2>
+        <p className="text-muted-foreground">
+          Не удалось загрузить товары. Попробуйте обновить страницу.
+        </p>
       </div>
     );
   }
@@ -85,29 +75,13 @@ export default function CatalogPage() {
             Каталог
           </h1>
           <p className="text-muted-foreground">
-            Найдено {filteredProducts.length} товаров
+            {filteredProducts.length === 0
+              ? "Товары не найдены"
+              : `Найдено ${filteredProducts.length} товаров`}
           </p>
         </div>
 
         <div className="flex items-center gap-4">
-          {/* View Mode */}
-          <div className="hidden md:flex border rounded-lg">
-            <Button
-              variant={viewMode === "grid" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("grid")}
-            >
-              <Grid className="h-4 w-4" />
-            </Button>
-            <Button
-              variant={viewMode === "list" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("list")}
-            >
-              <List className="h-4 w-4" />
-            </Button>
-          </div>
-
           {/* Mobile Filters */}
           <Sheet>
             <SheetTrigger asChild>
@@ -168,18 +142,11 @@ export default function CatalogPage() {
               </p>
             </div>
           ) : (
-            <div
-              className={
-                viewMode === "grid"
-                  ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
-                  : "space-y-6"
-              }
-            >
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredProducts.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
-                  viewMode={viewMode}
                 />
               ))}
             </div>

@@ -17,12 +17,12 @@ import {
   SheetTitle,
 } from "@qco/ui/components/sheet";
 import { Skeleton } from "@qco/ui/components/skeleton";
-import { Grid, List, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { CategoryFilter } from "@/features/catalog/components";
 import { useCatalogTRPC } from "../hooks/use-catalog-trcp";
 import { useCategoryData } from "../hooks/use-category-data";
-import type { SortOption, ViewMode } from "../types/catalog";
+import type { SortOption } from "../types/catalog";
 import ProductCard from "./product-card";
 import ProductFiltersPanelDynamic from "./product-filters-panel-dynamic";
 
@@ -48,7 +48,6 @@ export default function CatalogPageLayout({
   subsubcategory,
   title,
 }: CatalogPageLayoutProps) {
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
   // Получаем данные категории
@@ -154,24 +153,6 @@ export default function CatalogPageLayout({
                 ))}
               </SelectContent>
             </Select>
-          </div>
-
-          {/* Режим просмотра */}
-          <div className="hidden md:flex border">
-            <Button
-              variant={viewMode === "grid" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("grid")}
-            >
-              <Grid className="h-4 w-4" />
-            </Button>
-            <Button
-              variant={viewMode === "list" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("list")}
-            >
-              <List className="h-4 w-4" />
-            </Button>
           </div>
         </div>
       </div>
@@ -285,18 +266,11 @@ export default function CatalogPageLayout({
               </Button>
             </div>
           ) : (
-            <div
-              className={
-                viewMode === "grid"
-                  ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
-                  : "space-y-6"
-              }
-            >
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredProducts.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
-                  viewMode={viewMode}
                 />
               ))}
             </div>

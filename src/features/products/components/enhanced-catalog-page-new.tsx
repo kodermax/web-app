@@ -1,6 +1,5 @@
 "use client";
 
-import { Badge } from "@qco/ui/components/badge";
 import { Button } from "@qco/ui/components/button";
 import {
   Select,
@@ -9,17 +8,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@qco/ui/components/select";
-import { Separator } from "@qco/ui/components/separator";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
+  SheetTrigger,
 } from "@qco/ui/components/sheet";
-import { Grid, List, SlidersHorizontal, X } from "lucide-react";
+import { Separator } from "@qco/ui/components/separator";
+import { SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
+import { CategorySidebar } from "@/features/catalog/components";
 import { useCatalogTRPC } from "../hooks/use-catalog-trcp";
-import CategorySidebar from "./category-sidebar";
 import ProductCard from "./product-card";
 import ProductFiltersPanelDynamic from "./product-filters-panel-dynamic";
 
@@ -34,7 +34,6 @@ export default function EnhancedCatalogPage({
   subcategorySlug,
   subsubcategorySlug,
 }: EnhancedCatalogPageProps) {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
   // Используем хук для получения продуктов каталога
@@ -82,146 +81,60 @@ export default function EnhancedCatalogPage({
 
   if (error) {
     return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
-            Ошибка загрузки
-          </h1>
-          <p className="text-red-500">
-            Не удалось загрузить товары: {error.message}
-          </p>
-        </div>
-        <div className="text-center py-16">
-          <Button onClick={() => window.location.reload()} size="lg">
-            Попробовать снова
-          </Button>
-        </div>
+      <div className="text-center py-16">
+        <h2 className="font-playfair text-2xl font-bold mb-4">
+          Ошибка загрузки
+        </h2>
+        <p className="text-muted-foreground">
+          Не удалось загрузить товары. Попробуйте обновить страницу.
+        </p>
       </div>
     );
   }
 
-  // Get display title
-  const getDisplayTitle = () => {
-    if (subsubcategoryName) return subsubcategoryName;
-    if (subcategoryName) return subcategoryName;
-    if (categoryName) return categoryName;
+  // Определяем заголовок страницы
+  const getPageTitle = () => {
+    if (subsubcategorySlug && subsubcategoryName) {
+      return subsubcategoryName;
+    }
+    if (subcategorySlug && subcategoryName) {
+      return subcategoryName;
+    }
+    if (categorySlug && categoryName) {
+      return categoryName;
+    }
     return "Каталог";
+  };
+
+  // Определяем подзаголовок
+  const getPageSubtitle = () => {
+    const parts = [];
+    if (categorySlug && categoryName) parts.push(categoryName);
+    if (subcategorySlug && subcategoryName) parts.push(subcategoryName);
+    if (subsubcategorySlug && subsubcategoryName) parts.push(subsubcategoryName);
+
+    if (parts.length > 1) {
+      return parts.join(" > ");
+    }
+    return "";
   };
 
   return (
     <div className="space-y-6">
-      {/* Breadcrumb and Title */}
+      {/* Header */}
       <div>
         <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
-          {getDisplayTitle()}
+          {getPageTitle()}
         </h1>
+        {getPageSubtitle() && (
+          <p className="text-muted-foreground mb-2">{getPageSubtitle()}</p>
+        )}
         <p className="text-muted-foreground">
-          Найдено {filteredProducts.length} товаров
+          {filteredProducts.length === 0
+            ? "Товары не найдены"
+            : `Найдено ${filteredProducts.length} товаров`}
         </p>
       </div>
-
-      {/* Active Filters */}
-      {(filters.brands.length > 0 ||
-        filters.sizes.length > 0 ||
-        filters.colors.length > 0 ||
-        filters.priceRange[0] > 0 ||
-        filters.priceRange[1] < 500000) && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-medium">Фильтры:</span>
-
-            {filters.priceRange[0] > 0 || filters.priceRange[1] < 500000 ? (
-              <Badge variant="secondary" className="flex items-center gap-1">
-                {filters.priceRange[0].toLocaleString("ru-RU")} ₽ -{" "}
-                {filters.priceRange[1].toLocaleString("ru-RU")} ₽
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-4 w-4 p-0"
-                  onClick={() => handleFilterChange("priceRange", [0, 500000])}
-                >
-                  <X className="h-3 w-3" />
-                </Button>
-              </Badge>
-            ) : null}
-
-            {filters.brands.map((brand) => (
-              <Badge
-                key={brand}
-                variant="secondary"
-                className="flex items-center gap-1"
-              >
-                {brand}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-4 w-4 p-0"
-                  onClick={() =>
-                    handleFilterChange(
-                      "brands",
-                      filters.brands.filter((b) => b !== brand),
-                    )
-                  }
-                >
-                  <X className="h-3 w-3" />
-                </Button>
-              </Badge>
-            ))}
-
-            {filters.sizes.map((size) => (
-              <Badge
-                key={size}
-                variant="secondary"
-                className="flex items-center gap-1"
-              >
-                {size}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-4 w-4 p-0"
-                  onClick={() =>
-                    handleFilterChange(
-                      "sizes",
-                      filters.sizes.filter((s) => s !== size),
-                    )
-                  }
-                >
-                  <X className="h-3 w-3" />
-                </Button>
-              </Badge>
-            ))}
-
-            {filters.colors.map((color) => (
-              <Badge
-                key={color}
-                variant="secondary"
-                className="flex items-center gap-1"
-              >
-                {color}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-4 w-4 p-0"
-                  onClick={() =>
-                    handleFilterChange(
-                      "colors",
-                      filters.colors.filter((c) => c !== color),
-                    )
-                  }
-                >
-                  <X className="h-3 w-3" />
-                </Button>
-              </Badge>
-            ))}
-
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => handleFilterChange("brands", [])}
-            >
-              Очистить все
-            </Button>
-          </div>
-        )}
 
       {/* Controls */}
       <div className="flex items-center justify-between">
@@ -238,24 +151,6 @@ export default function EnhancedCatalogPage({
               <SelectItem value="popular">Популярные</SelectItem>
             </SelectContent>
           </Select>
-
-          {/* View Mode */}
-          <div className="hidden md:flex border rounded-lg">
-            <Button
-              variant={viewMode === "grid" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("grid")}
-            >
-              <Grid className="h-4 w-4" />
-            </Button>
-            <Button
-              variant={viewMode === "list" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("list")}
-            >
-              <List className="h-4 w-4" />
-            </Button>
-          </div>
         </div>
 
         {/* Mobile Filters */}
@@ -270,19 +165,26 @@ export default function EnhancedCatalogPage({
             <SheetHeader>
               <SheetTitle>Фильтры</SheetTitle>
             </SheetHeader>
-            <ProductFiltersPanelDynamic
-              filters={filters}
-              onFilterChange={updateFilter}
-              onClearFilters={() => {
-                updateFilter("brands", []);
-                updateFilter("sizes", []);
-                updateFilter("colors", []);
-                updateFilter("inStock", false);
-                updateFilter("onSale", false);
-                // Ценовой диапазон сбрасывается автоматически в хуке
-              }}
-              categorySlug={categorySlug || "all"}
-            />
+            <div className="mt-6 space-y-6">
+              <CategorySidebar
+                categorySlug={categorySlug}
+                subcategorySlug={subcategorySlug}
+                subsubcategorySlug={subsubcategorySlug}
+              />
+              <Separator />
+              <ProductFiltersPanelDynamic
+                filters={filters}
+                onFilterChange={updateFilter}
+                onClearFilters={() => {
+                  updateFilter("brands", []);
+                  updateFilter("sizes", []);
+                  updateFilter("colors", []);
+                  updateFilter("inStock", false);
+                  updateFilter("onSale", false);
+                }}
+                categorySlug={categorySlug || "all"}
+              />
+            </div>
           </SheetContent>
         </Sheet>
       </div>
@@ -323,18 +225,11 @@ export default function EnhancedCatalogPage({
               </p>
             </div>
           ) : (
-            <div
-              className={
-                viewMode === "grid"
-                  ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
-                  : "space-y-6"
-              }
-            >
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredProducts.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
-                  viewMode={viewMode}
                 />
               ))}
             </div>
@@ -345,18 +240,17 @@ export default function EnhancedCatalogPage({
   );
 }
 
-// Helper functions for category names
+// Вспомогательные функции для получения названий категорий
 function getCategoryName(slug?: string): string {
-  if (!slug) return "Каталог";
+  if (!slug) return "";
 
   const categoryMap: Record<string, string> = {
-    odezhda: "Одежда",
-    obuv: "Обувь",
-    aksessuary: "Аксессуары",
-    kosmetika: "Косметика",
-    parfyumeriya: "Парфюмерия",
+    women: "Женщинам",
+    men: "Мужчинам",
+    kids: "Детям",
+    accessories: "Аксессуары",
+    beauty: "Красота",
   };
-
   return categoryMap[slug] || slug;
 }
 
@@ -364,17 +258,18 @@ function getSubcategoryName(slug?: string): string {
   if (!slug) return "";
 
   const subcategoryMap: Record<string, string> = {
-    "zhenskaya-odezhda": "Женская одежда",
-    "muzhskaya-odezhda": "Мужская одежда",
-    "detskaya-odezhda": "Детская одежда",
-    "zhenskaya-obuv": "Женская обувь",
-    "muzhskaya-obuv": "Мужская обувь",
-    "detskaya-obuv": "Детская обувь",
-    sumki: "Сумки",
-    ukrasheniya: "Украшения",
-    chasy: "Часы",
+    clothing: "Одежда",
+    shoes: "Обувь",
+    bags: "Сумки",
+    accessories: "Аксессуары",
+    jewelry: "Украшения",
+    watches: "Часы",
+    girls: "Девочкам",
+    boys: "Мальчикам",
+    fragrance: "Парфюмерия",
+    skincare: "Уход за кожей",
+    makeup: "Макияж",
   };
-
   return subcategoryMap[slug] || slug;
 }
 
@@ -382,17 +277,28 @@ function getSubSubcategoryName(slug?: string): string {
   if (!slug) return "";
 
   const subsubcategoryMap: Record<string, string> = {
-    platya: "Платья",
-    "bluzy-rubashki": "Блузы и рубашки",
-    yubki: "Юбки",
-    bryuki: "Брюки",
-    dzhinsy: "Джинсы",
-    "zhakety-pidzhaki": "Жакеты и пиджаки",
-    "palto-verkhnyaya-odezhda": "Пальто и верхняя одежда",
-    "svitery-kardigany": "Свитеры и кардиганы",
-    "topy-futbolki": "Топы и футболки",
-    "nizhnee-bele": "Нижнее белье",
+    dresses: "Платья",
+    blouses: "Блузы",
+    skirts: "Юбки",
+    pants: "Брюки",
+    jackets: "Жакеты",
+    heels: "Туфли",
+    boots: "Сапоги",
+    sneakers: "Кроссовки",
+    sandals: "Сандалии",
+    handbags: "Сумки",
+    clutches: "Клатчи",
+    backpacks: "Рюкзаки",
+    suits: "Костюмы",
+    shirts: "Рубашки",
+    earrings: "Серьги",
+    necklaces: "Ожерелья",
+    rings: "Кольца",
+    luxury: "Люкс",
+    sport: "Спортивные",
+    classic: "Классические",
+    perfume: "Духи",
+    cologne: "Туалетная вода",
   };
-
   return subsubcategoryMap[slug] || slug;
 }

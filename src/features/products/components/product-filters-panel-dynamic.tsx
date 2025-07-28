@@ -9,13 +9,13 @@ import {
 } from "@qco/ui/components/collapsible";
 import { Input } from "@qco/ui/components/input";
 import { Label } from "@qco/ui/components/label";
+import { RangeSlider } from "@/components/ui/range-slider";
 import { Separator } from "@qco/ui/components/separator";
 import { Skeleton } from "@qco/ui/components/skeleton";
-import { Switch } from "@qco/ui/components/switch";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, Clock } from "lucide-react";
 import { useState } from "react";
-import { RangeSlider } from "@/components/ui/range-slider";
 import { useCategoryFilters } from "../hooks/use-category-filters";
+import { useDebouncedPriceFilter } from "../hooks/use-debounced-price-filter";
 import type { CatalogFilters } from "../types/catalog";
 
 interface ProductFiltersPanelDynamicProps {
@@ -41,34 +41,25 @@ export default function ProductFiltersPanelDynamic({
     // Используем новый хук для получения доступных фильтров
     const { filters: availableFilters, isPending, hasFilters } = useCategoryFilters(categorySlug);
 
+    // Используем умный дебаунсинг для фильтра цены
+    const {
+        localPriceRange,
+        isDebouncing,
+        handleSliderChange,
+        handleMinPriceChange,
+        handleMaxPriceChange,
+    } = useDebouncedPriceFilter({
+        initialPriceRange: filters.priceRange,
+        onPriceChange: (priceRange) => onFilterChange("priceRange", priceRange),
+        debounceDelay: 800,
+    });
+
     const toggleSection = (section: string) => {
         setOpenSections((prev) =>
             prev.includes(section)
                 ? prev.filter((s) => s !== section)
                 : [...prev, section],
         );
-    };
-
-    const handlePriceChange = (value: number[]) => {
-        if (value.length === 2) {
-            onFilterChange("priceRange", value as [number, number]);
-        }
-    };
-
-    const handleMinPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = Number.parseInt(e.target.value) || 0;
-        const maxPrice = filters.priceRange[1];
-        if (value <= maxPrice) {
-            onFilterChange("priceRange", [value, maxPrice]);
-        }
-    };
-
-    const handleMaxPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = Number.parseInt(e.target.value) || 0;
-        const minPrice = filters.priceRange[0];
-        if (value >= minPrice) {
-            onFilterChange("priceRange", [minPrice, value]);
-        }
     };
 
     // Проверяем, есть ли валидный ценовой диапазон
@@ -138,12 +129,17 @@ export default function ProductFiltersPanelDynamic({
             {/* Заголовок с количеством товаров */}
             <div className="flex items-center justify-between">
                 <h3 className="font-semibold">Фильтры</h3>
-                <span className="text-sm text-muted-foreground">
-                    {availableFilters.totalProducts} товаров
-                </span>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={onClearFilters}
+                    className="text-xs"
+                >
+                    Очистить все
+                </Button>
             </div>
 
-            {/* Ценовой диапазон */}
+            {/* Цена */}
             {hasValidPriceRange && (
                 <>
                     <Collapsible
@@ -151,13 +147,21 @@ export default function ProductFiltersPanelDynamic({
                         onOpenChange={() => toggleSection("price")}
                     >
                         <CollapsibleTrigger className="flex w-full items-center justify-between">
-                            <h4 className="font-medium">Цена</h4>
+                            <div className="flex items-center gap-2">
+                                <h4 className="font-medium">Цена</h4>
+                                {isDebouncing && (
+                                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                        <Clock className="h-3 w-3 animate-pulse" />
+                                        <span>Применяется...</span>
+                                    </div>
+                                )}
+                            </div>
                             <ChevronDown className="h-4 w-4" />
                         </CollapsibleTrigger>
                         <CollapsibleContent className="space-y-4 pt-4">
                             <RangeSlider
-                                value={filters.priceRange}
-                                onValueChange={handlePriceChange}
+                                value={localPriceRange}
+                                onValueChange={handleSliderChange}
                                 max={availableFilters.priceRange.max}
                                 min={availableFilters.priceRange.min}
                                 step={1000}
@@ -167,23 +171,26 @@ export default function ProductFiltersPanelDynamic({
                                 <Input
                                     type="number"
                                     placeholder="От"
-                                    value={filters.priceRange[0]}
-                                    onChange={handleMinPriceChange}
+                                    value={localPriceRange[0]}
+                                    onChange={(e) => handleMinPriceChange(Number.parseInt(e.target.value) || 0)}
                                     min={availableFilters.priceRange.min}
-                                    max={filters.priceRange[1]}
+                                    max={localPriceRange[1]}
                                 />
                                 <Input
                                     type="number"
                                     placeholder="До"
-                                    value={filters.priceRange[1]}
-                                    onChange={handleMaxPriceChange}
-                                    min={filters.priceRange[0]}
+                                    value={localPriceRange[1]}
+                                    onChange={(e) => handleMaxPriceChange(Number.parseInt(e.target.value) || 0)}
+                                    min={localPriceRange[0]}
                                     max={availableFilters.priceRange.max}
                                 />
                             </div>
                             <div className="text-sm text-muted-foreground">
                                 {availableFilters.priceRange.min.toLocaleString()} ₽ - {availableFilters.priceRange.max.toLocaleString()} ₽
                             </div>
+                            <p className="text-xs text-muted-foreground">
+                                💡 Фильтр применяется автоматически через 0.8 секунды после остановки
+                            </p>
                         </CollapsibleContent>
                     </Collapsible>
                     <Separator />
@@ -191,7 +198,7 @@ export default function ProductFiltersPanelDynamic({
             )}
 
             {/* Бренды */}
-            {availableFilters.brands.length > 0 && (
+            {availableFilters.brands && availableFilters.brands.length > 0 && (
                 <>
                     <Collapsible
                         open={openSections.includes("brands")}
@@ -201,21 +208,21 @@ export default function ProductFiltersPanelDynamic({
                             <h4 className="font-medium">Бренды</h4>
                             <ChevronDown className="h-4 w-4" />
                         </CollapsibleTrigger>
-                        <CollapsibleContent className="space-y-3 pt-4">
+                        <CollapsibleContent className="space-y-2 pt-4">
                             {availableFilters.brands.map((brand) => (
-                                <div key={brand} className="flex items-center space-x-2">
+                                <div key={brand.name} className="flex items-center space-x-2">
                                     <Checkbox
-                                        id={`brand-${brand}`}
-                                        checked={filters.brands.includes(brand)}
+                                        id={`brand-${brand.name}`}
+                                        checked={filters.brands.includes(brand.name)}
                                         onCheckedChange={(checked) =>
-                                            handleBrandChange(brand, checked as boolean)
+                                            handleBrandChange(brand.name, checked as boolean)
                                         }
                                     />
                                     <Label
-                                        htmlFor={`brand-${brand}`}
+                                        htmlFor={`brand-${brand.name}`}
                                         className="text-sm font-normal cursor-pointer"
                                     >
-                                        {brand}
+                                        {brand.name} ({brand.count})
                                     </Label>
                                 </div>
                             ))}
@@ -226,7 +233,7 @@ export default function ProductFiltersPanelDynamic({
             )}
 
             {/* Размеры */}
-            {availableFilters.sizes.length > 0 && (
+            {availableFilters.sizes && availableFilters.sizes.length > 0 && (
                 <>
                     <Collapsible
                         open={openSections.includes("sizes")}
@@ -236,32 +243,24 @@ export default function ProductFiltersPanelDynamic({
                             <h4 className="font-medium">Размеры</h4>
                             <ChevronDown className="h-4 w-4" />
                         </CollapsibleTrigger>
-                        <CollapsibleContent className="pt-4">
-                            <div className="grid grid-cols-4 gap-2">
-                                {availableFilters.sizes.map((size) => (
+                        <CollapsibleContent className="space-y-2 pt-4">
+                            {availableFilters.sizes.map((size) => (
+                                <div key={size.name} className="flex items-center space-x-2">
+                                    <Checkbox
+                                        id={`size-${size.name}`}
+                                        checked={filters.sizes.includes(size.name)}
+                                        onCheckedChange={(checked) =>
+                                            handleSizeChange(size.name, checked as boolean)
+                                        }
+                                    />
                                     <Label
-                                        key={size}
-                                        htmlFor={`size-${size}`}
-                                        className={`
-                      flex items-center justify-center h-10 border rounded cursor-pointer text-sm
-                      ${filters.sizes.includes(size)
-                                                ? "border-primary bg-primary text-primary-foreground"
-                                                : "border-input hover:bg-accent"
-                                            }
-                    `}
+                                        htmlFor={`size-${size.name}`}
+                                        className="text-sm font-normal cursor-pointer"
                                     >
-                                        <Checkbox
-                                            id={`size-${size}`}
-                                            checked={filters.sizes.includes(size)}
-                                            onCheckedChange={(checked) =>
-                                                handleSizeChange(size, checked as boolean)
-                                            }
-                                            className="sr-only"
-                                        />
-                                        {size}
+                                        {size.name} ({size.count})
                                     </Label>
-                                ))}
-                            </div>
+                                </div>
+                            ))}
                         </CollapsibleContent>
                     </Collapsible>
                     <Separator />
@@ -269,7 +268,7 @@ export default function ProductFiltersPanelDynamic({
             )}
 
             {/* Цвета */}
-            {availableFilters.colors.length > 0 && (
+            {availableFilters.colors && availableFilters.colors.length > 0 && (
                 <>
                     <Collapsible
                         open={openSections.includes("colors")}
@@ -279,22 +278,21 @@ export default function ProductFiltersPanelDynamic({
                             <h4 className="font-medium">Цвета</h4>
                             <ChevronDown className="h-4 w-4" />
                         </CollapsibleTrigger>
-                        <CollapsibleContent className="space-y-3 pt-4">
+                        <CollapsibleContent className="space-y-2 pt-4">
                             {availableFilters.colors.map((color) => (
-                                <div key={color} className="flex items-center space-x-2">
+                                <div key={color.name} className="flex items-center space-x-2">
                                     <Checkbox
-                                        id={`color-${color}`}
-                                        checked={filters.colors.includes(color)}
+                                        id={`color-${color.name}`}
+                                        checked={filters.colors.includes(color.name)}
                                         onCheckedChange={(checked) =>
-                                            handleColorChange(color, checked as boolean)
+                                            handleColorChange(color.name, checked as boolean)
                                         }
                                     />
                                     <Label
-                                        htmlFor={`color-${color}`}
-                                        className="text-sm font-normal cursor-pointer flex items-center gap-2"
+                                        htmlFor={`color-${color.name}`}
+                                        className="text-sm font-normal cursor-pointer"
                                     >
-                                        <div className="w-4 h-4 rounded border bg-gray-200" />
-                                        {color}
+                                        {color.name} ({color.count})
                                     </Label>
                                 </div>
                             ))}
@@ -305,39 +303,90 @@ export default function ProductFiltersPanelDynamic({
             )}
 
             {/* Дополнительные фильтры */}
-            <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                    <Label htmlFor="in-stock" className="text-sm font-medium">
-                        Только в наличии
-                    </Label>
-                    <Switch
-                        id="in-stock"
-                        checked={filters.inStock}
-                        onCheckedChange={(checked) => onFilterChange("inStock", checked)}
-                    />
-                </div>
-                <div className="flex items-center justify-between">
-                    <Label htmlFor="on-sale" className="text-sm font-medium">
-                        Со скидкой
-                    </Label>
-                    <Switch
-                        id="on-sale"
-                        checked={filters.onSale}
-                        onCheckedChange={(checked) => onFilterChange("onSale", checked)}
-                    />
-                </div>
-            </div>
+            {availableFilters.inStock !== undefined && (
+                <>
+                    <Collapsible
+                        open={openSections.includes("availability")}
+                        onOpenChange={() => toggleSection("availability")}
+                    >
+                        <CollapsibleTrigger className="flex w-full items-center justify-between">
+                            <h4 className="font-medium">Наличие</h4>
+                            <ChevronDown className="h-4 w-4" />
+                        </CollapsibleTrigger>
+                        <CollapsibleContent className="space-y-2 pt-4">
+                            <div className="flex items-center space-x-2">
+                                <Checkbox
+                                    id="inStock"
+                                    checked={filters.inStock}
+                                    onCheckedChange={(checked) =>
+                                        onFilterChange("inStock", checked as boolean)
+                                    }
+                                />
+                                <Label htmlFor="inStock" className="text-sm font-normal cursor-pointer">
+                                    В наличии
+                                </Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <Checkbox
+                                    id="onSale"
+                                    checked={filters.onSale}
+                                    onCheckedChange={(checked) =>
+                                        onFilterChange("onSale", checked as boolean)
+                                    }
+                                />
+                                <Label htmlFor="onSale" className="text-sm font-normal cursor-pointer">
+                                    Со скидкой
+                                </Label>
+                            </div>
+                        </CollapsibleContent>
+                    </Collapsible>
+                    <Separator />
+                </>
+            )}
 
-            {/* Кнопка сброса */}
-            <Button
-                variant="outline"
-                onClick={onClearFilters}
-                className="w-full"
-                size="sm"
-            >
-                <X className="h-4 w-4 mr-2" />
-                Сбросить фильтры
-            </Button>
+            {/* Динамические атрибуты */}
+            {availableFilters.attributes && Object.keys(availableFilters.attributes).length > 0 && (
+                <>
+                    {Object.entries(availableFilters.attributes).map(([attributeSlug, attribute]) => (
+                        <Collapsible
+                            key={attributeSlug}
+                            open={openSections.includes(attributeSlug)}
+                            onOpenChange={() => toggleSection(attributeSlug)}
+                        >
+                            <CollapsibleTrigger className="flex w-full items-center justify-between">
+                                <h4 className="font-medium">{attribute.name}</h4>
+                                <ChevronDown className="h-4 w-4" />
+                            </CollapsibleTrigger>
+                            <CollapsibleContent className="space-y-2 pt-4">
+                                {attribute.values.map((value) => (
+                                    <div key={value.name} className="flex items-center space-x-2">
+                                        <Checkbox
+                                            id={`${attributeSlug}-${value.name}`}
+                                            checked={filters.attributes[attributeSlug]?.includes(value.name) || false}
+                                            onCheckedChange={(checked) => {
+                                                const currentValues = filters.attributes[attributeSlug] || [];
+                                                const newValues = checked
+                                                    ? [...currentValues, value.name]
+                                                    : currentValues.filter((v) => v !== value.name);
+                                                onFilterChange("attributes", {
+                                                    ...filters.attributes,
+                                                    [attributeSlug]: newValues,
+                                                });
+                                            }}
+                                        />
+                                        <Label
+                                            htmlFor={`${attributeSlug}-${value.name}`}
+                                            className="text-sm font-normal cursor-pointer"
+                                        >
+                                            {value.name} ({value.count})
+                                        </Label>
+                                    </div>
+                                ))}
+                            </CollapsibleContent>
+                        </Collapsible>
+                    ))}
+                </>
+            )}
         </div>
     );
 } 

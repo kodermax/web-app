@@ -8,14 +8,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@qco/ui/components/select";
-import { Grid, List, SlidersHorizontal } from "lucide-react";
-import type { SortOption, ViewMode } from "../types/catalog";
+import { SlidersHorizontal } from "lucide-react";
+import type { SortOption } from "../types/catalog";
 
 interface CatalogHeaderProps {
   title: string;
   productsCount: number;
-  viewMode: ViewMode;
-  onViewModeChange: (mode: ViewMode) => void;
   sortBy: string;
   onSortChange: (sort: string) => void;
   onFiltersToggle: () => void;
@@ -23,24 +21,23 @@ interface CatalogHeaderProps {
 
 const sortOptions: SortOption[] = [
   { value: "newest", label: "Сначала новые" },
-  { value: "price-low", label: "Сначала дешевые" },
-  { value: "price-high", label: "Сначала дорогие" },
   { value: "popular", label: "Популярные" },
-  { value: "rating", label: "По рейтингу" },
-  { value: "name", label: "По алфавиту" },
+  { value: "price-asc", label: "Сначала дешевые" },
+  { value: "price-desc", label: "Сначала дорогие" },
+  { value: "name-asc", label: "По алфавиту А-Я" },
+  { value: "name-desc", label: "По алфавиту Я-А" },
 ];
 
 export default function CatalogHeader({
   title,
   productsCount,
-  viewMode,
-  onViewModeChange,
   sortBy,
   onSortChange,
   onFiltersToggle,
 }: CatalogHeaderProps) {
   return (
     <div className="space-y-4">
+      {/* Заголовок */}
       <div>
         <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
           {title}
@@ -52,7 +49,8 @@ export default function CatalogHeader({
         </p>
       </div>
 
-      <div className="flex items-center justify-between">
+      {/* Панель управления */}
+      <div className="flex items-center justify-between flex-wrap gap-4">
         <Button
           variant="outline"
           size="sm"
@@ -81,24 +79,6 @@ export default function CatalogHeader({
                 ))}
               </SelectContent>
             </Select>
-          </div>
-
-          {/* Режим просмотра */}
-          <div className="hidden md:flex border">
-            <Button
-              variant={viewMode === "grid" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => onViewModeChange("grid")}
-            >
-              <Grid className="h-4 w-4" />
-            </Button>
-            <Button
-              variant={viewMode === "list" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => onViewModeChange("list")}
-            >
-              <List className="h-4 w-4" />
-            </Button>
           </div>
         </div>
       </div>

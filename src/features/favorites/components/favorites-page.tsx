@@ -1,10 +1,10 @@
 "use client";
 
 import { Button } from "@qco/ui/components/button";
-import { Grid, Heart, List, LogIn, X } from "lucide-react";
+import { Heart, LogIn, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { useFavorites } from "@/features/favorites/hooks/use-favorites";
+import { useFavorites } from "../hooks/use-favorites";
 import ProductCard from "@/features/products/components/product-card";
 import { ProductGridSkeleton } from "@/features/products/components/product-skeleton";
 import type { ProductItem } from "@qco/web-validators";
@@ -158,24 +158,6 @@ export default function FavoritesPage() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-4">
-          {/* View Mode - скрываем на мобильных */}
-          <div className="hidden md:flex border rounded-lg">
-            <Button
-              variant={viewMode === "grid" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("grid")}
-            >
-              <Grid className="h-4 w-4" />
-            </Button>
-            <Button
-              variant={viewMode === "list" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("list")}
-            >
-              <List className="h-4 w-4" />
-            </Button>
-          </div>
-
           <Button
             variant="outline"
             size="sm"
@@ -188,42 +170,21 @@ export default function FavoritesPage() {
       </div>
 
       {/* Grid View */}
-      {viewMode === "grid" && (
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-8">
-          {favoriteProducts.map((product) => (
-            <div key={product.id} className="relative group">
-              <ProductCard product={product} />
-              <Button
-                size="icon"
-                variant="secondary"
-                className="absolute top-2 right-2 sm:top-3 sm:right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-red-100 text-red-600 hover:bg-red-200 h-7 w-7 sm:h-8 sm:w-8 z-10"
-                onClick={() => removeFavorite(product.id)}
-              >
-                <X className="h-3 w-3 sm:h-4 sm:w-4" />
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* List View */}
-      {viewMode === "list" && (
-        <div className="space-y-3 sm:space-y-4">
-          {favoriteProducts.map((product) => (
-            <div key={product.id} className="relative group">
-              <ProductCard product={product} viewMode="list" />
-              <Button
-                size="icon"
-                variant="secondary"
-                className="absolute top-2 right-2 sm:top-3 sm:right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-red-100 text-red-600 hover:bg-red-200 h-7 w-7 sm:h-8 sm:w-8 z-10"
-                onClick={() => removeFavorite(product.id)}
-              >
-                <X className="h-3 w-3 sm:h-4 sm:w-4" />
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-8">
+        {favoriteProducts.map((product) => (
+          <div key={product.id} className="relative group">
+            <ProductCard product={product} />
+            <Button
+              size="icon"
+              variant="secondary"
+              className="absolute top-2 right-2 sm:top-3 sm:right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-red-100 text-red-600 hover:bg-red-200 h-7 w-7 sm:h-8 sm:w-8 z-10"
+              onClick={() => removeFavorite(product.id)}
+            >
+              <X className="h-3 w-3 sm:h-4 sm:w-4" />
+            </Button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

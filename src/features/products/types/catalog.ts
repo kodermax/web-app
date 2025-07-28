@@ -43,4 +43,4 @@ export interface CategoryTree {
   productCount?: number;
 }
 
-export type ViewMode = "grid" | "list";
+export type ViewMode = "grid";
