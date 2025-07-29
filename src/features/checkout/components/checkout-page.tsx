@@ -351,9 +351,9 @@ const CheckoutPage = () => {
   }
 
   return (
-    <div className="container mx-auto py-8 px-4">
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-3xl font-bold mb-8">Оформление заказа</h1>
+    <div className="w-full max-w-full px-2 sm:px-4 py-4 sm:py-8 mx-auto">
+      <div className="w-full max-w-full lg:max-w-6xl mx-auto">
+        <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-8 text-center sm:text-left">Оформление заказа</h1>
 
         <Form {...form}>
           <form
@@ -361,10 +361,10 @@ const CheckoutPage = () => {
               console.log(errors);
               toast.error("Ошибки валидации формы. Проверьте все поля.");
             })}
-            className="grid grid-cols-1 lg:grid-cols-3 gap-8"
+            className="grid grid-cols-1 gap-4 sm:gap-8 lg:grid-cols-3"
           >
             {/* Left Column - Forms */}
-            <div className="lg:col-span-2 space-y-6">
+            <div className="lg:col-span-2 space-y-4 sm:space-y-6">
               {/* Селектор режима заполнения данных */}
               <ProfileDataSelector
                 profile={profile}
@@ -382,6 +382,8 @@ const CheckoutPage = () => {
                 onUseManualInput={handleUseManualInput}
                 isAuthenticated={isAuthenticated}
                 hasProfileData={hasProfileData}
+                // Добавляем prop mobileFlat для Card (см. ниже)
+                mobileFlat
               />
 
               {/* Селектор существующих профилей для неавторизованных пользователей */}
@@ -416,6 +418,8 @@ const CheckoutPage = () => {
                     setShowAddressSelector(true);
                     setShowManualAddressForm(false);
                   }}
+                  // Добавляем prop mobileFlat для Card (см. ниже)
+                  mobileFlat
                 />
               )}
 
@@ -423,6 +427,7 @@ const CheckoutPage = () => {
                 form={form}
                 cartTotal={cart?.total || 0}
                 userRegion={form.watch("state")}
+                mobileFlat={true}
               />
 
               {/* Checkbox для сохранения данных в профиль */}
@@ -432,20 +437,21 @@ const CheckoutPage = () => {
                 dataMode={dataMode}
               />
 
-              <PaymentMethodForm form={form} />
+              <PaymentMethodForm form={form} mobileFlat={true} />
             </div>
 
             {/* Right Column - Order Summary */}
-            <div className="lg:col-span-1">
+            <div className="lg:col-span-1 w-full">
               <OrderSummary
                 form={form}
                 cart={cart}
                 isCreatingOrder={isCreatingOrder}
+              // Добавить mobileFlat если реализовано
               />
 
               {/* Security Notice */}
-              <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
-                <div className="flex items-center gap-2 text-green-800 text-sm">
+              <div className="mt-4 p-3 sm:p-4 bg-green-50 border border-green-200 rounded-lg text-center sm:text-left">
+                <div className="flex items-center gap-2 text-green-800 text-sm justify-center sm:justify-start">
                   <div className="w-2 h-2 bg-green-500 rounded-full" />
                   <span className="font-medium">Безопасная оплата</span>
                 </div>

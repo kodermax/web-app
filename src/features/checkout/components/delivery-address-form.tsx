@@ -23,15 +23,19 @@ interface DeliveryAddressFormProps {
   form: UseFormReturn<any>;
   showBackToAddresses?: boolean;
   onBackToAddresses?: () => void;
+  mobileFlat?: boolean;
 }
 
 export function DeliveryAddressForm({
   form,
   showBackToAddresses = false,
-  onBackToAddresses
+  onBackToAddresses,
+  mobileFlat = false,
 }: DeliveryAddressFormProps) {
   return (
-    <Card>
+    <Card
+      className={mobileFlat ? "border-0 rounded-none shadow-none p-0 sm:rounded-xl sm:border sm:shadow-sm sm:p-0" : undefined}
+    >
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
@@ -55,75 +59,77 @@ export function DeliveryAddressForm({
           )}
         </div>
       </CardHeader>
-      <CardContent className="grid gap-4">
-        <FormField
-          control={form.control}
-          name="state"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Регион *</FormLabel>
-              <FormControl>
-                <Input placeholder="Московская область" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <CardContent className={mobileFlat ? "px-0" : "grid gap-4"}>
+        <div className="space-y-4">
           <FormField
             control={form.control}
-            name="city"
+            name="state"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Город *</FormLabel>
+                <FormLabel>Регион *</FormLabel>
                 <FormControl>
-                  <Input placeholder="Москва" {...field} />
+                  <Input placeholder="Московская область" {...field} className="w-full" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 gap-y-3">
+            <FormField
+              control={form.control}
+              name="city"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Город *</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Москва" {...field} className="w-full" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="postalCode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Индекс *</FormLabel>
+                  <FormControl>
+                    <Input placeholder="123456" {...field} className="w-full" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
           <FormField
             control={form.control}
-            name="postalCode"
+            name="address"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Индекс *</FormLabel>
+                <FormLabel>Улица *</FormLabel>
                 <FormControl>
-                  <Input placeholder="123456" {...field} />
+                  <Input placeholder="ул. Тверская" {...field} className="w-full" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-        </div>
-        <FormField
-          control={form.control}
-          name="address"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Улица *</FormLabel>
-              <FormControl>
-                <Input placeholder="ул. Тверская" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <div className="grid grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="apartment"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Квартира</FormLabel>
-                <FormControl>
-                  <Input placeholder="45" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 gap-y-3">
+            <FormField
+              control={form.control}
+              name="apartment"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Квартира</FormLabel>
+                  <FormControl>
+                    <Input placeholder="45" {...field} className="w-full" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
         </div>
       </CardContent>
     </Card>

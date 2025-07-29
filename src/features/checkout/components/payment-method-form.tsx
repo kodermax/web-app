@@ -20,6 +20,7 @@ import type { UseFormReturn } from "react-hook-form";
 
 interface PaymentMethodFormProps {
   form: UseFormReturn<any>;
+  mobileFlat?: boolean;
 }
 
 const paymentMethods = [
@@ -37,9 +38,9 @@ const paymentMethods = [
   },
 ];
 
-export function PaymentMethodForm({ form }: PaymentMethodFormProps) {
+export function PaymentMethodForm({ form, mobileFlat = false }: PaymentMethodFormProps) {
   return (
-    <Card>
+    <Card className={mobileFlat ? "border-0 rounded-none shadow-none p-0 sm:rounded-xl sm:border sm:shadow-sm sm:p-0" : undefined}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CreditCard className="h-5 w-5" />
@@ -47,7 +48,7 @@ export function PaymentMethodForm({ form }: PaymentMethodFormProps) {
         </CardTitle>
         <CardDescription>Выберите удобный способ оплаты</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className={mobileFlat ? "px-0" : undefined}>
         <FormField
           control={form.control}
           name="paymentMethod"
@@ -63,7 +64,10 @@ export function PaymentMethodForm({ form }: PaymentMethodFormProps) {
                     const IconComponent = method.icon;
                     return (
                       <Label
-                        className="has-[[data-state=checked]]:border-ring has-[[data-state=checked]]:bg-primary/5 flex items-start gap-3 rounded-lg border p-3"
+                        className={
+                          "has-[[data-state=checked]]:border-ring has-[[data-state=checked]]:bg-primary/5 flex items-start gap-3 rounded-lg border p-3 w-full" +
+                          (mobileFlat ? " border-0 bg-transparent p-2" : "")
+                        }
                         key={method.id}
                       >
                         <RadioGroupItem

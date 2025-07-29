@@ -27,6 +27,7 @@ interface ContactInformationFormProps {
   onUseManualInput?: () => void;
   isAuthenticated?: boolean;
   hasProfileData?: boolean;
+  mobileFlat?: boolean;
 }
 
 export function ContactInformationForm({
@@ -35,10 +36,13 @@ export function ContactInformationForm({
   onUseProfileData,
   onUseManualInput,
   isAuthenticated,
-  hasProfileData
+  hasProfileData,
+  mobileFlat = false,
 }: ContactInformationFormProps) {
   return (
-    <Card>
+    <Card
+      className={mobileFlat ? "border-0 rounded-none shadow-none p-0 sm:rounded-xl sm:border sm:shadow-sm sm:p-0" : undefined}
+    >
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
@@ -77,72 +81,75 @@ export function ContactInformationForm({
           )}
         </div>
       </CardHeader>
-      <CardContent className="grid gap-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="firstName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Имя *</FormLabel>
-                <FormControl>
-                  <Input placeholder="Иван" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="lastName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Фамилия *</FormLabel>
-                <FormControl>
-                  <Input placeholder="Иванов" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+      <CardContent className={mobileFlat ? "px-0" : "grid gap-4"}>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 gap-y-3">
+            <FormField
+              control={form.control}
+              name="firstName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Имя *</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Иван" {...field} className="w-full" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="lastName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Фамилия *</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Иванов" {...field} className="w-full" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 gap-y-3">
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Телефон *</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="+7 (999) 123-45-67"
+                      type="tel"
+                      {...field}
+                      className="w-full"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email *</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="ivan@example.com"
+                      type="email"
+                      {...field}
+                      className="w-full"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="phone"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Телефон *</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="+7 (999) 123-45-67"
-                    type="tel"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email *</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="ivan@example.com"
-                    type="email"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
       </CardContent>
     </Card>
   );

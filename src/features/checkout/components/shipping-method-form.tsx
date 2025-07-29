@@ -70,12 +70,14 @@ interface ShippingMethodFormProps {
   form: UseFormReturn<any>;
   cartTotal: number;
   userRegion?: string;
+  mobileFlat?: boolean;
 }
 
 export function ShippingMethodForm({
   form,
   cartTotal,
   userRegion,
+  mobileFlat = false,
 }: ShippingMethodFormProps) {
   const [selectedPickupPoint, setSelectedPickupPoint] = useState<string>("");
   const trpc = useTRPC();
@@ -144,7 +146,7 @@ export function ShippingMethodForm({
   };
 
   return (
-    <Card>
+    <Card className={mobileFlat ? "border-0 rounded-none shadow-none p-0 sm:rounded-xl sm:border sm:shadow-sm sm:p-0" : undefined}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Truck className="h-5 w-5" />
@@ -154,7 +156,7 @@ export function ShippingMethodForm({
           Выберите удобный способ получения заказа
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className={mobileFlat ? "px-0 space-y-4" : "space-y-6"}>
         <FormField
           control={form.control}
           name="shippingMethod"
@@ -172,13 +174,16 @@ export function ShippingMethodForm({
                   {availableMethods.map((setting: any) => {
                     const IconComponent =
                       deliveryTypeIcons[
-                        setting.deliveryType as keyof typeof deliveryTypeIcons
+                      setting.deliveryType as keyof typeof deliveryTypeIcons
                       ] || Truck;
                     const deliveryCost = calculateDeliveryCost(setting);
 
                     return (
                       <Label
-                        className="has-[[data-state=checked]]:border-ring has-[[data-state=checked]]:bg-primary/5 flex items-start gap-3 rounded-lg border p-3"
+                        className={
+                          "has-[[data-state=checked]]:border-ring has-[[data-state=checked]]:bg-primary/5 flex items-start gap-3 rounded-lg border p-3 w-full" +
+                          (mobileFlat ? " border-0 bg-transparent p-2" : "")
+                        }
                         key={setting.id}
                       >
                         <RadioGroupItem
@@ -201,7 +206,7 @@ export function ShippingMethodForm({
                           <div className="text-muted-foreground pr-2 text-xs leading-snug text-balance">
                             {
                               deliveryTypeLabels[
-                                setting.deliveryType as keyof typeof deliveryTypeLabels
+                              setting.deliveryType as keyof typeof deliveryTypeLabels
                               ]
                             }
                             {setting.description && ` • ${setting.description}`}
@@ -221,12 +226,11 @@ export function ShippingMethodForm({
                           </div>
                           {setting.freeDeliveryThreshold &&
                             cartTotal <
-                              Number.parseFloat(
-                                setting.freeDeliveryThreshold,
-                              ) && (
+                            Number.parseFloat(
+                              setting.freeDeliveryThreshold,
+                            ) && (
                               <p className="text-xs text-blue-600">
-                                Бесплатная доставка от{" "}
-                                {formatCurrency(
+                                Бесплатная доставка от {formatCurrency(
                                   Number.parseFloat(
                                     setting.freeDeliveryThreshold,
                                   ),

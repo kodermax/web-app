@@ -20,12 +20,14 @@ interface OrderSummaryProps {
   form: UseFormReturn<any>;
   cart: any;
   isCreatingOrder: boolean;
+  mobileFlat?: boolean;
 }
 
 export function OrderSummary({
   form,
   cart,
   isCreatingOrder,
+  mobileFlat = false,
 }: OrderSummaryProps) {
   const trpc = useTRPC();
 
@@ -58,12 +60,12 @@ export function OrderSummary({
   const total = subtotal + shippingCost;
 
   return (
-    <Card className="sticky top-4">
+    <Card className={mobileFlat ? "border-0 rounded-none shadow-none p-0 sticky:static" : "sticky top-4"}>
       <CardHeader>
         <CardTitle>Ваш заказ</CardTitle>
         <CardDescription>Проверьте детали заказа</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className={mobileFlat ? "px-0 space-y-4" : "space-y-4"}>
         {/* Order Items */}
         <div className="space-y-3">
           {cart?.items.map((item: any) => {
