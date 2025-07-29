@@ -249,7 +249,7 @@ export function MobileCategoryNavigator({
             {/* Show "All Products" option when inside a category */}
             {currentState.currentCategory && (
               <Link
-                href="/products"
+                href={currentState.currentCategory ? `/catalog/${currentState.currentCategory.slug}` : "/catalog"}
                 className="w-full flex items-center justify-between p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors text-left disabled:opacity-50 bg-blue-50"
                 onClick={onClose}
                 tabIndex={isAnimating ? -1 : 0}
