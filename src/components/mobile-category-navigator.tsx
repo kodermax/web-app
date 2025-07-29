@@ -4,6 +4,7 @@ import { Skeleton } from "@qco/ui/components/skeleton";
 import { ArrowLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useCategoryTree } from "@/hooks/use-category-tree";
+import Link from "next/link";
 
 interface CategoryTree {
   id: string;
@@ -238,37 +239,28 @@ export function MobileCategoryNavigator({
       <div className="flex-1 overflow-hidden">
         <div
           className={`h-full transition-transform duration-300 ease-in-out ${isAnimating
-              ? slideDirection === "left"
-                ? "-translate-x-full"
-                : "translate-x-full"
-              : "translate-x-0"
+            ? slideDirection === "left"
+              ? "-translate-x-full"
+              : "translate-x-full"
+            : "translate-x-0"
             }`}
         >
           <div className="h-full overflow-y-auto">
             {/* Show "All Products" option when inside a category */}
             {currentState.currentCategory && (
-              <button
-                type="button"
+              <Link
+                href="/products"
                 className="w-full flex items-center justify-between p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors text-left disabled:opacity-50 bg-blue-50"
-                onClick={() => onClose()}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    onClose();
-                  }
-                }}
-                disabled={isAnimating}
+                onClick={onClose}
+                tabIndex={isAnimating ? -1 : 0}
+                aria-disabled={isAnimating}
               >
                 <div className="flex items-center gap-3 flex-1">
                   <span className="text-sm font-medium text-blue-600">
                     Все товары
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-1 bg-blue-100 text-blue-600 text-xs font-medium rounded">
-                    Просмотр
-                  </span>
-                </div>
-              </button>
+              </Link>
             )}
 
             {(displayCategories as CategoryTree[])?.map(

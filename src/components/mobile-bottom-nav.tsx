@@ -57,7 +57,7 @@ export default function MobileBottomNav() {
           // Определяем количество для бейджа
           let badge = 0;
           if (item.id === "favorites") {
-            badge = favoritesCount || 0;
+            badge = favoritesCount?.length || 0;
           } else if (item.id === "cart") {
             badge = itemCount || 0;
           }
