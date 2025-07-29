@@ -156,97 +156,99 @@ export function ShippingMethodForm({
           Выберите удобный способ получения заказа
         </CardDescription>
       </CardHeader>
-      <CardContent className={mobileFlat ? "px-0 space-y-4" : "space-y-6"}>
-        <FormField
-          control={form.control}
-          name="shippingMethod"
-          render={({ field }) => (
-            <FormItem>
-              <FormControl>
-                <RadioGroup
-                  onValueChange={(value) => {
-                    field.onChange(value);
-                    setSelectedPickupPoint("");
-                  }}
-                  value={field.value}
-                  className="grid gap-3"
-                >
-                  {availableMethods.map((setting: any) => {
-                    const IconComponent =
-                      deliveryTypeIcons[
-                      setting.deliveryType as keyof typeof deliveryTypeIcons
-                      ] || Truck;
-                    const deliveryCost = calculateDeliveryCost(setting);
+      <CardContent className={mobileFlat ? "px-0 space-y-4" : "px-6 py-6 space-y-4"}>
+        <div className="space-y-4">
+          <FormField
+            control={form.control}
+            name="shippingMethod"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <RadioGroup
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      setSelectedPickupPoint("");
+                    }}
+                    value={field.value}
+                    className="grid gap-3"
+                  >
+                    {availableMethods.map((setting: any) => {
+                      const IconComponent =
+                        deliveryTypeIcons[
+                        setting.deliveryType as keyof typeof deliveryTypeIcons
+                        ] || Truck;
+                      const deliveryCost = calculateDeliveryCost(setting);
 
-                    return (
-                      <Label
-                        className={
-                          "has-[[data-state=checked]]:border-ring has-[[data-state=checked]]:bg-primary/5 flex items-start gap-3 rounded-lg border p-3 w-full" +
-                          (mobileFlat ? " border-0 bg-transparent p-2" : "")
-                        }
-                        key={setting.id}
-                      >
-                        <RadioGroupItem
-                          value={setting.id}
-                          id={setting.id}
-                          className="data-[state=checked]:border-primary"
-                        />
-                        <div className="grid gap-1 font-normal flex-1">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 font-medium">
-                              <IconComponent className="h-5 w-5" />
-                              {setting.name}
+                      return (
+                        <Label
+                          className={
+                            "has-[[data-state=checked]]:border-ring has-[[data-state=checked]]:bg-primary/5 flex items-start gap-3 rounded-lg border p-3 w-full" +
+                            (mobileFlat ? " border-0 bg-transparent p-2" : "")
+                          }
+                          key={setting.id}
+                        >
+                          <RadioGroupItem
+                            value={setting.id}
+                            id={setting.id}
+                            className="data-[state=checked]:border-primary"
+                          />
+                          <div className="grid gap-1 font-normal flex-1">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2 font-medium">
+                                <IconComponent className="h-5 w-5" />
+                                {setting.name}
+                              </div>
+                              <span className="font-semibold">
+                                {deliveryCost === 0
+                                  ? "Бесплатно"
+                                  : formatCurrency(deliveryCost)}
+                              </span>
                             </div>
-                            <span className="font-semibold">
-                              {deliveryCost === 0
-                                ? "Бесплатно"
-                                : formatCurrency(deliveryCost)}
-                            </span>
+                            <div className="text-muted-foreground pr-2 text-xs leading-snug text-balance">
+                              {
+                                deliveryTypeLabels[
+                                setting.deliveryType as keyof typeof deliveryTypeLabels
+                                ]
+                              }
+                              {setting.description && ` • ${setting.description}`}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs text-muted-foreground">
+                                Срок доставки:{" "}
+                                {setting.estimatedDays
+                                  ? `${setting.estimatedDays} дн.`
+                                  : "Не указан"}
+                              </span>
+                              {setting.isDefault && (
+                                <Badge variant="outline" className="text-xs">
+                                  По умолчанию
+                                </Badge>
+                              )}
+                            </div>
+                            {setting.freeDeliveryThreshold &&
+                              cartTotal <
+                              Number.parseFloat(
+                                setting.freeDeliveryThreshold,
+                              ) && (
+                                <p className="text-xs text-blue-600">
+                                  Бесплатная доставка от {formatCurrency(
+                                    Number.parseFloat(
+                                      setting.freeDeliveryThreshold,
+                                    ),
+                                  )}
+                                </p>
+                              )}
                           </div>
-                          <div className="text-muted-foreground pr-2 text-xs leading-snug text-balance">
-                            {
-                              deliveryTypeLabels[
-                              setting.deliveryType as keyof typeof deliveryTypeLabels
-                              ]
-                            }
-                            {setting.description && ` • ${setting.description}`}
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground">
-                              Срок доставки:{" "}
-                              {setting.estimatedDays
-                                ? `${setting.estimatedDays} дн.`
-                                : "Не указан"}
-                            </span>
-                            {setting.isDefault && (
-                              <Badge variant="outline" className="text-xs">
-                                По умолчанию
-                              </Badge>
-                            )}
-                          </div>
-                          {setting.freeDeliveryThreshold &&
-                            cartTotal <
-                            Number.parseFloat(
-                              setting.freeDeliveryThreshold,
-                            ) && (
-                              <p className="text-xs text-blue-600">
-                                Бесплатная доставка от {formatCurrency(
-                                  Number.parseFloat(
-                                    setting.freeDeliveryThreshold,
-                                  ),
-                                )}
-                              </p>
-                            )}
-                        </div>
-                      </Label>
-                    );
-                  })}
-                </RadioGroup>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+                        </Label>
+                      );
+                    })}
+                  </RadioGroup>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
 
         {/* Выбор точки самовывоза */}
         {selectedSetting?.deliveryType === "pickup" &&

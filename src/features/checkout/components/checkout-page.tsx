@@ -25,12 +25,13 @@ import { SaveToProfileCheckbox } from "./save-to-profile-checkbox";
 import { ExistingProfilesSelector } from "./existing-profiles-selector";
 import { useProfileDataForCheckout, type AddressData } from "../hooks/use-profile-data";
 import { useExistingProfiles } from "../hooks/use-existing-profiles";
-
+import { useIsMobile } from "@/hooks/use-mobile";
 
 
 const CheckoutPage = () => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const isMobile = useIsMobile();
 
   // Состояние для ID корзины
   const [cartParams, setCartParams] = useState<{
@@ -382,8 +383,7 @@ const CheckoutPage = () => {
                 onUseManualInput={handleUseManualInput}
                 isAuthenticated={isAuthenticated}
                 hasProfileData={hasProfileData}
-                // Добавляем prop mobileFlat для Card (см. ниже)
-                mobileFlat
+                mobileFlat={isMobile}
               />
 
               {/* Селектор существующих профилей для неавторизованных пользователей */}
@@ -418,8 +418,7 @@ const CheckoutPage = () => {
                     setShowAddressSelector(true);
                     setShowManualAddressForm(false);
                   }}
-                  // Добавляем prop mobileFlat для Card (см. ниже)
-                  mobileFlat
+                  mobileFlat={isMobile}
                 />
               )}
 
@@ -427,7 +426,7 @@ const CheckoutPage = () => {
                 form={form}
                 cartTotal={cart?.total || 0}
                 userRegion={form.watch("state")}
-                mobileFlat={true}
+                mobileFlat={isMobile}
               />
 
               {/* Checkbox для сохранения данных в профиль */}
@@ -437,7 +436,7 @@ const CheckoutPage = () => {
                 dataMode={dataMode}
               />
 
-              <PaymentMethodForm form={form} mobileFlat={true} />
+              <PaymentMethodForm form={form} mobileFlat={isMobile} />
             </div>
 
             {/* Right Column - Order Summary */}

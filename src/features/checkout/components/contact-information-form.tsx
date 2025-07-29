@@ -81,7 +81,7 @@ export function ContactInformationForm({
           )}
         </div>
       </CardHeader>
-      <CardContent className={mobileFlat ? "px-0" : "grid gap-4"}>
+      <CardContent className={mobileFlat ? "px-0" : "px-6 py-6"}>
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 gap-y-3">
             <FormField

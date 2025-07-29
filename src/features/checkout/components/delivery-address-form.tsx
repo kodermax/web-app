@@ -59,7 +59,7 @@ export function DeliveryAddressForm({
           )}
         </div>
       </CardHeader>
-      <CardContent className={mobileFlat ? "px-0" : "grid gap-4"}>
+      <CardContent className={mobileFlat ? "px-0" : "px-6 py-6"}>
         <div className="space-y-4">
           <FormField
             control={form.control}

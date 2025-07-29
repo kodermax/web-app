@@ -48,51 +48,53 @@ export function PaymentMethodForm({ form, mobileFlat = false }: PaymentMethodFor
         </CardTitle>
         <CardDescription>Выберите удобный способ оплаты</CardDescription>
       </CardHeader>
-      <CardContent className={mobileFlat ? "px-0" : undefined}>
-        <FormField
-          control={form.control}
-          name="paymentMethod"
-          render={({ field }) => (
-            <FormItem>
-              <FormControl>
-                <RadioGroup
-                  onValueChange={field.onChange}
-                  value={field.value}
-                  className="grid gap-3"
-                >
-                  {paymentMethods.map((method) => {
-                    const IconComponent = method.icon;
-                    return (
-                      <Label
-                        className={
-                          "has-[[data-state=checked]]:border-ring has-[[data-state=checked]]:bg-primary/5 flex items-start gap-3 rounded-lg border p-3 w-full" +
-                          (mobileFlat ? " border-0 bg-transparent p-2" : "")
-                        }
-                        key={method.id}
-                      >
-                        <RadioGroupItem
-                          value={method.id}
-                          id={method.id}
-                          className="data-[state=checked]:border-primary"
-                        />
-                        <div className="grid gap-1 font-normal">
-                          <div className="flex items-center gap-2 font-medium">
-                            <IconComponent className="h-5 w-5" />
-                            {method.name}
+      <CardContent className={mobileFlat ? "px-0" : "px-6 py-6"}>
+        <div className="space-y-4">
+          <FormField
+            control={form.control}
+            name="paymentMethod"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <RadioGroup
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    className="grid gap-3"
+                  >
+                    {paymentMethods.map((method) => {
+                      const IconComponent = method.icon;
+                      return (
+                        <Label
+                          className={
+                            "has-[[data-state=checked]]:border-ring has-[[data-state=checked]]:bg-primary/5 flex items-start gap-3 rounded-lg border p-3 w-full" +
+                            (mobileFlat ? " border-0 bg-transparent p-2" : "")
+                          }
+                          key={method.id}
+                        >
+                          <RadioGroupItem
+                            value={method.id}
+                            id={method.id}
+                            className="data-[state=checked]:border-primary"
+                          />
+                          <div className="grid gap-1 font-normal">
+                            <div className="flex items-center gap-2 font-medium">
+                              <IconComponent className="h-5 w-5" />
+                              {method.name}
+                            </div>
+                            <div className="text-muted-foreground pr-2 text-xs leading-snug text-balance">
+                              {method.description}
+                            </div>
                           </div>
-                          <div className="text-muted-foreground pr-2 text-xs leading-snug text-balance">
-                            {method.description}
-                          </div>
-                        </div>
-                      </Label>
-                    );
-                  })}
-                </RadioGroup>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+                        </Label>
+                      );
+                    })}
+                  </RadioGroup>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
       </CardContent>
     </Card>
   );
