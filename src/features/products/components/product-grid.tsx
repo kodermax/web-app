@@ -11,6 +11,7 @@ import {
   ProductRowSkeleton,
   ProductSkeleton,
 } from "./product-skeleton";
+import Link from "next/link";
 
 interface ProductGridProps {
   categorySlug?: string;
@@ -179,9 +180,19 @@ export default function ProductGrid({ categorySlug }: ProductGridProps) {
         )}
 
         <div className="text-center mt-12">
-          <Button size="lg" variant="outline">
-            Смотреть все товары
-          </Button>
+          <Link href={
+            categorySlug === "zhenschinam"
+              ? "/women/sale"
+              : categorySlug === "muzhchinam"
+                ? "/men/sale"
+                : categorySlug === "detyam"
+                  ? "/kids/sale"
+                  : "/sale"
+          }>
+            <Button size="lg" variant="outline">
+              Смотреть все товары
+            </Button>
+          </Link>
         </div>
       </div>
     </section>
