@@ -18,7 +18,6 @@ import { useFavorites } from "@/features/favorites/hooks/use-favorites";
 import { formatPrice } from "../utils/price-formatting";
 import { CartItemOptions } from "./cart-item-options";
 import { CartItemPrice } from "./cart-item-price";
-import { CartItemVariantInfo } from "./cart-item-variant-info";
 import { Skeleton } from "@qco/ui/components/skeleton";
 
 export default function CartPage() {
@@ -141,151 +140,154 @@ export default function CartPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8 px-2 sm:px-0">
       <div>
-        <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
+        <h1 className="font-playfair text-2xl sm:text-3xl md:text-4xl font-bold mb-2">
           Корзина
         </h1>
-        <p className="text-muted-foreground">{itemCount} товар(ов) в корзине</p>
+        <p className="text-muted-foreground text-sm sm:text-base">{itemCount} товар(ов) в корзине</p>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-8">
         {/* Cart Items */}
-        <div className="lg:col-span-2 space-y-4">
-          {cart.items.map((item) => (
-            <Card key={item.id}>
-              <CardContent className="p-6">
-                <div className="flex gap-4">
-                  <div className="relative w-24 h-32 bg-gray-100 rounded-lg overflow-hidden">
-                    <Image
-                      src={item.product?.mainImage || "/placeholder.svg"}
-                      alt={item.product?.name || "Product"}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-
-                  <div className="flex-1 space-y-2">
-                    <div className="flex justify-between">
-                      <div>
-                        <Link
-                          href={`/products/${item.product?.slug}`}
-                          className="font-medium hover:underline"
-                        >
-                          {item.product?.name}
-                        </Link>
-                        <p className="text-sm text-muted-foreground">
-                          {item.product?.brand?.name}
-                        </p>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => toggleFavorite(item.productId)}
-                          className="text-gray-400 hover:text-red-500"
-                        >
-                          <Heart
-                            className={`h-4 w-4 ${isFavorite(item.productId) ? "fill-red-500 text-red-500" : ""}`}
-                          />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => removeFromCart(item.id)}
-                          disabled={isRemovingItem}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-
-                    <CartItemOptions
-                      options={item.options}
-                      variant={item.variant}
-                      attributes={item.attributes}
-                    />
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center border rounded-lg">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-8 w-8"
-                          onClick={() =>
-                            updateQuantity(item.id, item.quantity - 1)
-                          }
-                          disabled={isUpdatingItem}
-                        >
-                          <Minus className="h-3 w-3" />
-                        </Button>
-                        <span className="px-3 py-1 text-sm">
-                          {item.quantity}
-                        </span>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-8 w-8"
-                          onClick={() =>
-                            updateQuantity(item.id, item.quantity + 1)
-                          }
-                          disabled={isUpdatingItem}
-                        >
-                          <Plus className="h-3 w-3" />
-                        </Button>
-                      </div>
-
-                      <CartItemPrice
-                        price={item.price}
-                        quantity={item.quantity}
-                        variant={item.variant}
-                        product={item.product}
+        <div className="lg:col-span-2 space-y-3 sm:space-y-4">
+          {[...cart.items]
+            .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+            .map((item) => (
+              <Card key={item.id} className="p-0">
+                <CardContent className="p-3 sm:p-6">
+                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                    <div className="relative w-20 h-24 sm:w-24 sm:h-32 bg-gray-100 rounded-lg overflow-hidden mx-auto sm:mx-0">
+                      <Image
+                        src={item.product?.mainImage || "/placeholder.svg"}
+                        alt={item.product?.name || "Product"}
+                        fill
+                        className="object-cover"
                       />
                     </div>
+
+                    <div className="flex-1 space-y-1 sm:space-y-2">
+                      <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-0">
+                        <div>
+                          <Link
+                            href={`/products/${item.product?.slug}`}
+                            className="font-medium hover:underline text-base sm:text-lg"
+                          >
+                            {item.product?.name}
+                          </Link>
+                          <p className="text-xs sm:text-sm text-muted-foreground">
+                            {item.product?.brand?.name}
+                          </p>
+                        </div>
+                        <div className="flex gap-1 sm:gap-2 mt-2 sm:mt-0">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => toggleFavorite(item.productId)}
+                            className="text-gray-400 hover:text-red-500"
+                          >
+                            <Heart
+                              className={`h-4 w-4 ${isFavorite(item.productId) ? "fill-red-500 text-red-500" : ""}`}
+                            />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => removeFromCart(item.id)}
+                            disabled={isRemovingItem}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+
+                      <CartItemOptions
+                        options={item.options}
+                        variant={item.variant}
+                        attributes={item.attributes}
+                      />
+
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
+                        <div className="flex items-center border rounded-lg w-fit">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-8 w-8"
+                            onClick={() =>
+                              updateQuantity(item.id, item.quantity - 1)
+                            }
+                            disabled={isUpdatingItem}
+                          >
+                            <Minus className="h-3 w-3" />
+                          </Button>
+                          <span className="px-2 sm:px-3 py-1 text-sm">
+                            {item.quantity}
+                          </span>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-8 w-8"
+                            onClick={() =>
+                              updateQuantity(item.id, item.quantity + 1)
+                            }
+                            disabled={isUpdatingItem}
+                          >
+                            <Plus className="h-3 w-3" />
+                          </Button>
+                        </div>
+
+                        <CartItemPrice
+                          price={item.price}
+                          quantity={item.quantity}
+                          variant={item.variant}
+                          product={item.product}
+                        />
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                </CardContent>
+              </Card>
+            ))}
         </div>
 
         {/* Order Summary */}
         <div className="lg:col-span-1">
-          <Card className="sticky top-8">
+          <Card className="w-full max-w-md mx-auto lg:mx-0 lg:max-w-none lg:sticky lg:top-8">
             <CardHeader>
-              <CardTitle>Итого по заказу</CardTitle>
+              <CardTitle className="text-lg sm:text-xl">Итого по заказу</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex justify-between">
+            <CardContent className="space-y-3 sm:space-y-4">
+              <div className="flex justify-between text-sm sm:text-base">
                 <span>Товары ({itemCount})</span>
                 <span>{formatPrice(subtotal)}</span>
               </div>
 
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Без учета возможной стоимости доставки
               </p>
 
               <Separator />
 
-              <div className="space-y-3">
+              <div className="space-y-2 sm:space-y-3">
                 <div className="flex gap-2">
                   <Input
                     placeholder="Промокод"
                     value={promoCode}
                     onChange={(e) => setPromoCode(e.target.value)}
+                    className="text-sm px-2 py-1 h-9 sm:h-10"
                   />
-                  <Button variant="outline">Применить</Button>
+                  <Button variant="outline" className="h-9 sm:h-10 px-3 text-sm">Применить</Button>
                 </div>
               </div>
 
               <Separator />
 
-              <div className="flex justify-between font-semibold text-lg">
+              <div className="flex justify-between font-semibold text-base sm:text-lg">
                 <span>К оплате</span>
                 <span>{formatPrice(total)}</span>
               </div>
 
-              <Button asChild size="lg" className="w-full">
+              <Button asChild size="lg" className="w-full h-11 sm:h-12 text-base">
                 <Link href="/checkout">
                   Оформить заказ
                   <ArrowRight className="h-4 w-4 ml-2" />
