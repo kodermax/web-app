@@ -82,7 +82,7 @@ function CategoryPageSkeleton() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-4 gap-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-8">
         {/* Боковая панель с фильтрами */}
         <div className="hidden lg:block space-y-8">
           {/* Фильтр по цене */}

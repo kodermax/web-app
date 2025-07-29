@@ -117,7 +117,7 @@ export default function CatalogPageLayout({
       </div>
 
       {/* Панель управления */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="flex items-center justify-between flex-nowrap gap-2 sm:gap-4 overflow-x-auto">
         <div className="flex items-center gap-4">
           <Button
             variant="outline"
@@ -135,14 +135,14 @@ export default function CatalogPageLayout({
           </Button>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           {/* Сортировка */}
           <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground hidden sm:inline">
               Сортировать:
             </span>
             <Select value={sortBy} onValueChange={handleSortChange}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-[150px] sm:w-[180px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -237,6 +237,13 @@ export default function CatalogPageLayout({
         </div>
       )}
 
+      {/* Кнопка открытия фильтров для мобильных */}
+      <div className="block lg:hidden mb-4">
+        <Button variant="outline" className="w-full" onClick={() => setIsFilterDrawerOpen(true)}>
+          Фильтры
+        </Button>
+      </div>
+
       <div className="grid lg:grid-cols-4 gap-8">
         {/* Боковая панель - только на десктопе */}
         <div className="hidden lg:block space-y-8">
@@ -266,7 +273,7 @@ export default function CatalogPageLayout({
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
               {filteredProducts.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -282,7 +289,7 @@ export default function CatalogPageLayout({
       <Sheet open={isFilterDrawerOpen} onOpenChange={setIsFilterDrawerOpen}>
         <SheetContent
           side="left"
-          className="w-full sm:max-w-md overflow-y-auto"
+          className="w-full sm:max-w-md overflow-y-auto p-2 sm:p-6"
         >
           <SheetHeader>
             <SheetTitle>Фильтры и категории</SheetTitle>
