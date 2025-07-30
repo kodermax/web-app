@@ -66,9 +66,6 @@ export default function ProductCard({
               fill
               className="object-cover transition-all duration-300 group-hover:scale-110"
             />
-
-            {/* Overlay gradient for better badge visibility */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/0 via-transparent to-black/10 rounded-2xl" />
           </div>
         </Link>
 
