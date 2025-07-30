@@ -22,9 +22,9 @@ import { ShippingMethodForm } from "./shipping-method-form";
 import { ProfileDataSelector } from "./profile-data-selector";
 import { SavedAddressesSelector } from "./saved-addresses-selector";
 import { SaveToProfileCheckbox } from "./save-to-profile-checkbox";
-import { ExistingProfilesSelector } from "./existing-profiles-selector";
+import { useCheckoutDraft } from "../hooks/use-checkout-draft";
 import { useProfileDataForCheckout, type AddressData } from "../hooks/use-profile-data";
-import { useExistingProfiles } from "../hooks/use-existing-profiles";
+// import { useExistingProfiles } from "../hooks/use-existing-profiles"; // Отключен для гостей
 import { useIsMobile } from "@/hooks/use-mobile";
 
 
@@ -43,7 +43,7 @@ const CheckoutPage = () => {
   const [dataMode, setDataMode] = useState<"profile" | "manual">("manual");
   const [selectedAddressId, setSelectedAddressId] = useState<string | undefined>();
   const [showManualAddressForm, setShowManualAddressForm] = useState(true);
-  const [selectedProfileId, setSelectedProfileId] = useState<string | undefined>();
+  // const [selectedProfileId, setSelectedProfileId] = useState<string | undefined>(); // Отключено для гостей
   const [showAddressSelector, setShowAddressSelector] = useState(false);
 
   // Получаем данные профиля
@@ -116,6 +116,9 @@ const CheckoutPage = () => {
       state: "",
       postalCode: "",
       shippingMethod: "",
+      deliveryDate: undefined,
+      deliveryTimeSlot: "",
+      deliveryInstructions: "",
       paymentMethod: "cash-on-delivery",
       billingAddressSame: true,
       saveToProfile: false,
@@ -124,9 +127,18 @@ const CheckoutPage = () => {
     mode: "onChange", // Валидация при изменении
   });
 
+  // Хук для автосохранения черновика
+  const { isDraftLoading, autoSave } = useCheckoutDraft(form);
 
+  // Подписка на изменения формы для автосохранения
+  useEffect(() => {
+    const subscription = form.watch((data) => {
+      // Автосохранение при изменении данных формы
+      autoSave(data as CheckoutFormValues);
+    });
 
-
+    return () => subscription.unsubscribe();
+  }, [form, autoSave]);
 
   const createOrderMutationOptions = trpc.orders.createOrder.mutationOptions({
     onSuccess: async (data) => {
@@ -139,10 +151,11 @@ const CheckoutPage = () => {
         }
       }
 
-      const formValues = form.getValues();
-      if (formValues.createProfile) {
-        toast.success("Заказ создан и профиль создан!", {
-          description: "Ваш профиль создан на основе данных заказа. Теперь вы можете быстрее оформлять заказы в будущем.",
+      // Для авторизованных пользователей показываем уведомление о сохранении в профиль
+      // Для гостей (неавторизованных пользователей) создание профиля отключено
+      if (isAuthenticated && form.getValues().saveToProfile) {
+        toast.success("Заказ создан и данные сохранены в профиль!", {
+          description: "Ваши контактные данные и адрес были сохранены в профиле для быстрого оформления следующих заказов.",
         });
       } else {
         toast.success("Заказ успешно создан!");
@@ -160,10 +173,6 @@ const CheckoutPage = () => {
   );
 
 
-
-  // Получаем существующие профили по email (после инициализации формы)
-  const currentEmail = form.watch("email");
-  const { profiles: existingProfiles, isLoading: isProfilesLoading, hasProfiles } = useExistingProfiles(currentEmail);
 
   // Функции для работы с данными профиля
   const handleUseProfileData = () => {
@@ -221,37 +230,37 @@ const CheckoutPage = () => {
     setDataMode("manual");
   };
 
-  // Функции для работы с существующими профилями
-  const handleSelectExistingProfile = (profile: any) => {
-    form.setValue("firstName", profile.firstName);
-    form.setValue("lastName", profile.lastName);
-    form.setValue("email", profile.email);
-    form.setValue("phone", profile.phone || "");
-    form.setValue("address", profile.address || "");
-    form.setValue("apartment", profile.apartment || "");
-    form.setValue("city", profile.city || "");
-    form.setValue("state", profile.state || "");
-    form.setValue("postalCode", profile.postalCode || "");
-    setSelectedProfileId(profile.id);
-    setDataMode("manual");
-    setShowManualAddressForm(!!profile.address);
-  };
+  // Функции для работы с существующими профилями - отключены для гостей
+  // const handleSelectExistingProfile = (profile: any) => { // Отключено для гостей
+  //   form.setValue("firstName", profile.firstName);
+  //   form.setValue("lastName", profile.lastName);
+  //   form.setValue("email", profile.email);
+  //   form.setValue("phone", profile.phone || "");
+  //   form.setValue("address", profile.address || "");
+  //   form.setValue("apartment", profile.apartment || "");
+  //   form.setValue("city", profile.city || "");
+  //   form.setValue("state", profile.state || "");
+  //   form.setValue("postalCode", profile.postalCode || "");
+  //   setSelectedProfileId(profile.id);
+  //   setDataMode("manual");
+  //   setShowManualAddressForm(!!profile.address);
+  // };
 
-  const handleUseNewData = () => {
-    setSelectedProfileId(undefined);
-    setDataMode("manual");
-    setShowManualAddressForm(true);
-    // Очищаем все поля
-    form.setValue("firstName", "");
-    form.setValue("lastName", "");
-    form.setValue("email", "");
-    form.setValue("phone", "");
-    form.setValue("address", "");
-    form.setValue("apartment", "");
-    form.setValue("city", "");
-    form.setValue("state", "");
-    form.setValue("postalCode", "");
-  };
+  // const handleUseNewData = () => { // Отключено для гостей
+  //   setSelectedProfileId(undefined);
+  //   setDataMode("manual");
+  //   setShowManualAddressForm(true);
+  //   // Очищаем все поля
+  //   form.setValue("firstName", "");
+  //   form.setValue("lastName", "");
+  //   form.setValue("email", "");
+  //   form.setValue("phone", "");
+  //   form.setValue("address", "");
+  //   form.setValue("apartment", "");
+  //   form.setValue("city", "");
+  //   form.setValue("state", "");
+  //   form.setValue("postalCode", "");
+  // };
 
   const onSubmit = (values: CheckoutFormValues) => {
     if (!cart) {
@@ -330,7 +339,8 @@ const CheckoutPage = () => {
       },
       billingAddressSameAsShipping: values.billingAddressSame,
       billingAddress: values.billingAddressSame ? undefined : customerInfo,
-      createProfile: values.createProfile,
+      // Для гостей (неавторизованных пользователей) создание профиля отключено
+      createProfile: isAuthenticated ? values.createProfile : false,
     });
   };
 
@@ -343,7 +353,7 @@ const CheckoutPage = () => {
     return <CheckoutStates type="empty-cart" />;
   }
 
-  if (isCartLoading) {
+  if (isCartLoading || isDraftLoading) {
     return <CheckoutSkeleton />;
   }
 
@@ -386,8 +396,8 @@ const CheckoutPage = () => {
                 mobileFlat={isMobile}
               />
 
-              {/* Селектор существующих профилей для неавторизованных пользователей */}
-              {!isAuthenticated && hasProfiles && (
+              {/* Селектор существующих профилей для неавторизованных пользователей отключен */}
+              {/* {!isAuthenticated && hasProfiles && (
                 <ExistingProfilesSelector
                   form={form}
                   profiles={existingProfiles}
@@ -396,7 +406,7 @@ const CheckoutPage = () => {
                   onUseNewData={handleUseNewData}
                   selectedProfileId={selectedProfileId}
                 />
-              )}
+              )} */}
 
               {/* Селектор сохранённых адресов */}
               {isAuthenticated && hasAddresses && showAddressSelector && (
