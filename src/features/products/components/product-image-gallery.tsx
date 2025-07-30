@@ -1,8 +1,6 @@
 "use client";
 
-import { Button } from "@qco/ui/components/button";
-import { Badge } from "@qco/ui/components/badge";
-import { Heart, ZoomIn, X } from "lucide-react";
+import { ZoomIn, X } from "lucide-react";
 import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
 
@@ -17,7 +15,6 @@ export default function ProductImageGallery({
 }: ProductImageGalleryProps) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
-  const [isWishlisted, setIsWishlisted] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -95,17 +92,6 @@ export default function ProductImageGallery({
             className="absolute top-4 right-4 bg-white/80 backdrop-blur-sm rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:bg-white"
           >
             <ZoomIn className="w-5 h-5" />
-          </button>
-
-          {/* Wishlist Button */}
-          <button
-            onClick={() => setIsWishlisted(!isWishlisted)}
-            className="absolute bottom-4 right-4 bg-white/80 backdrop-blur-sm rounded-full p-2 opacity-0 group-hover:opacity-100 transition-all duration-200 hover:bg-white"
-          >
-            <Heart
-              className={`w-5 h-5 transition-colors ${isWishlisted ? "fill-red-500 text-red-500" : "text-gray-600"
-                }`}
-            />
           </button>
 
           {/* Image Counter */}
