@@ -28,6 +28,7 @@ interface ContactInformationFormProps {
   isAuthenticated?: boolean;
   hasProfileData?: boolean;
   mobileFlat?: boolean;
+  onBlur?: (fieldName: string) => void;
 }
 
 export function ContactInformationForm({
@@ -38,6 +39,7 @@ export function ContactInformationForm({
   isAuthenticated,
   hasProfileData,
   mobileFlat = false,
+  onBlur,
 }: ContactInformationFormProps) {
   return (
     <Card
@@ -91,7 +93,7 @@ export function ContactInformationForm({
                 <FormItem>
                   <FormLabel>Имя *</FormLabel>
                   <FormControl>
-                    <Input placeholder="Иван" {...field} className="w-full" />
+                    <Input placeholder="Иван" {...field} className="w-full" onBlur={() => onBlur?.("firstName")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -104,7 +106,7 @@ export function ContactInformationForm({
                 <FormItem>
                   <FormLabel>Фамилия *</FormLabel>
                   <FormControl>
-                    <Input placeholder="Иванов" {...field} className="w-full" />
+                    <Input placeholder="Иванов" {...field} className="w-full" onBlur={() => onBlur?.("lastName")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -124,6 +126,7 @@ export function ContactInformationForm({
                       type="tel"
                       {...field}
                       className="w-full"
+                      onBlur={() => onBlur?.("phone")}
                     />
                   </FormControl>
                   <FormMessage />
@@ -142,6 +145,7 @@ export function ContactInformationForm({
                       type="email"
                       {...field}
                       className="w-full"
+                      onBlur={() => onBlur?.("email")}
                     />
                   </FormControl>
                   <FormMessage />

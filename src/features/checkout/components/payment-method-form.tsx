@@ -21,6 +21,7 @@ import type { UseFormReturn } from "react-hook-form";
 interface PaymentMethodFormProps {
   form: UseFormReturn<any>;
   mobileFlat?: boolean;
+  onBlur?: (fieldName: string) => void;
 }
 
 const paymentMethods = [
@@ -38,7 +39,7 @@ const paymentMethods = [
   },
 ];
 
-export function PaymentMethodForm({ form, mobileFlat = false }: PaymentMethodFormProps) {
+export function PaymentMethodForm({ form, mobileFlat = false, onBlur }: PaymentMethodFormProps) {
   return (
     <Card className={mobileFlat ? "border-0 rounded-none shadow-none p-0 sm:rounded-xl sm:border sm:shadow-sm sm:p-0" : undefined}>
       <CardHeader>
@@ -59,6 +60,7 @@ export function PaymentMethodForm({ form, mobileFlat = false }: PaymentMethodFor
                   <RadioGroup
                     onValueChange={field.onChange}
                     value={field.value}
+                    onBlur={field.onBlur}
                     className="grid gap-3"
                   >
                     {paymentMethods.map((method) => {

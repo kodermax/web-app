@@ -71,6 +71,7 @@ interface ShippingMethodFormProps {
   cartTotal: number;
   userRegion?: string;
   mobileFlat?: boolean;
+  onBlur?: (fieldName: string) => void;
 }
 
 export function ShippingMethodForm({
@@ -78,6 +79,7 @@ export function ShippingMethodForm({
   cartTotal,
   userRegion,
   mobileFlat = false,
+  onBlur,
 }: ShippingMethodFormProps) {
   const [selectedPickupPoint, setSelectedPickupPoint] = useState<string>("");
   const trpc = useTRPC();
@@ -168,6 +170,8 @@ export function ShippingMethodForm({
                     onValueChange={(value) => {
                       field.onChange(value);
                       setSelectedPickupPoint("");
+                      // Сохраняем черновик при выборе способа доставки
+                      setTimeout(() => onBlur?.("shippingMethod"), 100);
                     }}
                     value={field.value}
                     className="grid gap-3"

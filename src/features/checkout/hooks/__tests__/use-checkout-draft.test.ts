@@ -8,12 +8,17 @@ vi.mock("~/trpc/react", () => ({
   useTRPC: () => ({
     checkout: {
       getDraft: {
-        query: vi.fn().mockResolvedValue(null),
+        queryOptions: vi.fn().mockReturnValue({
+          queryKey: ["checkout", "getDraft"],
+          queryFn: vi.fn(),
+        }),
+        queryKey: vi.fn().mockReturnValue(["checkout", "getDraft"]),
       },
       saveDraft: {
-        useMutation: vi.fn().mockReturnValue({
-          mutate: vi.fn(),
-          isPending: false,
+        mutationOptions: vi.fn().mockReturnValue({
+          mutationFn: vi.fn(),
+          onSuccess: vi.fn(),
+          onError: vi.fn(),
         }),
       },
     },
@@ -22,9 +27,26 @@ vi.mock("~/trpc/react", () => ({
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery: vi.fn().mockReturnValue({
-    data: null,
+    data: {
+      success: true,
+      data: {
+        id: "draft_123",
+        draftData: {
+          firstName: "Иван",
+          lastName: "Иванов",
+        },
+        completeness: {
+          completionPercentage: 20,
+          isComplete: false,
+        },
+      },
+    },
     isLoading: false,
     error: null,
+  }),
+  useMutation: vi.fn().mockReturnValue({
+    mutate: vi.fn(),
+    isPending: false,
   }),
   useQueryClient: vi.fn().mockReturnValue({
     invalidateQueries: vi.fn(),
@@ -36,8 +58,21 @@ vi.mock("~/features/cart/hooks/use-cart", () => ({
   useCart: () => ({
     cart: {
       id: "cart_123",
+      sessionId: "session_123",
     },
     isLoading: false,
+  }),
+}));
+
+// Мокаем useSession
+vi.mock("~/features/user-auth/hooks/use-session", () => ({
+  useSession: () => ({
+    session: {
+      user: {
+        id: "user_123",
+      },
+    },
+    isAuthenticated: true,
   }),
 }));
 
@@ -54,25 +89,69 @@ describe("useCheckoutDraft", () => {
 
     expect(result.current).toBeDefined();
     expect(result.current.isDraftLoading).toBe(false);
+    expect(result.current.draft).toBeDefined();
+    expect(result.current.completeness).toBeDefined();
   });
 
-  it("должен вызывать автосохранение при изменении данных формы", async () => {
+  it("должен обрабатывать успешный ответ от getDraft", () => {
     const { result } = renderHook(() => {
       const form = useForm();
       return useCheckoutDraft({ form });
     });
 
-    // Вызываем автосохранение
-    await act(async () => {
-      await result.current.autoSave({
+    expect(result.current.draft).toEqual({
+      id: "draft_123",
+      draftData: {
         firstName: "Иван",
         lastName: "Иванов",
-        email: "ivan@example.com",
-        // Другие поля формы
-      });
+      },
+      completeness: {
+        completionPercentage: 20,
+        isComplete: false,
+      },
+    });
+  });
+
+  it("должен обрабатывать ошибку от getDraft", () => {
+    const mockUseQuery = vi.mocked(require("@tanstack/react-query").useQuery);
+    mockUseQuery.mockReturnValueOnce({
+      data: {
+        success: false,
+        error: "Черновик не найден",
+        data: null,
+      },
+      isLoading: false,
+      error: null,
     });
 
-    // Проверяем, что функция автосохранения была вызвана
-    expect(result.current.isSaving).toBe(false);
+    const { result } = renderHook(() => {
+      const form = useForm();
+      return useCheckoutDraft({ form });
+    });
+
+    expect(result.current.draft).toBeNull();
+    expect(result.current.draftError).toBe("Черновик не найден");
+  });
+
+  it("должен вызывать сохранение черновика", async () => {
+    const mockMutate = vi.fn();
+    const mockUseMutation = vi.mocked(require("@tanstack/react-query").useMutation);
+    mockUseMutation.mockReturnValueOnce({
+      mutate: mockMutate,
+      isPending: false,
+    });
+
+    const { result } = renderHook(() => {
+      const form = useForm();
+      return useCheckoutDraft({ form });
+    });
+
+    // Вызываем сохранение
+    await act(async () => {
+      result.current.saveDraft();
+    });
+
+    // Проверяем, что функция сохранения была вызвана
+    expect(mockMutate).toHaveBeenCalled();
   });
 });

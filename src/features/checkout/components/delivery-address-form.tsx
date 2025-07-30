@@ -24,6 +24,7 @@ interface DeliveryAddressFormProps {
   showBackToAddresses?: boolean;
   onBackToAddresses?: () => void;
   mobileFlat?: boolean;
+  onBlur?: (fieldName: string) => void;
 }
 
 export function DeliveryAddressForm({
@@ -31,6 +32,7 @@ export function DeliveryAddressForm({
   showBackToAddresses = false,
   onBackToAddresses,
   mobileFlat = false,
+  onBlur,
 }: DeliveryAddressFormProps) {
   return (
     <Card
@@ -68,7 +70,7 @@ export function DeliveryAddressForm({
               <FormItem>
                 <FormLabel>Регион *</FormLabel>
                 <FormControl>
-                  <Input placeholder="Московская область" {...field} className="w-full" />
+                  <Input placeholder="Московская область" {...field} className="w-full" onBlur={() => onBlur?.("state")} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -82,7 +84,7 @@ export function DeliveryAddressForm({
                 <FormItem>
                   <FormLabel>Город *</FormLabel>
                   <FormControl>
-                    <Input placeholder="Москва" {...field} className="w-full" />
+                    <Input placeholder="Москва" {...field} className="w-full" onBlur={() => onBlur?.("city")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -95,7 +97,7 @@ export function DeliveryAddressForm({
                 <FormItem>
                   <FormLabel>Индекс *</FormLabel>
                   <FormControl>
-                    <Input placeholder="123456" {...field} className="w-full" />
+                    <Input placeholder="123456" {...field} className="w-full" onBlur={() => onBlur?.("postalCode")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -109,7 +111,7 @@ export function DeliveryAddressForm({
               <FormItem>
                 <FormLabel>Улица *</FormLabel>
                 <FormControl>
-                  <Input placeholder="ул. Тверская" {...field} className="w-full" />
+                  <Input placeholder="ул. Тверская" {...field} className="w-full" onBlur={() => onBlur?.("address")} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -123,7 +125,7 @@ export function DeliveryAddressForm({
                 <FormItem>
                   <FormLabel>Квартира</FormLabel>
                   <FormControl>
-                    <Input placeholder="45" {...field} className="w-full" />
+                    <Input placeholder="45" {...field} className="w-full" onBlur={() => onBlur?.("apartment")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

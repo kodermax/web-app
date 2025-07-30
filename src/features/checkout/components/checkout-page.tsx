@@ -1,3 +1,4 @@
+'use client'
 import CheckoutPageClient from "./checkout-page-client";
 import { useCart } from "~/features/cart/hooks/use-cart";
 import { CheckoutSkeleton } from "./checkout-skeleton";

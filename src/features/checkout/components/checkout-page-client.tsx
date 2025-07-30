@@ -6,11 +6,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { clearCartData, getCartIdForApi, saveCartData } from "@/lib/cart-utils";
+import { clearCartData, getCartIdForApi } from "@/lib/cart-utils";
 import { useTRPC } from "@/trpc/react";
 import { checkoutFormSchema, type CheckoutFormValues } from "@qco/web-validators";
 
-import { CheckoutSkeleton } from "./checkout-skeleton";
 import { CheckoutStates } from "./checkout-states";
 // Импорты компонентов
 import { ContactInformationForm } from "./contact-information-form";
@@ -32,7 +31,7 @@ interface CheckoutPageProps {
     cart: RouterOutputs['cart']['getCart'];
 }
 
-const CheckoutPage = ({ cart }: CheckoutPageProps) => {
+const CheckoutPageClient = ({ cart }: CheckoutPageProps) => {
     const trpc = useTRPC();
     const isMobile = useIsMobile();
 
@@ -103,21 +102,36 @@ const CheckoutPage = ({ cart }: CheckoutPageProps) => {
             deliveryTimeSlot: "",
             deliveryInstructions: "",
             paymentMethod: "cash-on-delivery",
-            billingAddressSame: true,
             saveToProfile: false,
             createProfile: false,
         },
         mode: "onChange", // Валидация при изменении
     });
 
-    const { isDraftLoading, saveDraft, saveFullDraft, isSaving } = useCheckoutDraft({ form });
+    const { isDraftLoading, saveDraft, saveFullDraft, createOnBlurHandler, isSaving, draftError, completeness } = useCheckoutDraft({ form });
 
+    // Убираем автоматическое сохранение при каждом изменении формы
+    // Теперь сохранение происходит при смене фокуса с полей
+
+    // Сохраняем черновик при изменении важных полей
     useEffect(() => {
-        const subscription = form.watch(() => {
-            saveDraft();
+        const subscription = form.watch((value, { name }) => {
+            // Сохраняем при изменении способа доставки или оплаты
+            if (name === 'shippingMethod' || name === 'paymentMethod') {
+                saveDraft();
+            }
         });
         return () => subscription.unsubscribe();
     }, [form, saveDraft]);
+
+    // Отображаем ошибки загрузки черновика
+    useEffect(() => {
+        if (draftError) {
+            console.warn("Ошибка при загрузке черновика:", draftError);
+            // Можно показать toast с предупреждением
+            // toast.warning("Не удалось загрузить сохраненные данные");
+        }
+    }, [draftError]);
 
     const createOrderMutationOptions = trpc.orders.createOrder.mutationOptions({
         onSuccess: async (data) => {
@@ -130,12 +144,17 @@ const CheckoutPage = ({ cart }: CheckoutPageProps) => {
                 }
             }
 
-            // Для авторизованных пользователей показываем уведомление о сохранении в профиль
-            // Для гостей (неавторизованных пользователей) создание профиля отключено
-            if (isAuthenticated && form.getValues().saveToProfile) {
-                toast.success("Заказ создан и данные сохранены в профиль!", {
-                    description: "Ваши контактные данные и адрес были сохранены в профиле для быстрого оформления следующих заказов.",
-                });
+            // Показываем соответствующее уведомление в зависимости от того, что было выбрано
+            if (form.getValues().saveToProfile || form.getValues().createProfile) {
+                if (isAuthenticated) {
+                    toast.success("Заказ создан и данные сохранены в профиль!", {
+                        description: "Ваши контактные данные и адрес были сохранены в профиле для быстрого оформления следующих заказов.",
+                    });
+                } else {
+                    toast.success("Заказ создан и профиль сохранен!", {
+                        description: "Для вас был создан профиль с контактными данными и адресом для быстрого оформления следующих заказов.",
+                    });
+                }
             } else {
                 toast.success("Заказ успешно создан!");
             }
@@ -209,38 +228,6 @@ const CheckoutPage = ({ cart }: CheckoutPageProps) => {
         setDataMode("manual");
     };
 
-    // Функции для работы с существующими профилями - отключены для гостей
-    // const handleSelectExistingProfile = (profile: any) => { // Отключено для гостей
-    //   form.setValue("firstName", profile.firstName);
-    //   form.setValue("lastName", profile.lastName);
-    //   form.setValue("email", profile.email);
-    //   form.setValue("phone", profile.phone || "");
-    //   form.setValue("address", profile.address || "");
-    //   form.setValue("apartment", profile.apartment || "");
-    //   form.setValue("city", profile.city || "");
-    //   form.setValue("state", profile.state || "");
-    //   form.setValue("postalCode", profile.postalCode || "");
-    //   setSelectedProfileId(profile.id);
-    //   setDataMode("manual");
-    //   setShowManualAddressForm(!!profile.address);
-    // };
-
-    // const handleUseNewData = () => { // Отключено для гостей
-    //   setSelectedProfileId(undefined);
-    //   setDataMode("manual");
-    //   setShowManualAddressForm(true);
-    //   // Очищаем все поля
-    //   form.setValue("firstName", "");
-    //   form.setValue("lastName", "");
-    //   form.setValue("email", "");
-    //   form.setValue("phone", "");
-    //   form.setValue("address", "");
-    //   form.setValue("apartment", "");
-    //   form.setValue("city", "");
-    //   form.setValue("state", "");
-    //   form.setValue("postalCode", "");
-    // };
-
     const onSubmit = (values: CheckoutFormValues) => {
         if (!cart) {
             toast.error("Корзина пуста");
@@ -251,6 +238,9 @@ const CheckoutPage = ({ cart }: CheckoutPageProps) => {
             toast.error("Выберите способ доставки");
             return;
         }
+
+        // Сохраняем полный черновик перед отправкой заказа
+        saveFullDraft(values);
 
         // Формируем данные для создания заказа
         const customerInfo = {
@@ -316,10 +306,8 @@ const CheckoutPage = ({ cart }: CheckoutPageProps) => {
                         ? "Оплата наличными при получении"
                         : "Оплата картой при получении",
             },
-            billingAddressSameAsShipping: values.billingAddressSame,
-            billingAddress: values.billingAddressSame ? undefined : customerInfo,
-            // Для гостей (неавторизованных пользователей) создание профиля отключено
-            createProfile: isAuthenticated ? values.createProfile : false,
+            // Теперь создание профиля доступно всем пользователям
+            createProfile: values.createProfile || values.saveToProfile,
         });
     };
 
@@ -334,6 +322,41 @@ const CheckoutPage = ({ cart }: CheckoutPageProps) => {
             <div className="w-full max-w-full lg:max-w-6xl mx-auto">
                 <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-8 text-center sm:text-left">Оформление заказа</h1>
 
+                {/* Индикатор прогресса заполнения формы */}
+                {completeness && (
+                    <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                        <div className="flex items-center justify-between mb-2">
+                            <span className="text-sm font-medium text-blue-900">
+                                Прогресс заполнения формы
+                            </span>
+                            <span className="text-sm text-blue-700">
+                                {completeness.completionPercentage}%
+                            </span>
+                        </div>
+                        <div className="w-full bg-blue-200 rounded-full h-2">
+                            <div
+                                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                                style={{ width: `${completeness.completionPercentage}%` }}
+                            />
+                        </div>
+                        {completeness.completionPercentage < 100 && (
+                            <p className="text-xs text-blue-600 mt-2">
+                                Осталось заполнить: {completeness.missingFields.length} полей
+                            </p>
+                        )}
+                    </div>
+                )}
+
+                {/* Индикатор сохранения */}
+                {isSaving && (
+                    <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                        <div className="flex items-center">
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-green-600 mr-2"></div>
+                            <span className="text-sm text-green-700">Сохранение данных...</span>
+                        </div>
+                    </div>
+                )}
+
                 <Form {...form}>
                     <form
                         onSubmit={form.handleSubmit(onSubmit, (errors) => {
@@ -344,15 +367,17 @@ const CheckoutPage = ({ cart }: CheckoutPageProps) => {
                     >
                         {/* Left Column - Forms */}
                         <div className="lg:col-span-2 space-y-4 sm:space-y-6">
-                            {/* Селектор режима заполнения данных */}
-                            <ProfileDataSelector
-                                profile={profile}
-                                hasProfileData={hasProfileData}
-                                isAuthenticated={isAuthenticated}
-                                onUseProfileData={handleUseProfileData}
-                                onUseManualInput={handleUseManualInput}
-                                selectedMode={dataMode}
-                            />
+                            {/* Селектор режима заполнения данных - только для авторизованных */}
+                            {isAuthenticated && (
+                                <ProfileDataSelector
+                                    profile={profile}
+                                    hasProfileData={hasProfileData}
+                                    isAuthenticated={isAuthenticated}
+                                    onUseProfileData={handleUseProfileData}
+                                    onUseManualInput={handleUseManualInput}
+                                    selectedMode={dataMode}
+                                />
+                            )}
 
                             <ContactInformationForm
                                 form={form}
@@ -362,21 +387,10 @@ const CheckoutPage = ({ cart }: CheckoutPageProps) => {
                                 isAuthenticated={isAuthenticated}
                                 hasProfileData={hasProfileData}
                                 mobileFlat={isMobile}
+                                onBlur={(fieldName) => createOnBlurHandler(fieldName as keyof CheckoutFormValues)()}
                             />
 
-                            {/* Селектор существующих профилей для неавторизованных пользователей отключен */}
-                            {/* {!isAuthenticated && hasProfiles && (
-                <ExistingProfilesSelector
-                  form={form}
-                  profiles={existingProfiles}
-                  isLoading={isProfilesLoading}
-                  onSelectProfile={handleSelectExistingProfile}
-                  onUseNewData={handleUseNewData}
-                  selectedProfileId={selectedProfileId}
-                />
-              )} */}
-
-                            {/* Селектор сохранённых адресов */}
+                            {/* Селектор сохранённых адресов - только для авторизованных */}
                             {isAuthenticated && hasAddresses && showAddressSelector && (
                                 <SavedAddressesSelector
                                     addresses={addresses}
@@ -397,6 +411,7 @@ const CheckoutPage = ({ cart }: CheckoutPageProps) => {
                                         setShowManualAddressForm(false);
                                     }}
                                     mobileFlat={isMobile}
+                                    onBlur={(fieldName) => createOnBlurHandler(fieldName as keyof CheckoutFormValues)()}
                                 />
                             )}
 
@@ -405,16 +420,21 @@ const CheckoutPage = ({ cart }: CheckoutPageProps) => {
                                 cartTotal={cart?.total || 0}
                                 userRegion={form.watch("state")}
                                 mobileFlat={isMobile}
+                                onBlur={(fieldName) => createOnBlurHandler(fieldName as keyof CheckoutFormValues)()}
                             />
 
-                            {/* Checkbox для сохранения данных в профиль */}
+                            {/* Checkbox для сохранения данных в профиль - теперь доступен всем */}
                             <SaveToProfileCheckbox
                                 form={form}
                                 isAuthenticated={isAuthenticated}
                                 dataMode={dataMode}
                             />
 
-                            <PaymentMethodForm form={form} mobileFlat={isMobile} />
+                            <PaymentMethodForm
+                                form={form}
+                                mobileFlat={isMobile}
+                                onBlur={(fieldName) => createOnBlurHandler(fieldName as keyof CheckoutFormValues)()}
+                            />
                         </div>
 
                         {/* Right Column - Order Summary */}
@@ -445,4 +465,4 @@ const CheckoutPage = ({ cart }: CheckoutPageProps) => {
     );
 };
 
-export default CheckoutPage;
+export default CheckoutPageClient;

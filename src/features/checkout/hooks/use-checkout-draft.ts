@@ -1,11 +1,12 @@
 'use client'
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "~/trpc/react";
 import { useCart } from "~/features/cart/hooks/use-cart";
-import { CheckoutFormValues } from "@qco/web-validators";
-import { debounce, getDirtyFields } from "~/lib/utils";
+import { useSession } from "~/features/user-auth/hooks/use-session";
+import { CheckoutFormValues, CheckoutDraftPartialValues } from "@qco/web-validators";
+import { getDirtyFields } from "~/lib/utils";
 
 interface UseCheckoutDraftProps {
   form: UseFormReturn<CheckoutFormValues>;
@@ -18,18 +19,25 @@ export const useCheckoutDraft = ({ form }: UseCheckoutDraftProps) => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { cart, isLoading: isCartLoading } = useCart();
+  const { session, isAuthenticated } = useSession();
+
+  // Получаем customerId из сессии пользователя
+  const customerId = session?.user?.id;
 
   // Опции запроса для получения черновика
   const getDraftQueryOptions = trpc.checkout.getDraft.queryOptions({
-    customerId: cart?.id,
+    customerId: customerId,
     sessionId: cart?.sessionId,
   });
 
   // Получаем данные черновика
-  const { data: draftData, isLoading: isDraftLoading } = useQuery({
+  const { data: draftResponse, isLoading: isDraftLoading, error: draftError } = useQuery({
     ...getDraftQueryOptions,
-    enabled: !isCartLoading && (Boolean(cart?.id) || Boolean(cart?.sessionId)),
+    enabled: !isCartLoading && (Boolean(customerId) || Boolean(cart?.sessionId)),
   });
+
+  // Извлекаем данные черновика из ответа
+  const draftData = draftResponse?.success ? draftResponse.data : null;
 
   // Опции мутации для сохранения черновика
   const saveDraftMutationOptions = trpc.checkout.saveDraft.mutationOptions({
@@ -37,7 +45,7 @@ export const useCheckoutDraft = ({ form }: UseCheckoutDraftProps) => {
       // Инвалидируем кэш запроса черновика
       queryClient.invalidateQueries({
         queryKey: trpc.checkout.getDraft.queryKey({
-          customerId: cart?.id,
+          customerId: customerId,
           sessionId: cart?.sessionId,
         }),
       });
@@ -52,8 +60,8 @@ export const useCheckoutDraft = ({ form }: UseCheckoutDraftProps) => {
 
   // Функция для сохранения черновика с отправкой только измененных полей
   const saveDraft = () => {
-    if (!cart?.id && !cart?.sessionId) {
-      console.error("Не удалось сохранить черновик: отсутствует ID корзины или сессии");
+    if (!customerId && !cart?.sessionId) {
+      console.error("Не удалось сохранить черновик: отсутствует ID пользователя или сессии");
       return;
     }
 
@@ -64,11 +72,14 @@ export const useCheckoutDraft = ({ form }: UseCheckoutDraftProps) => {
 
     // Если нет изменений, не отправляем запрос
     if (Object.keys(changedFields).length === 0) {
+      console.log("Нет изменений для сохранения в черновике");
       return;
     }
 
+    console.log("Сохранение черновика:", changedFields);
+
     saveDraftMutation.mutate({
-      customerId: cart?.id,
+      customerId: customerId,
       sessionId: cart?.sessionId,
       draftData: changedFields,
     });
@@ -78,50 +89,43 @@ export const useCheckoutDraft = ({ form }: UseCheckoutDraftProps) => {
   useEffect(() => {
     if (draftData?.draftData) {
       // Сбрасываем форму с данными черновика и очищаем dirtyFields
-      form.reset(draftData.draftData);
+      form.reset(draftData.draftData as CheckoutFormValues);
     }
   }, [draftData, form]);
 
-  // Автосохранение при изменении формы
-  useEffect(() => {
-    // Подписываемся на изменения формы
-    const subscription = form.watch(() => {
-      // Вызываем автосохранение только если есть измененные поля
-      if (Object.keys(form.formState.dirtyFields).length > 0) {
-        autoSave();
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [form]);
-
-
-  // Функция для автосохранения с debounce
-  const autoSave = useRef(
-    debounce(() => {
-      saveDraft();
-    }, 1000)
-  ).current;
-
   // Функция для принудительного сохранения всех данных (например, при отправке формы)
   const saveFullDraft = (data: CheckoutFormValues) => {
-    if (!cart?.id && !cart?.sessionId) {
-      console.error("Не удалось сохранить черновик: отсутствует ID корзины или сессии");
+    if (!customerId && !cart?.sessionId) {
+      console.error("Не удалось сохранить черновик: отсутствует ID пользователя или сессии");
       return;
     }
 
     saveDraftMutation.mutate({
-      customerId: cart?.id,
+      customerId: customerId,
       sessionId: cart?.sessionId,
       draftData: data,
     });
   };
 
+  // Функция для создания onBlur обработчика для поля
+  const createOnBlurHandler = (fieldName: keyof CheckoutFormValues) => {
+    return () => {
+      // Проверяем, что поле действительно изменилось
+      if (form.formState.dirtyFields[fieldName]) {
+        console.log(`Сохранение черновика при blur поля: ${fieldName}`);
+        saveDraft();
+      }
+    };
+  };
+
   return {
     draft: draftData,
     isDraftLoading,
+    draftError: draftResponse?.success === false ? draftResponse.error : null,
+    completeness: draftData?.completeness,
     saveDraft, // Ручное сохранение только измененных полей
     saveFullDraft, // Полное сохранение всех данных
+    createOnBlurHandler, // Функция для создания onBlur обработчика
     isSaving: saveDraftMutation.isPending,
   };
 };
