@@ -1,5 +1,5 @@
 import Breadcrumbs from "@/components/breadcrumbs";
-import CheckoutPage from "@/features/checkout/components/checkout-page";
+import CheckoutPage from "@/features/checkout/components/checkout-page-client";
 
 export default function Checkout() {
   const breadcrumbItems = [

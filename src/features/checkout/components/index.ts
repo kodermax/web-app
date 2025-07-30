@@ -1,5 +1,5 @@
 // Основные компоненты
-export { default as CheckoutPage } from "./checkout-page";
+export { default as CheckoutPage } from "./checkout-page-client";
 export { CheckoutSectionSkeleton } from "./checkout-section-skeleton";
 
 // Скелетоны
