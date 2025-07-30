@@ -35,10 +35,6 @@ vi.mock("@tanstack/react-query", () => ({
           firstName: "Иван",
           lastName: "Иванов",
         },
-        completeness: {
-          completionPercentage: 20,
-          isComplete: false,
-        },
       },
     },
     isLoading: false,
@@ -90,7 +86,8 @@ describe("useCheckoutDraft", () => {
     expect(result.current).toBeDefined();
     expect(result.current.isDraftLoading).toBe(false);
     expect(result.current.draft).toBeDefined();
-    expect(result.current.completeness).toBeDefined();
+    expect(result.current.draftError).toBeNull();
+    expect(result.current.isSaving).toBe(false);
   });
 
   it("должен обрабатывать успешный ответ от getDraft", () => {
@@ -104,10 +101,6 @@ describe("useCheckoutDraft", () => {
       draftData: {
         firstName: "Иван",
         lastName: "Иванов",
-      },
-      completeness: {
-        completionPercentage: 20,
-        isComplete: false,
       },
     });
   });

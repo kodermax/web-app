@@ -119,13 +119,11 @@ export const useCheckoutDraft = ({ form }: UseCheckoutDraftProps) => {
   };
 
   return {
-    draft: draftData,
     isDraftLoading,
-    draftError: draftResponse?.success === false ? draftResponse.error : null,
-    completeness: draftData?.completeness,
-    saveDraft, // Ручное сохранение только измененных полей
-    saveFullDraft, // Полное сохранение всех данных
-    createOnBlurHandler, // Функция для создания onBlur обработчика
+    saveDraft,
+    saveFullDraft,
+    createOnBlurHandler,
     isSaving: saveDraftMutation.isPending,
+    draftError,
   };
 };

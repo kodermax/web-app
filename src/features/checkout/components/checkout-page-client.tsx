@@ -108,7 +108,7 @@ const CheckoutPageClient = ({ cart }: CheckoutPageProps) => {
         mode: "onChange", // Валидация при изменении
     });
 
-    const { isDraftLoading, saveDraft, saveFullDraft, createOnBlurHandler, isSaving, draftError, completeness } = useCheckoutDraft({ form });
+    const { isDraftLoading, saveDraft, saveFullDraft, createOnBlurHandler, isSaving, draftError } = useCheckoutDraft({ form });
 
     // Убираем автоматическое сохранение при каждом изменении формы
     // Теперь сохранение происходит при смене фокуса с полей
@@ -322,37 +322,12 @@ const CheckoutPageClient = ({ cart }: CheckoutPageProps) => {
             <div className="w-full max-w-full lg:max-w-6xl mx-auto">
                 <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-8 text-center sm:text-left">Оформление заказа</h1>
 
-                {/* Индикатор прогресса заполнения формы */}
-                {completeness && (
-                    <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                        <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-medium text-blue-900">
-                                Прогресс заполнения формы
-                            </span>
-                            <span className="text-sm text-blue-700">
-                                {completeness.completionPercentage}%
-                            </span>
-                        </div>
-                        <div className="w-full bg-blue-200 rounded-full h-2">
-                            <div
-                                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                                style={{ width: `${completeness.completionPercentage}%` }}
-                            />
-                        </div>
-                        {completeness.completionPercentage < 100 && (
-                            <p className="text-xs text-blue-600 mt-2">
-                                Осталось заполнить: {completeness.missingFields.length} полей
-                            </p>
-                        )}
-                    </div>
-                )}
-
                 {/* Индикатор сохранения */}
                 {isSaving && (
-                    <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                        <div className="flex items-center">
-                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-green-600 mr-2"></div>
-                            <span className="text-sm text-green-700">Сохранение данных...</span>
+                    <div className="fixed bottom-4 right-4 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg z-50">
+                        <div className="flex items-center space-x-2">
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                            <span>Сохранение...</span>
                         </div>
                     </div>
                 )}
