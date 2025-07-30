@@ -53,13 +53,13 @@ export default function CartPage() {
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Скелетон товаров корзины */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 space-y-3 sm:space-y-4">
             {Array.from({ length: 3 }).map((_, i) => (
               <Card key={i}>
-                <CardContent className="p-6">
-                  <div className="flex gap-4">
-                    <Skeleton className="w-24 h-32 rounded-lg" />
-                    <div className="flex-1 space-y-3">
+                <CardContent className="p-3 sm:p-6">
+                  <div className="flex gap-2 sm:gap-4">
+                    <Skeleton className="w-20 h-24 rounded-lg" />
+                    <div className="flex-1 space-y-2">
                       <Skeleton className="h-5 w-3/4" />
                       <Skeleton className="h-4 w-1/2" />
                       <div className="flex gap-2">
@@ -84,7 +84,7 @@ export default function CartPage() {
               <CardHeader>
                 <CardTitle>Итого</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent className="space-y-2 sm:space-y-3">
                 <div className="flex justify-between">
                   <Skeleton className="h-4 w-20" />
                   <Skeleton className="h-4 w-16" />
@@ -98,7 +98,7 @@ export default function CartPage() {
                   <Skeleton className="h-5 w-16" />
                   <Skeleton className="h-5 w-20" />
                 </div>
-                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-9 sm:h-10 w-full" />
               </CardContent>
             </Card>
           </div>
@@ -155,9 +155,9 @@ export default function CartPage() {
             .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
             .map((item) => (
               <Card key={item.id} className="p-0">
-                <CardContent className="p-3 sm:p-6">
-                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                    <div className="relative w-20 h-24 sm:w-24 sm:h-32 bg-gray-100 rounded-lg overflow-hidden mx-auto sm:mx-0">
+                <CardContent className="p-2 sm:p-6">
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
+                    <div className="relative w-full max-w-[120px] h-24 sm:w-24 sm:h-32 bg-gray-100 rounded-lg overflow-hidden mx-auto sm:mx-0">
                       <Image
                         src={item.product?.mainImage || "/placeholder.svg"}
                         alt={item.product?.name || "Product"}
@@ -171,7 +171,7 @@ export default function CartPage() {
                         <div>
                           <Link
                             href={`/products/${item.product?.slug}`}
-                            className="font-medium hover:underline text-base sm:text-lg"
+                            className="font-medium hover:underline text-sm sm:text-lg"
                           >
                             {item.product?.name}
                           </Link>
@@ -179,7 +179,7 @@ export default function CartPage() {
                             {item.product?.brand?.name}
                           </p>
                         </div>
-                        <div className="flex gap-1 sm:gap-2 mt-2 sm:mt-0">
+                        <div className="flex gap-1 sm:gap-2 mt-1 sm:mt-0">
                           <Button
                             size="icon"
                             variant="ghost"
@@ -207,7 +207,7 @@ export default function CartPage() {
                         attributes={item.attributes}
                       />
 
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-0">
                         <div className="flex items-center border rounded-lg w-fit">
                           <Button
                             size="icon"
