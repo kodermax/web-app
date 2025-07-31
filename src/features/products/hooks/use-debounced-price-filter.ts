@@ -77,8 +77,8 @@ export function useDebouncedPriceFilter({
 
     // Функция для применения изменений при потере фокуса
     const handleMinPriceBlur = useCallback(() => {
-        const minValue = parseInt(inputValues[0]) || 0;
-        const maxValue = parseInt(inputValues[1]) || 0;
+        const minValue = Number.parseInt(inputValues[0]) || 0;
+        const maxValue = Number.parseInt(inputValues[1]) || 0;
 
         if (minValue <= maxValue) {
             const newRange: [number, number] = [minValue, maxValue];
@@ -94,8 +94,8 @@ export function useDebouncedPriceFilter({
     }, [inputValues, localPriceRange, onPriceChange]);
 
     const handleMaxPriceBlur = useCallback(() => {
-        const minValue = parseInt(inputValues[0]) || 0;
-        const maxValue = parseInt(inputValues[1]) || 0;
+        const minValue = Number.parseInt(inputValues[0]) || 0;
+        const maxValue = Number.parseInt(inputValues[1]) || 0;
 
         if (minValue <= maxValue) {
             const newRange: [number, number] = [minValue, maxValue];
