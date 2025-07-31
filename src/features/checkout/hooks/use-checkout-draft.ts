@@ -1,11 +1,11 @@
 'use client'
 import { useEffect } from "react";
-import { UseFormReturn } from "react-hook-form";
+import type { UseFormReturn } from "react-hook-form";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "~/trpc/react";
 import { useCart } from "~/features/cart/hooks/use-cart";
 import { useSession } from "~/features/user-auth/hooks/use-session";
-import { CheckoutFormValues, CheckoutDraftPartialValues } from "@qco/web-validators";
+import { type CheckoutFormValues, CheckoutDraftPartialValues } from "@qco/web-validators";
 import { getDirtyFields } from "~/lib/utils";
 
 interface UseCheckoutDraftProps {

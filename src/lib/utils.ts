@@ -67,7 +67,7 @@ export function getDirtyFields<T extends Record<string, any>>(
     result: Record<string, any>
   ): void {
     for (const key in dirty) {
-      if (Object.prototype.hasOwnProperty.call(dirty, key)) {
+      if (Object.hasOwn(dirty, key)) {
         const isDirty = dirty[key];
         const value = values[key];
         
@@ -119,7 +119,7 @@ export function getChangedFields<T extends Record<string, any>>(
   const changes: Partial<T> = {};
   
   for (const key in newData) {
-    if (Object.prototype.hasOwnProperty.call(newData, key)) {
+    if (Object.hasOwn(newData, key)) {
       const oldValue = oldData[key];
       const newValue = newData[key];
       
@@ -170,7 +170,7 @@ function isDeepEqual(a: any, b: any): boolean {
   }
   
   for (const key of keysA) {
-    if (!Object.prototype.hasOwnProperty.call(b, key)) {
+    if (!Object.hasOwn(b, key)) {
       return false;
     }
     

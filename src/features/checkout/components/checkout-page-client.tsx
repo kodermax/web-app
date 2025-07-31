@@ -24,7 +24,7 @@ import { SaveToProfileCheckbox } from "./save-to-profile-checkbox";
 import { useCheckoutDraft } from "../hooks/use-checkout-draft";
 import { useProfileDataForCheckout, type AddressData } from "../hooks/use-profile-data";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { RouterOutputs } from "@qco/web-api";
+import type { RouterOutputs } from "@qco/web-api";
 
 
 interface CheckoutPageProps {
@@ -326,7 +326,7 @@ const CheckoutPageClient = ({ cart }: CheckoutPageProps) => {
                 {isSaving && (
                     <div className="fixed bottom-4 right-4 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg z-50">
                         <div className="flex items-center space-x-2">
-                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
                             <span>Сохранение...</span>
                         </div>
                     </div>
