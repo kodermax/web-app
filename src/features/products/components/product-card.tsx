@@ -33,7 +33,7 @@ export default function ProductCard({
       : 0);
 
   const productImage =
-    product.images?.[0] || product.image || "/placeholder.svg";
+    product.image || product.images?.[0] || "/placeholder.svg";
   const currentPrice = product.salePrice || product.basePrice;
   const hasDiscount = product.salePrice && product.basePrice && product.salePrice < product.basePrice;
 
