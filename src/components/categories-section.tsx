@@ -92,10 +92,7 @@ export default function CategoriesSection({ categorySlug }: CategoriesSectionPro
           {categories?.map((category: Category | ChildCategory) => (
             <Link
               key={category.id}
-              href={categorySlug
-                ? `/catalog/${categorySlug}/${category.slug}`
-                : `/catalog/${category.slug}`
-              }
+              href={`/catalog/${category.slug}`}
               className="group relative overflow-hidden rounded-lg aspect-[3/2]"
             >
               <Image

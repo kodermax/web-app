@@ -14,7 +14,7 @@ import { Separator } from "@qco/ui/components/separator";
 import { Skeleton } from "@qco/ui/components/skeleton";
 import { ChevronDown, Clock } from "lucide-react";
 import { useState } from "react";
-import { useCategoryFilters } from "../hooks/use-category-filters";
+import { useDynamicCategoryFilters } from "../hooks/use-dynamic-category-filters";
 import { useDebouncedPriceFilter } from "../hooks/use-debounced-price-filter";
 import type { CatalogFilters } from "../types/catalog";
 
@@ -38,8 +38,11 @@ export default function ProductFiltersPanelDynamic({
         "colors",
     ]);
 
-    // Используем новый хук для получения доступных фильтров
-    const { filters: availableFilters, isPending, hasFilters } = useCategoryFilters(categorySlug);
+    // Используем новый хук для получения динамических фильтров
+    const { filters: availableFilters, isPending, hasFilters } = useDynamicCategoryFilters({
+        categorySlug,
+        appliedFilters: filters,
+    });
 
     // Используем умный дебаунсинг для фильтра цены
     const {
