@@ -229,6 +229,8 @@ const CheckoutPageClient = ({ cart }: CheckoutPageProps) => {
     };
 
     const onSubmit = (values: CheckoutFormValues) => {
+        console.log("🔍 onSubmit вызван с values:", values);
+
         if (!cart) {
             toast.error("Корзина пуста");
             return;
@@ -279,7 +281,7 @@ const CheckoutPageClient = ({ cart }: CheckoutPageProps) => {
         const finalShippingCost =
             threshold > 0 && subtotal >= threshold ? 0 : shippingCost;
 
-        createOrder({
+        const orderData = {
             cartId: cart.id,
             customerInfo: {
                 ...customerInfo,
@@ -308,136 +310,169 @@ const CheckoutPageClient = ({ cart }: CheckoutPageProps) => {
             },
             // Теперь создание профиля доступно всем пользователям
             createProfile: values.createProfile || values.saveToProfile,
+        };
+
+        console.log("🔍 Отправляем данные заказа:", orderData);
+
+        createOrder(orderData);
+        cartId: cart.id,
+            customerInfo: {
+                ...customerInfo,
+    saveAddress: values.saveToProfile,
+            },
+shippingMethod: {
+    id: selectedShippingSetting.id,
+        name: selectedShippingSetting.name,
+            description: selectedShippingSetting.description || "",
+                price: finalShippingCost,
+                    estimatedDelivery: selectedShippingSetting.estimatedDays
+                        ? `${selectedShippingSetting.estimatedDays} дн.`
+                        : "Не указан",
+            },
+paymentMethod: {
+    id: values.paymentMethod,
+        type: values.paymentMethod === "cash-on-delivery" ? "cash_on_delivery" : "credit_card",
+            name:
+    values.paymentMethod === "cash-on-delivery"
+        ? "Наличные курьеру"
+        : "Банковской картой курьеру",
+        description:
+    values.paymentMethod === "cash-on-delivery"
+        ? "Оплата наличными при получении"
+        : "Оплата картой при получении",
+            },
+// Теперь создание профиля доступно всем пользователям
+createProfile: values.createProfile || values.saveToProfile,
         });
     };
 
-    // Проверяем состояния загрузки и ошибок
-    if (!cartParams.cartId && !cartParams.sessionId) {
-        return <CheckoutStates type="no-cart" />;
-    }
+// Проверяем состояния загрузки и ошибок
+if (!cartParams.cartId && !cartParams.sessionId) {
+    return <CheckoutStates type="no-cart" />;
+}
 
 
-    return (
-        <div className="w-full max-w-full px-2 sm:px-4 py-4 sm:py-8 mx-auto">
-            <div className="w-full max-w-full lg:max-w-6xl mx-auto">
-                <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-8 text-center sm:text-left">Оформление заказа</h1>
+return (
+    <div className="w-full max-w-full px-2 sm:px-4 py-4 sm:py-8 mx-auto">
+        <div className="w-full max-w-full lg:max-w-6xl mx-auto">
+            <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-8 text-center sm:text-left">Оформление заказа</h1>
 
-                {/* Индикатор сохранения */}
-                {isSaving && (
-                    <div className="fixed bottom-4 right-4 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg z-50">
-                        <div className="flex items-center space-x-2">
-                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
-                            <span>Сохранение...</span>
-                        </div>
+            {/* Индикатор сохранения */}
+            {isSaving && (
+                <div className="fixed bottom-4 right-4 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg z-50">
+                    <div className="flex items-center space-x-2">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+                        <span>Сохранение...</span>
                     </div>
-                )}
+                </div>
+            )}
 
-                <Form {...form}>
-                    <form
-                        onSubmit={form.handleSubmit(onSubmit, (errors) => {
-                            console.log(errors);
-                            toast.error("Ошибки валидации формы. Проверьте все поля.");
-                        })}
-                        className="grid grid-cols-1 gap-4 sm:gap-8 lg:grid-cols-3"
-                    >
-                        {/* Left Column - Forms */}
-                        <div className="lg:col-span-2 space-y-4 sm:space-y-6">
-                            {/* Селектор режима заполнения данных - только для авторизованных */}
-                            {isAuthenticated && (
-                                <ProfileDataSelector
-                                    profile={profile}
-                                    hasProfileData={hasProfileData}
-                                    isAuthenticated={isAuthenticated}
-                                    onUseProfileData={handleUseProfileData}
-                                    onUseManualInput={handleUseManualInput}
-                                    selectedMode={dataMode}
-                                />
-                            )}
-
-                            <ContactInformationForm
-                                form={form}
-                                dataMode={dataMode}
+            <Form {...form}>
+                <form
+                    onSubmit={form.handleSubmit(onSubmit, (errors) => {
+                        console.log(errors);
+                        toast.error("Ошибки валидации формы. Проверьте все поля.");
+                    })}
+                    className="grid grid-cols-1 gap-4 sm:gap-8 lg:grid-cols-3"
+                >
+                    {/* Left Column - Forms */}
+                    <div className="lg:col-span-2 space-y-4 sm:space-y-6">
+                        {/* Селектор режима заполнения данных - только для авторизованных */}
+                        {isAuthenticated && (
+                            <ProfileDataSelector
+                                profile={profile}
+                                hasProfileData={hasProfileData}
+                                isAuthenticated={isAuthenticated}
                                 onUseProfileData={handleUseProfileData}
                                 onUseManualInput={handleUseManualInput}
-                                isAuthenticated={isAuthenticated}
-                                hasProfileData={hasProfileData}
+                                selectedMode={dataMode}
+                            />
+                        )}
+
+                        <ContactInformationForm
+                            form={form}
+                            dataMode={dataMode}
+                            onUseProfileData={handleUseProfileData}
+                            onUseManualInput={handleUseManualInput}
+                            isAuthenticated={isAuthenticated}
+                            hasProfileData={hasProfileData}
+                            mobileFlat={isMobile}
+                            onBlur={(fieldName) => createOnBlurHandler(fieldName as keyof CheckoutFormValues)()}
+                        />
+
+                        {/* Селектор сохранённых адресов - только для авторизованных */}
+                        {isAuthenticated && hasAddresses && showAddressSelector && (
+                            <SavedAddressesSelector
+                                addresses={addresses}
+                                isLoading={isProfileLoading}
+                                onAddressSelect={handleAddressSelect}
+                                onNewAddressClick={handleNewAddressClick}
+                                selectedAddressId={selectedAddressId}
+                            />
+                        )}
+
+                        {/* Форма адреса доставки - показываем когда нет выбранного адреса или пользователь хочет ввести новый */}
+                        {showManualAddressForm && (
+                            <DeliveryAddressForm
+                                form={form}
+                                showBackToAddresses={isAuthenticated && hasAddresses && !showAddressSelector}
+                                onBackToAddresses={() => {
+                                    setShowAddressSelector(true);
+                                    setShowManualAddressForm(false);
+                                }}
                                 mobileFlat={isMobile}
                                 onBlur={(fieldName) => createOnBlurHandler(fieldName as keyof CheckoutFormValues)()}
                             />
+                        )}
 
-                            {/* Селектор сохранённых адресов - только для авторизованных */}
-                            {isAuthenticated && hasAddresses && showAddressSelector && (
-                                <SavedAddressesSelector
-                                    addresses={addresses}
-                                    isLoading={isProfileLoading}
-                                    onAddressSelect={handleAddressSelect}
-                                    onNewAddressClick={handleNewAddressClick}
-                                    selectedAddressId={selectedAddressId}
-                                />
-                            )}
+                        <ShippingMethodForm
+                            form={form}
+                            cartTotal={cart?.total || 0}
+                            userRegion={form.watch("state")}
+                            mobileFlat={isMobile}
+                            onBlur={(fieldName) => createOnBlurHandler(fieldName as keyof CheckoutFormValues)()}
+                        />
 
-                            {/* Форма адреса доставки - показываем когда нет выбранного адреса или пользователь хочет ввести новый */}
-                            {showManualAddressForm && (
-                                <DeliveryAddressForm
-                                    form={form}
-                                    showBackToAddresses={isAuthenticated && hasAddresses && !showAddressSelector}
-                                    onBackToAddresses={() => {
-                                        setShowAddressSelector(true);
-                                        setShowManualAddressForm(false);
-                                    }}
-                                    mobileFlat={isMobile}
-                                    onBlur={(fieldName) => createOnBlurHandler(fieldName as keyof CheckoutFormValues)()}
-                                />
-                            )}
+                        {/* Checkbox для сохранения данных в профиль - теперь доступен всем */}
+                        <SaveToProfileCheckbox
+                            form={form}
+                            isAuthenticated={isAuthenticated}
+                            dataMode={dataMode}
+                        />
 
-                            <ShippingMethodForm
-                                form={form}
-                                cartTotal={cart?.total || 0}
-                                userRegion={form.watch("state")}
-                                mobileFlat={isMobile}
-                                onBlur={(fieldName) => createOnBlurHandler(fieldName as keyof CheckoutFormValues)()}
-                            />
+                        <PaymentMethodForm
+                            form={form}
+                            mobileFlat={isMobile}
+                            onBlur={(fieldName) => createOnBlurHandler(fieldName as keyof CheckoutFormValues)()}
+                        />
+                    </div>
 
-                            {/* Checkbox для сохранения данных в профиль - теперь доступен всем */}
-                            <SaveToProfileCheckbox
-                                form={form}
-                                isAuthenticated={isAuthenticated}
-                                dataMode={dataMode}
-                            />
+                    {/* Right Column - Order Summary */}
+                    <div className="lg:col-span-1 w-full">
+                        <OrderSummary
+                            form={form}
+                            cart={cart}
+                            isCreatingOrder={isCreatingOrder}
+                        // Добавить mobileFlat если реализовано
+                        />
 
-                            <PaymentMethodForm
-                                form={form}
-                                mobileFlat={isMobile}
-                                onBlur={(fieldName) => createOnBlurHandler(fieldName as keyof CheckoutFormValues)()}
-                            />
-                        </div>
-
-                        {/* Right Column - Order Summary */}
-                        <div className="lg:col-span-1 w-full">
-                            <OrderSummary
-                                form={form}
-                                cart={cart}
-                                isCreatingOrder={isCreatingOrder}
-                            // Добавить mobileFlat если реализовано
-                            />
-
-                            {/* Security Notice */}
-                            <div className="mt-4 p-3 sm:p-4 bg-green-50 border border-green-200 rounded-lg text-center sm:text-left">
-                                <div className="flex items-center gap-2 text-green-800 text-sm justify-center sm:justify-start">
-                                    <div className="w-2 h-2 bg-green-500 rounded-full" />
-                                    <span className="font-medium">Безопасная оплата</span>
-                                </div>
-                                <p className="text-xs text-green-700 mt-1">
-                                    Все платежи защищены SSL-шифрованием. Данные вашей карты не
-                                    сохраняются на наших серверах.
-                                </p>
+                        {/* Security Notice */}
+                        <div className="mt-4 p-3 sm:p-4 bg-green-50 border border-green-200 rounded-lg text-center sm:text-left">
+                            <div className="flex items-center gap-2 text-green-800 text-sm justify-center sm:justify-start">
+                                <div className="w-2 h-2 bg-green-500 rounded-full" />
+                                <span className="font-medium">Безопасная оплата</span>
                             </div>
+                            <p className="text-xs text-green-700 mt-1">
+                                Все платежи защищены SSL-шифрованием. Данные вашей карты не
+                                сохраняются на наших серверах.
+                            </p>
                         </div>
-                    </form>
-                </Form>
-            </div>
+                    </div>
+                </form>
+            </Form>
         </div>
-    );
+    </div>
+);
 };
 
 export default CheckoutPageClient;

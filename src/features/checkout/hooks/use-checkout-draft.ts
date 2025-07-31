@@ -76,7 +76,7 @@ export const useCheckoutDraft = ({ form }: UseCheckoutDraftProps) => {
       return;
     }
 
-    console.log("Сохранение черновика:", changedFields);
+    console.log("🔍 Сохранение черновика:", changedFields);
 
     saveDraftMutation.mutate({
       customerId: customerId,
@@ -88,6 +88,7 @@ export const useCheckoutDraft = ({ form }: UseCheckoutDraftProps) => {
   // Загружаем данные черновика в форму при монтировании
   useEffect(() => {
     if (draftData?.draftData) {
+      console.log("🔍 Загружаем черновик:", draftData.draftData);
       // Сбрасываем форму с данными черновика и очищаем dirtyFields
       form.reset(draftData.draftData as CheckoutFormValues);
     }
