@@ -47,10 +47,13 @@ export default function ProductFiltersPanelDynamic({
     // Используем умный дебаунсинг для фильтра цены
     const {
         localPriceRange,
+        inputValues,
         isDebouncing,
         handleSliderChange,
-        handleMinPriceChange,
-        handleMaxPriceChange,
+        handleMinPriceInputChange,
+        handleMaxPriceInputChange,
+        handleMinPriceBlur,
+        handleMaxPriceBlur,
     } = useDebouncedPriceFilter({
         initialPriceRange: filters.priceRange,
         onPriceChange: (priceRange) => onFilterChange("priceRange", priceRange),
@@ -174,17 +177,19 @@ export default function ProductFiltersPanelDynamic({
                                 <Input
                                     type="number"
                                     placeholder="От"
-                                    value={localPriceRange[0]}
-                                    onChange={(e) => handleMinPriceChange(Number.parseInt(e.target.value) || 0)}
+                                    value={inputValues[0]}
+                                    onChange={(e) => handleMinPriceInputChange(e.target.value)}
+                                    onBlur={handleMinPriceBlur}
                                     min={availableFilters.priceRange.min}
-                                    max={localPriceRange[1]}
+                                    max={availableFilters.priceRange.max}
                                 />
                                 <Input
                                     type="number"
                                     placeholder="До"
-                                    value={localPriceRange[1]}
-                                    onChange={(e) => handleMaxPriceChange(Number.parseInt(e.target.value) || 0)}
-                                    min={localPriceRange[0]}
+                                    value={inputValues[1]}
+                                    onChange={(e) => handleMaxPriceInputChange(e.target.value)}
+                                    onBlur={handleMaxPriceBlur}
+                                    min={availableFilters.priceRange.min}
                                     max={availableFilters.priceRange.max}
                                 />
                             </div>
