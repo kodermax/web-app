@@ -1,8 +1,8 @@
 "use client";
 
+import type { BrandListItem } from "@qco/web-validators";
 import Image from "next/image";
 import Link from "next/link";
-import type { BrandListItem } from "../types";
 
 interface BrandCardProps {
   brand: BrandListItem;
@@ -30,11 +30,6 @@ export function BrandCard({ brand, className = "" }: BrandCardProps) {
             <div className="text-lg font-semibold text-gray-700 group-hover:text-gray-900 transition-colors duration-300">
               {brand.name}
             </div>
-            {brand.country && (
-              <div className="text-xs text-muted-foreground mt-1">
-                {brand.country}
-              </div>
-            )}
           </div>
         )}
       </div>

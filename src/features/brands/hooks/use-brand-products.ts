@@ -1,7 +1,7 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/react";
-import type { BrandProductsData } from "../types";
+import type { ProductItem } from "@qco/web-validators";
 
 interface UseBrandProductsOptions {
   brandSlug: string;
@@ -43,5 +43,5 @@ export function useBrandProducts({
     totalPages: data?.totalPages || 0,
     isLoading: isPending,
     error,
-  } as BrandProductsData & { isLoading: boolean; error: Error | null };
+  };
 }

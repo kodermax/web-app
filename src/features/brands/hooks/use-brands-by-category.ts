@@ -1,7 +1,7 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/react";
-import type { FeaturedBrand } from "../types";
+import type { FeaturedBrand } from "@qco/web-validators";
 
 interface UseBrandsByCategoryOptions {
   categorySlug: string;

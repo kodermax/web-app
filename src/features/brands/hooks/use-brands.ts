@@ -1,7 +1,7 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/react";
-import type { BrandListItem } from "../types";
+import type { BrandListItem } from "@qco/web-validators";
 
 interface UseBrandsOptions {
   limit?: number;

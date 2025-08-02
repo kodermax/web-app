@@ -1,54 +1,26 @@
 "use client";
 
+import { notFound } from "next/navigation";
+import { useMemo, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import { Badge } from "@qco/ui/components/badge";
 import { Button } from "@qco/ui/components/button";
 import { Separator } from "@qco/ui/components/separator";
 import { Skeleton } from "@qco/ui/components/skeleton";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@qco/ui/components/sheet";
 import type { ProductItem } from "@qco/web-validators";
-import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { useMemo, useState } from "react";
-import { SlidersHorizontal } from "lucide-react";
 import BrandFiltersSidebar from "@/features/products/components/brand-filters-sidebar";
 import ProductsList from "@/features/products/components/products-list";
 import { useBrand } from "../hooks/use-brand";
 import { useBrandProducts } from "../hooks/use-brand-products";
+import type { CatalogFilters } from "@/features/products/types/catalog";
 
 interface BrandDetailPageProps {
   slug: string;
 }
 
-// Функция для преобразования данных продуктов из API в формат ProductItem
-function transformApiProductToProductItem(product: any): ProductItem {
-  return {
-    id: product.id,
-    name: product.name,
-    slug: product.slug,
-    description: product.description || undefined,
-    basePrice: product.basePrice || 0,
-    salePrice: product.salePrice || null,
-    onSale: Boolean(
-      product.salePrice && product.basePrice
-        ? product.salePrice < product.basePrice
-        : false
-    ),
-    image: product.image || undefined,
-    images: product.images || [],
-    brand: product.brand || "",
-    inStock: product.stock ? product.stock > 0 : true,
-    category: product.category || undefined,
-    isNew: product.isNew || undefined,
-    rating: undefined,
-    // Добавляем поля для фильтрации
-    sizes: product.sizes || [],
-    colors: product.colors || [],
-    attributes: product.attributes || {},
-  };
-}
-
-function filterProducts(products: ProductItem[], filters: any) {
+function filterProducts(products: ProductItem[], filters: CatalogFilters) {
   return products.filter((product) => {
     // Фильтр по цене
     const price = product.salePrice ?? product.basePrice ?? 0;
@@ -59,8 +31,8 @@ function filterProducts(products: ProductItem[], filters: any) {
     if (
       filters.sizes.length > 0 &&
       (!product.sizes ||
-        !product.sizes.some((size: any) =>
-          filters.sizes.includes(typeof size === "string" ? size : size.value),
+        !product.sizes.some((size) =>
+          filters.sizes.includes(size),
         ))
     )
       return false;
@@ -69,19 +41,17 @@ function filterProducts(products: ProductItem[], filters: any) {
     if (
       filters.colors.length > 0 &&
       (!product.colors ||
-        !product.colors.some((color: any) =>
-          filters.colors.includes(
-            typeof color === "string" ? color : color.value,
-          ),
+        !product.colors.some((color) =>
+          filters.colors.includes(color),
         ))
     )
       return false;
 
     // Фильтр по наличию
-    if (filters.inStock && product.inStock === false) return false;
+    if (filters.inStock && !product.inStock) return false;
 
     // Фильтр по скидкам
-    if (filters.onSale && !product.onSale) return false;
+    if (filters.onSale && !(product.salePrice && product.basePrice && product.salePrice < product.basePrice)) return false;
 
     // Фильтр по динамическим атрибутам
     if (filters.attributes && Object.keys(filters.attributes).length > 0) {
@@ -89,7 +59,7 @@ function filterProducts(products: ProductItem[], filters: any) {
         if (selectedValues.length > 0) {
           const productAttribute = product.attributes?.[attributeSlug];
           if (!productAttribute || !selectedValues.some((value: string) =>
-            productAttribute.includes(value)
+            Array.isArray(productAttribute) && productAttribute.includes(value)
           )) {
             return false;
           }
@@ -102,8 +72,8 @@ function filterProducts(products: ProductItem[], filters: any) {
 }
 
 function BrandProductsWithFilters({ products, brandSlug }: { products: ProductItem[]; brandSlug: string }) {
-  const [filters, setFilters] = useState({
-    priceRange: [0, 500000],
+  const [filters, setFilters] = useState<CatalogFilters>({
+    priceRange: [0, 500000] as [number, number],
     brands: [],
     sizes: [],
     colors: [],
@@ -143,7 +113,7 @@ function BrandProductsWithFilters({ products, brandSlug }: { products: ProductIt
                 }
                 onClearFilters={() =>
                   setFilters({
-                    priceRange: [0, 500000],
+                    priceRange: [0, 500000] as [number, number],
                     brands: [],
                     sizes: [],
                     colors: [],
@@ -170,7 +140,7 @@ function BrandProductsWithFilters({ products, brandSlug }: { products: ProductIt
             }
             onClearFilters={() =>
               setFilters({
-                priceRange: [0, 500000],
+                priceRange: [0, 500000] as [number, number],
                 brands: [],
                 sizes: [],
                 colors: [],
@@ -292,43 +262,22 @@ export function BrandDetailPage({ slug }: BrandDetailPageProps) {
     notFound();
   }
 
-  // Преобразуем данные бренда в формат, ожидаемый компонентом
-  const brandData = {
-    id: brand.id,
-    name: brand.name,
-    description: brand.shortDescription || brand.description || "",
-    logo: brand.logo || "",
-    founded: brand.founded || "",
-    country: brand.country || "",
-    categories: [], // Пока пустой массив, можно добавить логику получения категорий
-    description_full: brand.description || "",
-  };
-
-  // Преобразуем продукты в нужный формат
-  const transformedProducts = brandProducts.map(
-    transformApiProductToProductItem,
-  );
-
   return (
     <div className="space-y-12">
       {/* Brand Header */}
       <div className="text-center space-y-6">
         <div>
           <h1 className="font-playfair text-4xl md:text-5xl font-bold mb-4">
-            {brandData.name}
+            {brand.name}
           </h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            {brandData.description}
+            {brand.shortDescription || brand.description || ""}
           </p>
         </div>
 
         {/* Categories */}
         <div className="flex flex-wrap justify-center gap-2">
-          {brandData.categories.map((category) => (
-            <Badge key={category} variant="secondary">
-              {category}
-            </Badge>
-          ))}
+          {/* Пока пустой массив, можно добавить логику получения категорий */}
         </div>
       </div>
 
@@ -338,10 +287,10 @@ export function BrandDetailPage({ slug }: BrandDetailPageProps) {
       <div>
         <div className="flex items-center justify-between mb-8">
           <h2 className="font-playfair text-3xl font-bold">
-            Товары {brandData.name}
+            Товары {brand.name}
           </h2>
           <Button asChild>
-            <Link href={`/catalog?brand=${brandData.name.toLowerCase()}`}>
+            <Link href={`/catalog?brand=${brand.name.toLowerCase()}`}>
               Смотреть все
             </Link>
           </Button>
@@ -359,7 +308,7 @@ export function BrandDetailPage({ slug }: BrandDetailPageProps) {
             </Button>
           </div>
         ) : (
-          <BrandProductsWithFilters products={transformedProducts} brandSlug={slug} />
+          <BrandProductsWithFilters products={brandProducts} brandSlug={slug} />
         )}
       </div>
     </div>

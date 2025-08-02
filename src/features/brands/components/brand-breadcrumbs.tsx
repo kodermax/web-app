@@ -1,7 +1,7 @@
 "use client";
 
-import { useBrand } from "../hooks/use-brand";
 import Breadcrumbs, { type BreadcrumbItem } from "@/components/breadcrumbs";
+import { useBrand } from "../hooks/use-brand";
 
 interface BrandBreadcrumbsProps {
     slug: string;

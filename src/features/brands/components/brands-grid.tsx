@@ -1,7 +1,7 @@
 "use client";
 
 import { Skeleton } from "@qco/ui/components/skeleton";
-import type { BrandListItem } from "../types";
+import type { BrandListItem } from "@qco/web-validators";
 import { BrandCard } from "./brand-card";
 
 interface BrandsGridProps {

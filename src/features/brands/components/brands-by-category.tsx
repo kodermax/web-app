@@ -1,9 +1,9 @@
 "use client";
 
 import { Button } from "@qco/ui/components/button";
+import type { BrandListItem } from "@qco/web-validators";
 import Link from "next/link";
 import { useBrandsByCategory } from "../hooks/use-brands-by-category";
-import type { BrandListItem } from "../types";
 import { BrandsGrid } from "./brands-grid";
 import { BrandsHeader } from "./brands-header";
 
@@ -69,15 +69,6 @@ export function BrandsByCategory({
   const title = customTitle || categoryInfo.title;
   const description = customDescription || categoryInfo.description;
 
-  // Преобразуем данные для совместимости с BrandListItem
-  const transformedBrands: BrandListItem[] = brands.map((brand) => ({
-    id: brand.id,
-    name: brand.name,
-    slug: brand.slug,
-    logo: brand.logo,
-    country: brand.country,
-    isFeatured: brand.isFeatured,
-  }));
 
   return (
     <section className={`py-16 bg-white ${className}`}>
@@ -91,7 +82,7 @@ export function BrandsByCategory({
         )}
 
         <BrandsGrid
-          brands={transformedBrands}
+          brands={brands}
           isLoading={isLoading}
           error={error}
           className="grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"

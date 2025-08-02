@@ -1,7 +1,7 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/react";
-import type { BrandDetail } from "../types";
+import type { BrandDetail } from "@qco/web-validators";
 
 export function useBrandById(id: string) {
     const trpc = useTRPC();

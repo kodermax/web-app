@@ -1,9 +1,10 @@
 "use client";
 
 import { Button } from "@qco/ui/components/button";
+import type { BrandListItem } from "@qco/web-validators";
+import Image from "next/image";
 import Link from "next/link";
 import { useFeaturedBrands } from "../hooks/use-featured-brands";
-import type { BrandListItem } from "../types";
 import { BrandsGrid } from "./brands-grid";
 import { BrandsHeader } from "./brands-header";
 
