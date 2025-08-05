@@ -120,7 +120,7 @@ export function useCart() {
       productId: string,
       quantity = 1,
       variantId?: string,
-      attributes?: Record<string, string>,
+
     ) => {
       addItem({
         sessionId: sessionId || undefined,

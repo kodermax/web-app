@@ -9,16 +9,16 @@ import { cn } from "@/lib/utils";
 interface AddToCartButtonProps {
   productId: string;
   variantId?: string;
-  attributes?: Record<string, string>;
+
   className?: string;
   size?: "sm" | "default" | "lg";
   variant?:
-    | "default"
-    | "destructive"
-    | "outline"
-    | "secondary"
-    | "ghost"
-    | "link";
+  | "default"
+  | "destructive"
+  | "outline"
+  | "secondary"
+  | "ghost"
+  | "link";
 }
 
 export function AddToCartButton({

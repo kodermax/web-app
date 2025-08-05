@@ -7,7 +7,7 @@ interface AddToCartParams {
   productId: string;
   variantId?: string;
   quantity?: number;
-  attributes?: Record<string, string>;
+
 }
 
 export function useAddToCart() {
@@ -40,7 +40,7 @@ export function useAddToCart() {
       productId: params.productId,
       variantId: params.variantId,
       quantity: params.quantity || 1,
-      attributes: params.attributes,
+
     });
   };
 

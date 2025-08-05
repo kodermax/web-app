@@ -204,7 +204,6 @@ export default function CartPage() {
                       <CartItemOptions
                         options={item.options}
                         variant={item.variant}
-                        attributes={item.attributes}
                       />
 
                       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-0">

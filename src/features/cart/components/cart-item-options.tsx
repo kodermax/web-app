@@ -13,13 +13,11 @@ interface CartItemOptionsProps {
     stock: number;
     isDefault: boolean;
   } | null;
-  attributes?: Record<string, string> | null;
 }
 
 export function CartItemOptions({
   options,
   variant,
-  attributes,
 }: CartItemOptionsProps) {
   // Если нет варианта, не показываем опции
   if (!variant) {
@@ -55,7 +53,6 @@ export function CartItemOptions({
       </div>
     );
   }
-
   // Если есть вариант, но нет опций, показываем название варианта
   if (variant && (!options || options.length === 0)) {
     return (
@@ -63,19 +60,6 @@ export function CartItemOptions({
         <Badge variant="secondary" className="text-xs">
           {variant.name || "Вариант"}
         </Badge>
-      </div>
-    );
-  }
-
-  // Если есть атрибуты, но нет опций (fallback)
-  if (attributes && Object.keys(attributes).length > 0) {
-    return (
-      <div className="flex flex-wrap gap-2 text-sm">
-        {Object.entries(attributes).map(([key, value], index) => (
-          <Badge key={`${key}-${value}-${index}`} variant="outline" className="text-xs">
-            {key}: {value}
-          </Badge>
-        ))}
       </div>
     );
   }
