@@ -19,6 +19,8 @@ export default function ProductImageGallery({
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const imageRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const touchStartX = useRef<number>(0);
+  const touchEndX = useRef<number>(0);
 
   // Handle scroll to update active thumbnail
   const handleScroll = () => {
@@ -65,6 +67,30 @@ export default function ProductImageGallery({
     }
   };
 
+  // Handle touch events for swipe navigation
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    if (!touchStartX.current || !touchEndX.current) return;
+
+    const distance = touchStartX.current - touchEndX.current;
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
+
+    if (isLeftSwipe && selectedImage < images.length - 1) {
+      setSelectedImage(selectedImage + 1);
+    }
+    if (isRightSwipe && selectedImage > 0) {
+      setSelectedImage(selectedImage - 1);
+    }
+  };
+
   useEffect(() => {
     const container = scrollContainerRef.current;
     if (container) {
@@ -77,7 +103,12 @@ export default function ProductImageGallery({
     <>
       <div className="space-y-3 sm:space-y-4">
         {/* Main Image Display */}
-        <div className="relative aspect-[4/5] bg-gray-100 rounded-lg overflow-hidden group">
+        <div
+          className="relative aspect-[4/5] bg-gray-100 rounded-lg overflow-hidden group"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        >
           <Image
             src={images[selectedImage] || "/placeholder.svg"}
             alt={`${productName} - изображение ${selectedImage + 1}`}
@@ -88,6 +119,7 @@ export default function ProductImageGallery({
 
           {/* Zoom Button */}
           <button
+            type="button"
             onClick={() => setIsZoomed(true)}
             className="absolute top-4 right-4 bg-white/80 backdrop-blur-sm rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:bg-white"
           >
@@ -102,12 +134,13 @@ export default function ProductImageGallery({
           )}
         </div>
 
-        {/* Thumbnail Gallery */}
+        {/* Thumbnail Gallery - скрыто на мобильных */}
         {images.length > 1 && (
-          <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+          <div className="hidden sm:grid grid-cols-4 gap-1.5 sm:gap-2">
             {images.map((image, index) => (
               <button
-                key={index}
+                key={`thumbnail-${index}`}
+                type="button"
                 onClick={() => setSelectedImage(index)}
                 className={`relative aspect-square bg-gray-100 rounded-md overflow-hidden border-2 transition-all ${selectedImage === index ? "border-black shadow-md" : "border-gray-200 hover:border-gray-300"
                   }`}
@@ -122,6 +155,21 @@ export default function ProductImageGallery({
             ))}
           </div>
         )}
+
+        {/* Индикаторы точек для мобильных */}
+        {images.length > 1 && (
+          <div className="flex justify-center space-x-2 sm:hidden">
+            {images.map((_, index) => (
+              <button
+                key={`dot-${index}`}
+                type="button"
+                onClick={() => setSelectedImage(index)}
+                className={`w-2 h-2 rounded-full transition-all ${selectedImage === index ? "bg-black" : "bg-gray-300"
+                  }`}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Scrollable Photo Gallery Modal */}
@@ -129,6 +177,7 @@ export default function ProductImageGallery({
         <div className="fixed inset-0 bg-black/95 z-[9999] flex">
           {/* Close Button */}
           <button
+            type="button"
             onClick={() => setIsZoomed(false)}
             className="absolute top-4 right-4 text-white hover:text-gray-300 z-20 bg-black/50 rounded-full p-3 transition-colors"
           >
@@ -140,7 +189,8 @@ export default function ProductImageGallery({
             <div className="w-24 md:w-32 bg-black/80 flex flex-col py-6 px-3 gap-3 overflow-y-auto">
               {images.map((image, index) => (
                 <button
-                  key={index}
+                  key={`modal-thumb-${index}`}
+                  type="button"
                   onClick={() => scrollToImage(index)}
                   className={`relative aspect-square rounded-lg overflow-hidden border-2 transition-all flex-shrink-0 ${activeImageIndex === index
                     ? "border-white shadow-lg scale-105"
@@ -171,8 +221,10 @@ export default function ProductImageGallery({
             >
               {images.map((image, index) => (
                 <div
-                  key={index}
-                  ref={(el) => (imageRefs.current[index] = el)}
+                  key={`modal-image-${index}`}
+                  ref={(el) => {
+                    imageRefs.current[index] = el;
+                  }}
                   className="relative w-full max-w-4xl mx-auto"
                 >
                   <div className="relative aspect-square md:aspect-[4/5] bg-white rounded-lg overflow-hidden shadow-2xl">
