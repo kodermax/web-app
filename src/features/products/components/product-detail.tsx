@@ -19,9 +19,10 @@ import ProductSpecifications from "./product-specifications";
 import RelatedProducts from "./related-products";
 import SizeGuide from "./size-guide";
 import { BrandLink } from "./brand-link";
+import type { ProductDetail } from "@qco/web-validators/product-detail";
 
 interface ProductDetailProps {
-  product: any; // Передаем продукт как пропс
+  product: ProductDetail;
   slug?: string;
 }
 
@@ -32,14 +33,14 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
   // Все хуки useState должны быть в начале компонента
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [selectedColor, setSelectedColor] = useState<string>("");
-  const [selectedVariant, setSelectedVariant] = useState<any>(null);
+  const [selectedVariant, setSelectedVariant] = useState<ProductDetail['variants'][0] | null>(null);
 
   // Инициализация при загрузке продукта
   useEffect(() => {
     if (!product) return;
 
     // Инициализируем selectedVariant
-    const defaultVariant = product.variants.find((v: any) => v.isDefault) || product.variants[0] || null;
+    const defaultVariant = product.variants.find((v) => v.isDefault) || product.variants[0] || null;
     setSelectedVariant(defaultVariant);
 
     // Автоматически выбираем цвет, если он единственный
@@ -67,15 +68,15 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
 
     // Ищем вариант, который соответствует выбранным атрибутам
     const findMatchingVariant = () => {
-      return product.variants.find((variant: any) => {
-        if (!variant.attributes) return false;
+      return product.variants.find((variant) => {
+        if (!variant.options) return false;
 
         let matchesColor = true;
         let matchesSize = true;
 
         // Проверяем цвет, если он выбран
         if (selectedColor) {
-          matchesColor = variant.attributes.some((attr: any) => {
+          matchesColor = variant.options.some((attr) => {
             const optionName = attr.option.toLowerCase();
             const attrValue = attr.value.toLowerCase();
             const selectedColorLower = selectedColor.toLowerCase();
@@ -89,7 +90,7 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
 
         // Проверяем размер, если он выбран
         if (selectedSize) {
-          matchesSize = variant.attributes.some((attr: any) => {
+          matchesSize = variant.options.some((attr) => {
             const optionName = attr.option.toLowerCase();
             const attrValue = attr.value.toLowerCase();
             const selectedSizeLower = selectedSize.toLowerCase();
@@ -112,10 +113,10 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
     } else if (selectedColor || selectedSize) {
       // Если не нашли точное совпадение, но есть выбранные атрибуты,
       // ищем вариант с частичным совпадением
-      const partialMatch = product.variants.find((variant: any) => {
-        if (!variant.attributes) return false;
+      const partialMatch = product.variants.find((variant) => {
+        if (!variant.options) return false;
 
-        return variant.attributes.some((attr: any) => {
+        return variant.options.some((attr) => {
           const optionName = attr.option.toLowerCase();
           const attrValue = attr.value.toLowerCase();
 
@@ -162,7 +163,7 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
       : 0;
 
   // Получаем URL изображений для галереи
-  const imageUrls = product.images.map((img: any) => img.url);
+  const imageUrls = product.images.map((img) => img.url);
 
 
 
@@ -226,7 +227,7 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
               Цвет: {selectedColor || "Выберите цвет"}
             </h3>
             <div className="flex gap-2">
-              {product.colors.map((color: any) => {
+              {product.colors.map((color) => {
                 const colorName =
                   typeof color === "string" ? color : color.name;
                 const colorHex =
@@ -258,7 +259,7 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
               <SizeGuide />
             </div>
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-              {product.sizes.map((size: any) => {
+              {product.sizes.map((size) => {
                 const sizeName = typeof size === "string" ? size : size.name;
                 const sizeValue = typeof size === "string" ? size : size.value;
                 const inStock = typeof size === "string" ? true : size.inStock;
@@ -377,12 +378,12 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
                 attributes={attributes}
               />
               {/* Дополнительные характеристики */}
-              {product.details && product.details.length > 0 && (
+              {product.features && product.features.length > 0 && (
                 <div className="space-y-2 sm:space-y-3">
                   <h3 className="font-medium text-sm sm:text-base">
                     Дополнительная информация
                   </h3>
-                  {product.details.map((detail: any, index: number) => (
+                  {product.features.map((detail: string, index: number) => (
                     <div
                       key={index}
                       className="flex justify-between py-2 border-b border-gray-100 last:border-0 text-sm sm:text-base"
@@ -399,7 +400,7 @@ export default function ProductDetail({ product, slug }: ProductDetailProps) {
               )}
               {(!product.attributes ||
                 Object.keys(product.attributes).length === 0) &&
-                (!product.details || product.details.length === 0) &&
+                (!product.features || product.features.length === 0) &&
                 (!attributes || attributes.length === 0) && (
                   <p className="text-muted-foreground text-sm sm:text-base">
                     Характеристики не указаны

@@ -7,7 +7,10 @@ interface AddToCartParams {
   productId: string;
   variantId?: string;
   quantity?: number;
-
+  attributes?: {
+    size?: string;
+    color?: string;
+  };
 }
 
 export function useAddToCart() {
@@ -40,7 +43,7 @@ export function useAddToCart() {
       productId: params.productId,
       variantId: params.variantId,
       quantity: params.quantity || 1,
-
+      attributes: params.attributes,
     });
   };
 

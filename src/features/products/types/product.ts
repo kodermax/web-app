@@ -54,7 +54,7 @@ export interface Product {
     depth: number | null;
     isActive: boolean;
     isDefault: boolean;
-    attributes?: Array<{
+    options?: Array<{
       option: string;
       value: string;
       metadata?: any;
