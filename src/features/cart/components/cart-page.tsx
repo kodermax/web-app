@@ -203,7 +203,11 @@ export default function CartPage() {
 
                       <CartItemOptions
                         options={item.options}
-                        variant={item.variant}
+                        variant={item.variant ? {
+                          ...item.variant,
+                          sku: item.variant.sku || '',
+                          stock: item.variant.stock ?? 0
+                        } : null}
                       />
 
                       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-0">
@@ -238,8 +242,16 @@ export default function CartPage() {
                         <CartItemPrice
                           price={item.price}
                           quantity={item.quantity}
-                          variant={item.variant}
-                          product={item.product}
+                          variant={item.variant ? {
+                            ...item.variant,
+                            sku: item.variant.sku || '',
+                            stock: item.variant.stock ?? 0,
+                            salePrice: item.variant.compareAtPrice
+                          } : null}
+                          product={item.product ? {
+                            ...item.product,
+                            stock: item.product.stock ?? 0
+                          } : null}
                         />
                       </div>
                     </div>
